@@ -1,0 +1,50 @@
+{
+  "candidate_count": 6,
+  "total_spans": 8,
+  "in_context_spans": 8,
+  "per_candidate": [
+    {
+      "id": "only_one_active_index_does_not_enforce_single_active_migration",
+      "title": "The unique index intended to allow only one active migration per schema includes name and done, so it does not enforce that invariant.",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "timestamp_conversion_is_not_idempotent",
+      "title": "Re-running init.sql reinterprets existing timestamptz values through AT TIME ZONE, shifting them when the session time zone is not UTC.",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "duplicate_default_uses_unquoted_temporary_column_name",
+      "title": "duplicateDefault formats the duplicated column name without quoting, unlike duplicateColumn.",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": false
+    },
+    {
+      "id": "create_index_column_order_is_map_randomized",
+      "title": "OpCreateIndex.Start iterates o.Columns as a Go map, so multi-column index order is nondeterministic.",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "after_start_ddl_hook_error_is_discarded",
+      "title": "AfterStartDDL is deferred without capturing its error return value.",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "before_start_ddl_hook_error_leaves_active_migration",
+      "title": "A BeforeStartDDL hook failure returns without rolling back the active migration row created earlier by state.Start.",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": false
+    }
+  ],
+  "behavioral_verifier": "Pending independent execution"
+}

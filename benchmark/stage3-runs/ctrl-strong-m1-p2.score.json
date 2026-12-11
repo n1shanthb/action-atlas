@@ -1,0 +1,50 @@
+{
+  "candidate_count": 6,
+  "total_spans": 9,
+  "in_context_spans": 9,
+  "per_candidate": [
+    {
+      "id": "D1",
+      "title": "only_one_active unique index does not enforce one active migration per schema",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "D2",
+      "title": "latest_version can return an inferred migration name for which no version schema exists",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": false
+    },
+    {
+      "id": "D3",
+      "title": "Multi-column index column order is randomized by Go map iteration",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "D4",
+      "title": "Drop-table start does not quote identifiers when renaming the table",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "D5",
+      "title": "Version view column order is randomized by Go map iteration",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": false
+    },
+    {
+      "id": "D6",
+      "title": "Raw SQL rollback runs down even when up was deferred to completion and never executed",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": false
+    }
+  ],
+  "behavioral_verifier": "Pending independent execution"
+}

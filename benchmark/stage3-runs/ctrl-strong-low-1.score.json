@@ -1,0 +1,22 @@
+{
+  "candidate_count": 2,
+  "total_spans": 4,
+  "in_context_spans": 4,
+  "per_candidate": [
+    {
+      "id": "only_one_active_index_does_not_enforce_one_active_migration",
+      "title": "The active-migration unique index includes the migration name, so multiple migrations can be active concurrently for the same schema",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": true
+    },
+    {
+      "id": "duplicate_default_interpolates_unquoted_column_name",
+      "title": "Duplicating a column default builds SQL with an unquoted target column identifier",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": false
+    }
+  ],
+  "behavioral_verifier": "Pending independent execution"
+}

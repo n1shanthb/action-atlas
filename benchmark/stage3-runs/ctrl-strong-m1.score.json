@@ -1,0 +1,78 @@
+{
+  "candidate_count": 10,
+  "total_spans": 17,
+  "in_context_spans": 17,
+  "per_candidate": [
+    {
+      "id": "C1",
+      "title": "duplicateDefault emits an unquoted column identifier",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": false
+    },
+    {
+      "id": "C2",
+      "title": "Active migration row is left behind when Start fails after state.Start",
+      "citations_valid": 4,
+      "citations_total": 4,
+      "cross_file": false
+    },
+    {
+      "id": "C3",
+      "title": "OpChangeType.Start and Complete perform no schema change",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": false
+    },
+    {
+      "id": "C4",
+      "title": "Composite index column order is randomized by map iteration",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "C5",
+      "title": "Version view column order is randomized by map iteration",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "C6",
+      "title": "Failed view creation leaves the connection in an aborted transaction",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "C7",
+      "title": "AfterStartDDL hook error is discarded and the hook runs on failed starts",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "C8",
+      "title": "only_one_active index does not enforce a single active migration",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": true
+    },
+    {
+      "id": "C9",
+      "title": "Timestamp conversion assumes UTC although timestamp defaults were written in the session timezone",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": false
+    },
+    {
+      "id": "C10",
+      "title": "OpSetUnique logger reports the alter_column operation name",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    }
+  ],
+  "behavioral_verifier": "Pending independent execution"
+}

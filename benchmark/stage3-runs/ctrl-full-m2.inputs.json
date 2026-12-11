@@ -1,0 +1,2419 @@
+{
+  "arm": "full",
+  "corpus": "/mnt/e/avent/benchmark/pgroll",
+  "tier_bytes": 0,
+  "universe_source_bytes": 527672,
+  "selected_source_bytes": 527672,
+  "prompt_bytes": 529122,
+  "prompt_sha256": "1c56a491f7f5386177fed2df9798fb0a60d42e3bb7644d1f663ee47f142b4207",
+  "num_blocks": 401,
+  "sources": [
+    {
+      "path": "cmd/analyze.go",
+      "start": 1,
+      "end": 46,
+      "sha256": "5ef1eae5b39f81c7f58b5e7252004b3d364ecfc9b2a0819af5bb3f12eb36bf4b"
+    },
+    {
+      "path": "cmd/complete.go",
+      "start": 1,
+      "end": 33,
+      "sha256": "8ccdfaa205815b7cf66e7742023af7336e0bf7e0231552550bccef6b062fc9d1"
+    },
+    {
+      "path": "cmd/convert.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "7ae68898e8ca8cd90149ac109fc64a4235007958b45e7b93e9c8f0a3caf92283"
+    },
+    {
+      "path": "cmd/convert.go",
+      "start": 49,
+      "end": 72,
+      "sha256": "7ae68898e8ca8cd90149ac109fc64a4235007958b45e7b93e9c8f0a3caf92283"
+    },
+    {
+      "path": "cmd/create.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "b4026bbde285f6dd21c8e45d5d4fc35ed65a51743913aa73062156b5e54935cc"
+    },
+    {
+      "path": "cmd/create.go",
+      "start": 49,
+      "end": 92,
+      "sha256": "b4026bbde285f6dd21c8e45d5d4fc35ed65a51743913aa73062156b5e54935cc"
+    },
+    {
+      "path": "cmd/errors.go",
+      "start": 1,
+      "end": 7,
+      "sha256": "b977df0e859924673ba56d37ca8e80874a45551a86f04f030c5469c5a0bebdde"
+    },
+    {
+      "path": "cmd/flags/flags.go",
+      "start": 1,
+      "end": 31,
+      "sha256": "19f8e7fb542ce7440b7f46e17ce31a8ce493b2aa743c68333c3cbd0256246453"
+    },
+    {
+      "path": "cmd/init.go",
+      "start": 1,
+      "end": 32,
+      "sha256": "852f68980cff9b74b57ed6d9c18d21002ed6ec710f848c82d8f02545c04bc9f1"
+    },
+    {
+      "path": "cmd/latest.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "36ee496c8b2192cc6900e54a06c58507aea4ad706bcacd30709f3e484f5eab97"
+    },
+    {
+      "path": "cmd/latest.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "36ee496c8b2192cc6900e54a06c58507aea4ad706bcacd30709f3e484f5eab97"
+    },
+    {
+      "path": "cmd/latest.go",
+      "start": 97,
+      "end": 101,
+      "sha256": "36ee496c8b2192cc6900e54a06c58507aea4ad706bcacd30709f3e484f5eab97"
+    },
+    {
+      "path": "cmd/migrate.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "accd4a33be02744b1a3cfdc9a7540b55ad0c0b6c2d484548b562b4cf95ca457d"
+    },
+    {
+      "path": "cmd/migrate.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "accd4a33be02744b1a3cfdc9a7540b55ad0c0b6c2d484548b562b4cf95ca457d"
+    },
+    {
+      "path": "cmd/migrate.go",
+      "start": 97,
+      "end": 104,
+      "sha256": "accd4a33be02744b1a3cfdc9a7540b55ad0c0b6c2d484548b562b4cf95ca457d"
+    },
+    {
+      "path": "cmd/pull.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "33d1541d22333475b7473a2807d6442135fee9a387ca7bf0f90ebf729ae83778"
+    },
+    {
+      "path": "cmd/pull.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "33d1541d22333475b7473a2807d6442135fee9a387ca7bf0f90ebf729ae83778"
+    },
+    {
+      "path": "cmd/pull.go",
+      "start": 97,
+      "end": 107,
+      "sha256": "33d1541d22333475b7473a2807d6442135fee9a387ca7bf0f90ebf729ae83778"
+    },
+    {
+      "path": "cmd/rollback.go",
+      "start": 1,
+      "end": 33,
+      "sha256": "69ff36b5586f57244449c1bf59f432303639d9cf3bf29f27cd9035d3c22c2fa0"
+    },
+    {
+      "path": "cmd/root.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "8cb9cb2323aa7bbd181023a4a59d97259bbf6f6875a6833ae911391aa3ca4077"
+    },
+    {
+      "path": "cmd/root.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "8cb9cb2323aa7bbd181023a4a59d97259bbf6f6875a6833ae911391aa3ca4077"
+    },
+    {
+      "path": "cmd/root.go",
+      "start": 97,
+      "end": 117,
+      "sha256": "8cb9cb2323aa7bbd181023a4a59d97259bbf6f6875a6833ae911391aa3ca4077"
+    },
+    {
+      "path": "cmd/start.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "20973a701786e2d8da365fb5f35b5e8dd2770a390e9667d5fa6c8d8dbd240dbe"
+    },
+    {
+      "path": "cmd/start.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "20973a701786e2d8da365fb5f35b5e8dd2770a390e9667d5fa6c8d8dbd240dbe"
+    },
+    {
+      "path": "cmd/start.go",
+      "start": 97,
+      "end": 103,
+      "sha256": "20973a701786e2d8da365fb5f35b5e8dd2770a390e9667d5fa6c8d8dbd240dbe"
+    },
+    {
+      "path": "cmd/status.go",
+      "start": 1,
+      "end": 45,
+      "sha256": "67d167945863555244168642a152f22021d23efc15ae70c1bea92da38b283d1d"
+    },
+    {
+      "path": "docs/cli/README.md",
+      "start": 1,
+      "end": 19,
+      "sha256": "a5851bc0b6643921c7d4eb544ff2449cfe68408586aa601ccb59e47182f1b6fb"
+    },
+    {
+      "path": "docs/concepts.md",
+      "start": 1,
+      "end": 25,
+      "sha256": "036618d961adba2ea390728b7b69e724d3d7e67009a9dd0415392ea0c40a2980"
+    },
+    {
+      "path": "docs/config.json",
+      "start": 1,
+      "end": 48,
+      "sha256": "86993397c6b7b30c445e5f9e162cef51ad394a458f855416e3d0ebb3d9ad818a"
+    },
+    {
+      "path": "docs/config.json",
+      "start": 49,
+      "end": 96,
+      "sha256": "86993397c6b7b30c445e5f9e162cef51ad394a458f855416e3d0ebb3d9ad818a"
+    },
+    {
+      "path": "docs/config.json",
+      "start": 97,
+      "end": 144,
+      "sha256": "86993397c6b7b30c445e5f9e162cef51ad394a458f855416e3d0ebb3d9ad818a"
+    },
+    {
+      "path": "docs/config.json",
+      "start": 145,
+      "end": 192,
+      "sha256": "86993397c6b7b30c445e5f9e162cef51ad394a458f855416e3d0ebb3d9ad818a"
+    },
+    {
+      "path": "docs/config.json",
+      "start": 193,
+      "end": 236,
+      "sha256": "86993397c6b7b30c445e5f9e162cef51ad394a458f855416e3d0ebb3d9ad818a"
+    },
+    {
+      "path": "docs/getting-started.md",
+      "start": 1,
+      "end": 36,
+      "sha256": "a96b20a40fff1bbcd40c43b7da201691f75cb81bca2dfbd6ce7fc079e31bec34"
+    },
+    {
+      "path": "docs/guides/README.md",
+      "start": 1,
+      "end": 1,
+      "sha256": "d41cf4cdb29d6facc88c90ca7154424f5e4e2fed6bd6bc048a283daf6fcb936c"
+    },
+    {
+      "path": "docs/install-pgroll.md",
+      "start": 1,
+      "end": 26,
+      "sha256": "6b011b010b1e1a6d156401e88504d51aa1e15fe0c7a8e6823ea8222d09faa07a"
+    },
+    {
+      "path": "docs/operations/README.md",
+      "start": 1,
+      "end": 20,
+      "sha256": "93fbc080e19f5c49c81b1c989aca43f2683380aaca4beefdceb79025359ca4d2"
+    },
+    {
+      "path": "docs/operations/alter_column/README.md",
+      "start": 1,
+      "end": 5,
+      "sha256": "b1115d61144cf807fe2d199d08d3fe7e84113721f716d40e55f09a464d8846d3"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 1,
+      "end": 48,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 49,
+      "end": 96,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 97,
+      "end": 144,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 145,
+      "end": 192,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 193,
+      "end": 240,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 241,
+      "end": 288,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 289,
+      "end": 336,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 337,
+      "end": 384,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 385,
+      "end": 432,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 433,
+      "end": 480,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 481,
+      "end": 528,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 529,
+      "end": 576,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 577,
+      "end": 624,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 625,
+      "end": 651,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/why-use-pgroll.md",
+      "start": 1,
+      "end": 15,
+      "sha256": "6645117c491ebaa3041b30c0afb3016ecdb65b7853e3916d3936b351205c5b94"
+    },
+    {
+      "path": "examples/01_create_tables.yaml",
+      "start": 1,
+      "end": 35,
+      "sha256": "d7d5e3d3f8ddbc59933073357db3302227e5f277c9810b945cda3e63f35a8da9"
+    },
+    {
+      "path": "examples/02_create_another_table.yaml",
+      "start": 1,
+      "end": 12,
+      "sha256": "c4c3e2b143fb0b600ba441debe0f0df01ef8a4dcedba98ed45d7d12bfffc8bfc"
+    },
+    {
+      "path": "examples/03_add_column.yaml",
+      "start": 1,
+      "end": 22,
+      "sha256": "f16bd7949fdd48055f4341f71f453a10458fc2e62976af79dc88a93205b9e3bf"
+    },
+    {
+      "path": "examples/04_rename_table.yaml",
+      "start": 1,
+      "end": 4,
+      "sha256": "f6769f54bc5dfa3ccb6ba31de48f79574ee5a79910b40f6cb14cce42f75b9a8a"
+    },
+    {
+      "path": "examples/05_sql.yaml",
+      "start": 1,
+      "end": 4,
+      "sha256": "fda241266800faa2eb2de92dd3cba09b9f752ab2dbc20ea3cf526c8771cca15a"
+    },
+    {
+      "path": "examples/06_add_column_to_sql_table.yaml",
+      "start": 1,
+      "end": 8,
+      "sha256": "8e77d39b9297440cea20a20354e1dd199baf330a61e4588e54f121a924da9305"
+    },
+    {
+      "path": "examples/07_drop_table.yaml",
+      "start": 1,
+      "end": 3,
+      "sha256": "cd523484086f02a32c32cbe5fbbb15378e80ada7196c63c3300275d292e155e5"
+    },
+    {
+      "path": "examples/08_create_fruits_table.yaml",
+      "start": 1,
+      "end": 15,
+      "sha256": "efbd42f6558dd7cb20239730fa231f63e88344f2c38058cad3067f7fb38fc017"
+    },
+    {
+      "path": "examples/09_drop_column.yaml",
+      "start": 1,
+      "end": 5,
+      "sha256": "db09ca65b2ef5cf8f577b2b5780727673f27d2a4d67082b919f7f05a35760822"
+    },
+    {
+      "path": "examples/10_create_index.yaml",
+      "start": 1,
+      "end": 6,
+      "sha256": "add05386a44d805c604215b55a5265b1329ee080807339eeca5e7f834d27f354"
+    },
+    {
+      "path": "examples/11_drop_index.yaml",
+      "start": 1,
+      "end": 3,
+      "sha256": "325d622537296a206d1ae002fa22b3bd55bac414c8a3241eb9425f1f8dbd87bc"
+    },
+    {
+      "path": "examples/12_create_employees_table.yaml",
+      "start": 1,
+      "end": 11,
+      "sha256": "6e87413f5c66c01f7302086ed2dbfcc617a173966cdb201b1d9d54254c00c396"
+    },
+    {
+      "path": "examples/13_rename_column.yaml",
+      "start": 1,
+      "end": 5,
+      "sha256": "a209eabd14fa85d3879aaa1901ce70132095e63583f581e7fac09e02342fb1f9"
+    },
+    {
+      "path": "examples/14_add_reviews_table.yaml",
+      "start": 1,
+      "end": 14,
+      "sha256": "ac1c8af170285f486838545423c6f2193721a3b78be148296a496b5ce3785c52"
+    },
+    {
+      "path": "examples/15_set_column_unique.yaml",
+      "start": 1,
+      "end": 8,
+      "sha256": "06151eb96b827adc050e17fae2c88f86a2f93a2ed7865e8221e48a144d499049"
+    },
+    {
+      "path": "examples/16_set_nullable.yaml",
+      "start": 1,
+      "end": 7,
+      "sha256": "7b9b3a407455c9fa0063cc1a4c553758d0a1e33f4e07f204cb5877bbfe3290e4"
+    },
+    {
+      "path": "examples/17_add_rating_column.yaml",
+      "start": 1,
+      "end": 7,
+      "sha256": "431019c7aff950d0550fcec53f43cdd324526fd72b9ae600455f65d4a610ce7a"
+    },
+    {
+      "path": "examples/18_change_column_type.yaml",
+      "start": 1,
+      "end": 7,
+      "sha256": "09db4395cd8b11495ee609a6e63e0a899b078e4b03f4ad533b47d9c6da3a9e31"
+    },
+    {
+      "path": "examples/19_create_orders_table.yaml",
+      "start": 1,
+      "end": 15,
+      "sha256": "849d005ae85e309f481e3e72fbc31ffa03430aafc8129db47d3e6e8f9fe5ee1d"
+    },
+    {
+      "path": "examples/20_create_posts_table.yaml",
+      "start": 1,
+      "end": 12,
+      "sha256": "4c6c3444d5de9c8ce4de006475b8cd5461cef761629e6a103eeac61bf0713720"
+    },
+    {
+      "path": "examples/21_add_foreign_key_constraint.yaml",
+      "start": 1,
+      "end": 11,
+      "sha256": "7873928a937390d6111ea9863019f00f04b1c5059f773087d825675450948615"
+    },
+    {
+      "path": "examples/22_add_check_constraint.yaml",
+      "start": 1,
+      "end": 9,
+      "sha256": "35c40e0c67b1dd5a08b985a1489d027afb1292a966b60e560f8faed64155507a"
+    },
+    {
+      "path": "examples/23_drop_check_constraint.yaml",
+      "start": 1,
+      "end": 6,
+      "sha256": "f290f86e4a9d46cf91a86fc79bc62b558eaceecd54300c875cc4b8b157c55b66"
+    },
+    {
+      "path": "examples/24_drop_foreign_key_constraint.yaml",
+      "start": 1,
+      "end": 6,
+      "sha256": "68012295b665c615c001ee80012715249224399fe95807ff6ec0bf62a3dbd7be"
+    },
+    {
+      "path": "examples/25_add_table_with_check_constraint.yaml",
+      "start": 1,
+      "end": 12,
+      "sha256": "b30f946aee4995addaa90ffaa1b3f5addec302475ee5180d56bc0cc6e81a049b"
+    },
+    {
+      "path": "examples/26_add_column_with_check_constraint.yaml",
+      "start": 1,
+      "end": 10,
+      "sha256": "92af7d1f115703af036e13ef98cb121f9d5aa806d38a86c156a9adae76397a13"
+    },
+    {
+      "path": "examples/27_drop_unique_constraint.yaml",
+      "start": 1,
+      "end": 6,
+      "sha256": "7a5452c0e4394600a10014678e5c20ea33bbb7d53424b97c80c8847644e2e956"
+    },
+    {
+      "path": "examples/28_different_defaults.yaml",
+      "start": 1,
+      "end": 16,
+      "sha256": "dc72f678a384c4c6fad6908c7b92fed93aa9c929e74346c1b70b7fc867895830"
+    },
+    {
+      "path": "examples/29_set_replica_identity.yaml",
+      "start": 1,
+      "end": 6,
+      "sha256": "31d4360916c848879f8c21b612acd50255327665af5fe2f78fb6c50abdfe876a"
+    },
+    {
+      "path": "examples/30_add_column_simple_up.yaml",
+      "start": 1,
+      "end": 9,
+      "sha256": "cc3c23fc3b7b80d4910d4b1762c4f2868b21b028c0020c071654d4c83cbf961d"
+    },
+    {
+      "path": "examples/31_unset_not_null.yaml",
+      "start": 1,
+      "end": 7,
+      "sha256": "e709766c690c8bbfd424794da5c87eefab42986f4d538af3ba3baa8496e3c719"
+    },
+    {
+      "path": "examples/32_sql_on_complete.yaml",
+      "start": 1,
+      "end": 4,
+      "sha256": "e0766c2c04a05a67476aa492bb9c8c25291f23f1e81c752fce2c0daf62d19c54"
+    },
+    {
+      "path": "examples/33_rename_check_constraint.yaml",
+      "start": 1,
+      "end": 5,
+      "sha256": "6adcb1e949129de51532e7da7474f4a8f6d818355e8f1bd117ae90b6eba3667c"
+    },
+    {
+      "path": "examples/34_create_events_table.yaml",
+      "start": 1,
+      "end": 12,
+      "sha256": "a7037dae9c62ce348db747648789afbe11e0a081669c5974a75c8ba6ee8ab6d6"
+    },
+    {
+      "path": "examples/35_alter_column_multiple.yaml",
+      "start": 1,
+      "end": 15,
+      "sha256": "f78ff9f6cf8c277aa2915a507fa336cccf7b8096c2a154d691c49bc7f8412716"
+    },
+    {
+      "path": "examples/36_set_comment_to_null.yaml",
+      "start": 1,
+      "end": 7,
+      "sha256": "c34d07bea937c13f8b7c19a32d6a008376da196e8ad43b8937acbe5e1f16de03"
+    },
+    {
+      "path": "examples/37_create_partial_index.yaml",
+      "start": 1,
+      "end": 7,
+      "sha256": "eac63b4a1fa80587eb8d9c950828b2450da2fa5d02b899febefcb0572e014232"
+    },
+    {
+      "path": "examples/38_create_hash_index_with_fillfactor.yaml",
+      "start": 1,
+      "end": 8,
+      "sha256": "3feac001eb0d827209160b7795761ed4528ce73c729bd63b43651fa384dc1491"
+    },
+    {
+      "path": "examples/39_add_column_with_multiple_pk_in_table.yaml",
+      "start": 1,
+      "end": 7,
+      "sha256": "f7ce2e44ebdcf9573a038af4d022f7d8ca74cb1d6e7c2d37ceaff4fedb30bfbc"
+    },
+    {
+      "path": "examples/40_create_enum_type.yaml",
+      "start": 1,
+      "end": 3,
+      "sha256": "aefa0b4b8dfd8283eb778b9146c1f80df5f3d53413ac60f023b7a415cbc79887"
+    },
+    {
+      "path": "examples/41_add_enum_column.yaml",
+      "start": 1,
+      "end": 7,
+      "sha256": "94d46101520924bf1c52aaf1a0bb286e57df74009aacefbbb1a3b4f69bc71285"
+    },
+    {
+      "path": "examples/42_create_unique_index.yaml",
+      "start": 1,
+      "end": 7,
+      "sha256": "1304437661707399b4cbc51671924dbfcf7f878660738353af05282032184c78"
+    },
+    {
+      "path": "examples/43_create_tickets_table.yaml",
+      "start": 1,
+      "end": 14,
+      "sha256": "666e23ad3b5c57e386b8fb21252083c003805f112d4d84635125e66aef54ef5e"
+    },
+    {
+      "path": "examples/44_add_table_unique_constraint.yaml",
+      "start": 1,
+      "end": 14,
+      "sha256": "0f9e34646eaf4973f6d282010a62fdea494ed73151a6ad98d5f9ed3469dca211"
+    },
+    {
+      "path": "examples/45_add_table_check_constraint.yaml",
+      "start": 1,
+      "end": 15,
+      "sha256": "0612858bd21ffa6e10e9c20878c137e13a510fa0e5b2623cc576e19c3534621a"
+    },
+    {
+      "path": "examples/46_alter_column_drop_default.yaml",
+      "start": 1,
+      "end": 7,
+      "sha256": "d0a7c747475edd647bc100ffc15ffc2494176bb1577ba1d22b283fb348cfe5b8"
+    },
+    {
+      "path": "examples/47_add_table_foreign_key_constraint.yaml",
+      "start": 1,
+      "end": 19,
+      "sha256": "8d7f0ccb7e2be6fdf644ddd5809624bd6c400a061d0b0e6650e24a42838251ff"
+    },
+    {
+      "path": "examples/48_drop_tickets_check.yaml",
+      "start": 1,
+      "end": 10,
+      "sha256": "abf0c08dfeb09a16f04b98579eadfce391f779e4db69eb1adf939e20db2803ed"
+    },
+    {
+      "path": "examples/49_unset_not_null_on_indexed_column.yaml",
+      "start": 1,
+      "end": 7,
+      "sha256": "87b9311c570e36bc9e131820f0836f165c3174232e4100fa7d84758736b29f9c"
+    },
+    {
+      "path": "examples/50_create_table_with_table_constraint.yaml",
+      "start": 1,
+      "end": 24,
+      "sha256": "041284dd283cc8569ce06773d5f2bfeb345afed729ae73e04b020ce601f8d276"
+    },
+    {
+      "path": "examples/51_create_table_with_table_foreign_key_constraint.yaml",
+      "start": 1,
+      "end": 41,
+      "sha256": "bd8647af883a9d04fd334301a14cb173ae7589c5f81532a160251c5f78517488"
+    },
+    {
+      "path": "examples/52_create_table_with_exclusion_constraint.yaml",
+      "start": 1,
+      "end": 23,
+      "sha256": "e6cf7ed548ed7b6f02065f63cab9d163900629a3ae474712cacb940d10e8160c"
+    },
+    {
+      "path": "examples/53_add_column_with_volatile_default.yaml",
+      "start": 1,
+      "end": 8,
+      "sha256": "2c93ede4e1419fde7b8b36f8f7f49f9fbc32a57c53f7c8014ed03368ad3b8c9d"
+    },
+    {
+      "path": "examples/54_create_index_with_opclass.yaml",
+      "start": 1,
+      "end": 8,
+      "sha256": "eca4f3b015ccf0af1845b2a95f59671f0295bfdc8515966c3932b13b5c766107"
+    },
+    {
+      "path": "internal/defaults/fastpath.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "bb63b9b6ac54629540bf9ff37844a526a8da43d94c41c9e1f5eadf44bec89f63"
+    },
+    {
+      "path": "internal/defaults/fastpath.go",
+      "start": 49,
+      "end": 74,
+      "sha256": "bb63b9b6ac54629540bf9ff37844a526a8da43d94c41c9e1f5eadf44bec89f63"
+    },
+    {
+      "path": "pkg/backfill/backfill.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "41eb63a35aefbba51aeb76c99823650d7517c466cf1e71f3d1d9705cd7f5315d"
+    },
+    {
+      "path": "pkg/backfill/backfill.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "41eb63a35aefbba51aeb76c99823650d7517c466cf1e71f3d1d9705cd7f5315d"
+    },
+    {
+      "path": "pkg/backfill/backfill.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "41eb63a35aefbba51aeb76c99823650d7517c466cf1e71f3d1d9705cd7f5315d"
+    },
+    {
+      "path": "pkg/backfill/backfill.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "41eb63a35aefbba51aeb76c99823650d7517c466cf1e71f3d1d9705cd7f5315d"
+    },
+    {
+      "path": "pkg/backfill/backfill.go",
+      "start": 193,
+      "end": 222,
+      "sha256": "41eb63a35aefbba51aeb76c99823650d7517c466cf1e71f3d1d9705cd7f5315d"
+    },
+    {
+      "path": "pkg/backfill/config.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "3778b25ffd30cd9b4d34ceeeae115452bbb8f28f2e519352d3ccdd26b935fdf9"
+    },
+    {
+      "path": "pkg/backfill/config.go",
+      "start": 49,
+      "end": 53,
+      "sha256": "3778b25ffd30cd9b4d34ceeeae115452bbb8f28f2e519352d3ccdd26b935fdf9"
+    },
+    {
+      "path": "pkg/backfill/errors.go",
+      "start": 1,
+      "end": 3,
+      "sha256": "32789e71b27bad0a35d3f40903f7840b3a020b70882ab08d360ac5519fc10c68"
+    },
+    {
+      "path": "pkg/backfill/templates/build.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "82f8a985527722fd685281132bdbcea73f60affb1822720390fa16c35445066c"
+    },
+    {
+      "path": "pkg/backfill/templates/build.go",
+      "start": 49,
+      "end": 87,
+      "sha256": "82f8a985527722fd685281132bdbcea73f60affb1822720390fa16c35445066c"
+    },
+    {
+      "path": "pkg/backfill/templates/sql.go",
+      "start": 1,
+      "end": 27,
+      "sha256": "5731e1e5dc05c50032293829f580bb1e9251563cdedd447d89f31563998c1ade"
+    },
+    {
+      "path": "pkg/db/db.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "b90ee41f1beaf78c9abf0496411138347f6e05dad00b4b3dff9217a817faf352"
+    },
+    {
+      "path": "pkg/db/db.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "b90ee41f1beaf78c9abf0496411138347f6e05dad00b4b3dff9217a817faf352"
+    },
+    {
+      "path": "pkg/db/db.go",
+      "start": 97,
+      "end": 131,
+      "sha256": "b90ee41f1beaf78c9abf0496411138347f6e05dad00b4b3dff9217a817faf352"
+    },
+    {
+      "path": "pkg/db/fake.go",
+      "start": 1,
+      "end": 28,
+      "sha256": "6868b03eb0a8dc7c3d5477251b92a65476d6e71785e5691270487ea204e25034"
+    },
+    {
+      "path": "pkg/migrations/check.go",
+      "start": 1,
+      "end": 20,
+      "sha256": "0481bf46b2b979296d860203098e687dbae6edf4b678518f89a5d304a110867c"
+    },
+    {
+      "path": "pkg/migrations/column.go",
+      "start": 1,
+      "end": 45,
+      "sha256": "14b744d3148926957a053de465c46e561697e4479a46c74eb288107d2e997659"
+    },
+    {
+      "path": "pkg/migrations/constraints.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "d37a8ab20824f73aa32770bd027fdbf7df03180870268889db27854cb5237bc3"
+    },
+    {
+      "path": "pkg/migrations/constraints.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "d37a8ab20824f73aa32770bd027fdbf7df03180870268889db27854cb5237bc3"
+    },
+    {
+      "path": "pkg/migrations/constraints.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "d37a8ab20824f73aa32770bd027fdbf7df03180870268889db27854cb5237bc3"
+    },
+    {
+      "path": "pkg/migrations/constraints.go",
+      "start": 145,
+      "end": 190,
+      "sha256": "d37a8ab20824f73aa32770bd027fdbf7df03180870268889db27854cb5237bc3"
+    },
+    {
+      "path": "pkg/migrations/dbactions.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "6ce354c306de40969a9ca1b6cad20903f009c56b9e0a3ff8cf129e534ea29b36"
+    },
+    {
+      "path": "pkg/migrations/dbactions.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "6ce354c306de40969a9ca1b6cad20903f009c56b9e0a3ff8cf129e534ea29b36"
+    },
+    {
+      "path": "pkg/migrations/dbactions.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "6ce354c306de40969a9ca1b6cad20903f009c56b9e0a3ff8cf129e534ea29b36"
+    },
+    {
+      "path": "pkg/migrations/dbactions.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "6ce354c306de40969a9ca1b6cad20903f009c56b9e0a3ff8cf129e534ea29b36"
+    },
+    {
+      "path": "pkg/migrations/dbactions.go",
+      "start": 193,
+      "end": 240,
+      "sha256": "6ce354c306de40969a9ca1b6cad20903f009c56b9e0a3ff8cf129e534ea29b36"
+    },
+    {
+      "path": "pkg/migrations/dbactions.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "6ce354c306de40969a9ca1b6cad20903f009c56b9e0a3ff8cf129e534ea29b36"
+    },
+    {
+      "path": "pkg/migrations/dbactions.go",
+      "start": 289,
+      "end": 336,
+      "sha256": "6ce354c306de40969a9ca1b6cad20903f009c56b9e0a3ff8cf129e534ea29b36"
+    },
+    {
+      "path": "pkg/migrations/dbactions.go",
+      "start": 337,
+      "end": 374,
+      "sha256": "6ce354c306de40969a9ca1b6cad20903f009c56b9e0a3ff8cf129e534ea29b36"
+    },
+    {
+      "path": "pkg/migrations/duplicate.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2"
+    },
+    {
+      "path": "pkg/migrations/duplicate.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2"
+    },
+    {
+      "path": "pkg/migrations/duplicate.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2"
+    },
+    {
+      "path": "pkg/migrations/duplicate.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2"
+    },
+    {
+      "path": "pkg/migrations/duplicate.go",
+      "start": 193,
+      "end": 240,
+      "sha256": "91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2"
+    },
+    {
+      "path": "pkg/migrations/duplicate.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2"
+    },
+    {
+      "path": "pkg/migrations/duplicate.go",
+      "start": 289,
+      "end": 336,
+      "sha256": "91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2"
+    },
+    {
+      "path": "pkg/migrations/duplicate.go",
+      "start": 337,
+      "end": 384,
+      "sha256": "91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2"
+    },
+    {
+      "path": "pkg/migrations/duplicate.go",
+      "start": 385,
+      "end": 390,
+      "sha256": "91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2"
+    },
+    {
+      "path": "pkg/migrations/errors.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "891f0b49a924a49919fbf1f7c81b1ba64e1e9da50af4cb11e6449888cc493b8a"
+    },
+    {
+      "path": "pkg/migrations/errors.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "891f0b49a924a49919fbf1f7c81b1ba64e1e9da50af4cb11e6449888cc493b8a"
+    },
+    {
+      "path": "pkg/migrations/errors.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "891f0b49a924a49919fbf1f7c81b1ba64e1e9da50af4cb11e6449888cc493b8a"
+    },
+    {
+      "path": "pkg/migrations/errors.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "891f0b49a924a49919fbf1f7c81b1ba64e1e9da50af4cb11e6449888cc493b8a"
+    },
+    {
+      "path": "pkg/migrations/errors.go",
+      "start": 193,
+      "end": 240,
+      "sha256": "891f0b49a924a49919fbf1f7c81b1ba64e1e9da50af4cb11e6449888cc493b8a"
+    },
+    {
+      "path": "pkg/migrations/errors.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "891f0b49a924a49919fbf1f7c81b1ba64e1e9da50af4cb11e6449888cc493b8a"
+    },
+    {
+      "path": "pkg/migrations/errors.go",
+      "start": 289,
+      "end": 299,
+      "sha256": "891f0b49a924a49919fbf1f7c81b1ba64e1e9da50af4cb11e6449888cc493b8a"
+    },
+    {
+      "path": "pkg/migrations/fk_reference.go",
+      "start": 1,
+      "end": 44,
+      "sha256": "6f27098b5320e1d3e85803335e6a9b6d87d3aa375dbe54fbb8a2493768e194cc"
+    },
+    {
+      "path": "pkg/migrations/logger.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "1db8086cdf5973fe6d7744c1db410d26db08680944fff0691ecf5160df4e07f5"
+    },
+    {
+      "path": "pkg/migrations/logger.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "1db8086cdf5973fe6d7744c1db410d26db08680944fff0691ecf5160df4e07f5"
+    },
+    {
+      "path": "pkg/migrations/logger.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "1db8086cdf5973fe6d7744c1db410d26db08680944fff0691ecf5160df4e07f5"
+    },
+    {
+      "path": "pkg/migrations/logger.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "1db8086cdf5973fe6d7744c1db410d26db08680944fff0691ecf5160df4e07f5"
+    },
+    {
+      "path": "pkg/migrations/logger.go",
+      "start": 193,
+      "end": 240,
+      "sha256": "1db8086cdf5973fe6d7744c1db410d26db08680944fff0691ecf5160df4e07f5"
+    },
+    {
+      "path": "pkg/migrations/logger.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "1db8086cdf5973fe6d7744c1db410d26db08680944fff0691ecf5160df4e07f5"
+    },
+    {
+      "path": "pkg/migrations/logger.go",
+      "start": 289,
+      "end": 289,
+      "sha256": "1db8086cdf5973fe6d7744c1db410d26db08680944fff0691ecf5160df4e07f5"
+    },
+    {
+      "path": "pkg/migrations/migrations.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "62dcbe7f25f42b8d476be17b89902d30083a366ceaee81badf94a904696e2fd1"
+    },
+    {
+      "path": "pkg/migrations/migrations.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "62dcbe7f25f42b8d476be17b89902d30083a366ceaee81badf94a904696e2fd1"
+    },
+    {
+      "path": "pkg/migrations/migrations.go",
+      "start": 97,
+      "end": 124,
+      "sha256": "62dcbe7f25f42b8d476be17b89902d30083a366ceaee81badf94a904696e2fd1"
+    },
+    {
+      "path": "pkg/migrations/op_add_column.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "519689e382588d034f6559b7f252b2ad991e75db415744cf8ba968f347c5e239"
+    },
+    {
+      "path": "pkg/migrations/op_add_column.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "519689e382588d034f6559b7f252b2ad991e75db415744cf8ba968f347c5e239"
+    },
+    {
+      "path": "pkg/migrations/op_add_column.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "519689e382588d034f6559b7f252b2ad991e75db415744cf8ba968f347c5e239"
+    },
+    {
+      "path": "pkg/migrations/op_add_column.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "519689e382588d034f6559b7f252b2ad991e75db415744cf8ba968f347c5e239"
+    },
+    {
+      "path": "pkg/migrations/op_add_column.go",
+      "start": 193,
+      "end": 240,
+      "sha256": "519689e382588d034f6559b7f252b2ad991e75db415744cf8ba968f347c5e239"
+    },
+    {
+      "path": "pkg/migrations/op_add_column.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "519689e382588d034f6559b7f252b2ad991e75db415744cf8ba968f347c5e239"
+    },
+    {
+      "path": "pkg/migrations/op_add_column.go",
+      "start": 289,
+      "end": 336,
+      "sha256": "519689e382588d034f6559b7f252b2ad991e75db415744cf8ba968f347c5e239"
+    },
+    {
+      "path": "pkg/migrations/op_add_column.go",
+      "start": 337,
+      "end": 384,
+      "sha256": "519689e382588d034f6559b7f252b2ad991e75db415744cf8ba968f347c5e239"
+    },
+    {
+      "path": "pkg/migrations/op_add_column.go",
+      "start": 385,
+      "end": 432,
+      "sha256": "519689e382588d034f6559b7f252b2ad991e75db415744cf8ba968f347c5e239"
+    },
+    {
+      "path": "pkg/migrations/op_add_column.go",
+      "start": 433,
+      "end": 455,
+      "sha256": "519689e382588d034f6559b7f252b2ad991e75db415744cf8ba968f347c5e239"
+    },
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    },
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    },
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    },
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    },
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 193,
+      "end": 240,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    },
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    },
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 289,
+      "end": 336,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    },
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 337,
+      "end": 352,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    },
+    {
+      "path": "pkg/migrations/op_change_type.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "c444ea91e71c61f9ff248b49003fa0286919a3f6533bc26ea2e4fca55ba65f0c"
+    },
+    {
+      "path": "pkg/migrations/op_change_type.go",
+      "start": 49,
+      "end": 54,
+      "sha256": "c444ea91e71c61f9ff248b49003fa0286919a3f6533bc26ea2e4fca55ba65f0c"
+    },
+    {
+      "path": "pkg/migrations/op_common.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "d01d507b5bfe862f01202f04afe7951f14dd95db23969dcd69e4c7ac53fb63b7"
+    },
+    {
+      "path": "pkg/migrations/op_common.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "d01d507b5bfe862f01202f04afe7951f14dd95db23969dcd69e4c7ac53fb63b7"
+    },
+    {
+      "path": "pkg/migrations/op_common.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "d01d507b5bfe862f01202f04afe7951f14dd95db23969dcd69e4c7ac53fb63b7"
+    },
+    {
+      "path": "pkg/migrations/op_common.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "d01d507b5bfe862f01202f04afe7951f14dd95db23969dcd69e4c7ac53fb63b7"
+    },
+    {
+      "path": "pkg/migrations/op_common.go",
+      "start": 193,
+      "end": 240,
+      "sha256": "d01d507b5bfe862f01202f04afe7951f14dd95db23969dcd69e4c7ac53fb63b7"
+    },
+    {
+      "path": "pkg/migrations/op_common.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "d01d507b5bfe862f01202f04afe7951f14dd95db23969dcd69e4c7ac53fb63b7"
+    },
+    {
+      "path": "pkg/migrations/op_common.go",
+      "start": 289,
+      "end": 336,
+      "sha256": "d01d507b5bfe862f01202f04afe7951f14dd95db23969dcd69e4c7ac53fb63b7"
+    },
+    {
+      "path": "pkg/migrations/op_common.go",
+      "start": 337,
+      "end": 343,
+      "sha256": "d01d507b5bfe862f01202f04afe7951f14dd95db23969dcd69e4c7ac53fb63b7"
+    },
+    {
+      "path": "pkg/migrations/op_create_constraint.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "dcd693801fd551b2eeb96d04fb637eb3c20f01bf99e05159d846bfad03031c4b"
+    },
+    {
+      "path": "pkg/migrations/op_create_constraint.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "dcd693801fd551b2eeb96d04fb637eb3c20f01bf99e05159d846bfad03031c4b"
+    },
+    {
+      "path": "pkg/migrations/op_create_constraint.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "dcd693801fd551b2eeb96d04fb637eb3c20f01bf99e05159d846bfad03031c4b"
+    },
+    {
+      "path": "pkg/migrations/op_create_constraint.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "dcd693801fd551b2eeb96d04fb637eb3c20f01bf99e05159d846bfad03031c4b"
+    },
+    {
+      "path": "pkg/migrations/op_create_constraint.go",
+      "start": 193,
+      "end": 240,
+      "sha256": "dcd693801fd551b2eeb96d04fb637eb3c20f01bf99e05159d846bfad03031c4b"
+    },
+    {
+      "path": "pkg/migrations/op_create_constraint.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "dcd693801fd551b2eeb96d04fb637eb3c20f01bf99e05159d846bfad03031c4b"
+    },
+    {
+      "path": "pkg/migrations/op_create_constraint.go",
+      "start": 289,
+      "end": 327,
+      "sha256": "dcd693801fd551b2eeb96d04fb637eb3c20f01bf99e05159d846bfad03031c4b"
+    },
+    {
+      "path": "pkg/migrations/op_create_index.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "85ce06e1547bcd1258f42e4ce5efaff87ca6299bb7d9312ade970fd478324ff0"
+    },
+    {
+      "path": "pkg/migrations/op_create_index.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "85ce06e1547bcd1258f42e4ce5efaff87ca6299bb7d9312ade970fd478324ff0"
+    },
+    {
+      "path": "pkg/migrations/op_create_index.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "85ce06e1547bcd1258f42e4ce5efaff87ca6299bb7d9312ade970fd478324ff0"
+    },
+    {
+      "path": "pkg/migrations/op_create_index.go",
+      "start": 145,
+      "end": 154,
+      "sha256": "85ce06e1547bcd1258f42e4ce5efaff87ca6299bb7d9312ade970fd478324ff0"
+    },
+    {
+      "path": "pkg/migrations/op_create_table.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "956e0c8dfe74a26b97e55d837e32ea71c31e45abe3edd13f0e9aca7dad599ebc"
+    },
+    {
+      "path": "pkg/migrations/op_create_table.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "956e0c8dfe74a26b97e55d837e32ea71c31e45abe3edd13f0e9aca7dad599ebc"
+    },
+    {
+      "path": "pkg/migrations/op_create_table.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "956e0c8dfe74a26b97e55d837e32ea71c31e45abe3edd13f0e9aca7dad599ebc"
+    },
+    {
+      "path": "pkg/migrations/op_create_table.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "956e0c8dfe74a26b97e55d837e32ea71c31e45abe3edd13f0e9aca7dad599ebc"
+    },
+    {
+      "path": "pkg/migrations/op_create_table.go",
+      "start": 193,
+      "end": 240,
+      "sha256": "956e0c8dfe74a26b97e55d837e32ea71c31e45abe3edd13f0e9aca7dad599ebc"
+    },
+    {
+      "path": "pkg/migrations/op_create_table.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "956e0c8dfe74a26b97e55d837e32ea71c31e45abe3edd13f0e9aca7dad599ebc"
+    },
+    {
+      "path": "pkg/migrations/op_create_table.go",
+      "start": 289,
+      "end": 336,
+      "sha256": "956e0c8dfe74a26b97e55d837e32ea71c31e45abe3edd13f0e9aca7dad599ebc"
+    },
+    {
+      "path": "pkg/migrations/op_create_table.go",
+      "start": 337,
+      "end": 345,
+      "sha256": "956e0c8dfe74a26b97e55d837e32ea71c31e45abe3edd13f0e9aca7dad599ebc"
+    },
+    {
+      "path": "pkg/migrations/op_drop_column.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "db886932caeae4102d3932e5701ed3c4207bbb7d3295e4c162540c31be2c0566"
+    },
+    {
+      "path": "pkg/migrations/op_drop_column.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "db886932caeae4102d3932e5701ed3c4207bbb7d3295e4c162540c31be2c0566"
+    },
+    {
+      "path": "pkg/migrations/op_drop_column.go",
+      "start": 97,
+      "end": 108,
+      "sha256": "db886932caeae4102d3932e5701ed3c4207bbb7d3295e4c162540c31be2c0566"
+    },
+    {
+      "path": "pkg/migrations/op_drop_constraint.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "8b49a97371d4eed6fafb7f72952a6bda8f750cee319f0f6607055b330d49cab4"
+    },
+    {
+      "path": "pkg/migrations/op_drop_constraint.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "8b49a97371d4eed6fafb7f72952a6bda8f750cee319f0f6607055b330d49cab4"
+    },
+    {
+      "path": "pkg/migrations/op_drop_constraint.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "8b49a97371d4eed6fafb7f72952a6bda8f750cee319f0f6607055b330d49cab4"
+    },
+    {
+      "path": "pkg/migrations/op_drop_constraint.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "8b49a97371d4eed6fafb7f72952a6bda8f750cee319f0f6607055b330d49cab4"
+    },
+    {
+      "path": "pkg/migrations/op_drop_constraint.go",
+      "start": 193,
+      "end": 194,
+      "sha256": "8b49a97371d4eed6fafb7f72952a6bda8f750cee319f0f6607055b330d49cab4"
+    },
+    {
+      "path": "pkg/migrations/op_drop_index.go",
+      "start": 1,
+      "end": 45,
+      "sha256": "d2219601cc7f1fcb8f4bf7254e7c708096d9a256ecb2338c30fc2df5f378e2de"
+    },
+    {
+      "path": "pkg/migrations/op_drop_multicolumn_constraint.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "770026afb251117902414e119d6eb473b6e9b9e87afc2ca51f2977c10afe2539"
+    },
+    {
+      "path": "pkg/migrations/op_drop_multicolumn_constraint.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "770026afb251117902414e119d6eb473b6e9b9e87afc2ca51f2977c10afe2539"
+    },
+    {
+      "path": "pkg/migrations/op_drop_multicolumn_constraint.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "770026afb251117902414e119d6eb473b6e9b9e87afc2ca51f2977c10afe2539"
+    },
+    {
+      "path": "pkg/migrations/op_drop_multicolumn_constraint.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "770026afb251117902414e119d6eb473b6e9b9e87afc2ca51f2977c10afe2539"
+    },
+    {
+      "path": "pkg/migrations/op_drop_multicolumn_constraint.go",
+      "start": 193,
+      "end": 217,
+      "sha256": "770026afb251117902414e119d6eb473b6e9b9e87afc2ca51f2977c10afe2539"
+    },
+    {
+      "path": "pkg/migrations/op_drop_not_null.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "a7210312d78390706fcee545a92f22619babadaf711dc70132535bb4e1338c07"
+    },
+    {
+      "path": "pkg/migrations/op_drop_not_null.go",
+      "start": 49,
+      "end": 54,
+      "sha256": "a7210312d78390706fcee545a92f22619babadaf711dc70132535bb4e1338c07"
+    },
+    {
+      "path": "pkg/migrations/op_drop_table.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "a7350be79c400c6c6125e7d3997edc44d19623bfd4a204acf9da86845d9902a9"
+    },
+    {
+      "path": "pkg/migrations/op_drop_table.go",
+      "start": 49,
+      "end": 75,
+      "sha256": "a7350be79c400c6c6125e7d3997edc44d19623bfd4a204acf9da86845d9902a9"
+    },
+    {
+      "path": "pkg/migrations/op_raw_sql.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "fe08b2224eda94471ff5cb1b90339c59f3ecce7203b63e02e3a113528a4eaeef"
+    },
+    {
+      "path": "pkg/migrations/op_raw_sql.go",
+      "start": 49,
+      "end": 67,
+      "sha256": "fe08b2224eda94471ff5cb1b90339c59f3ecce7203b63e02e3a113528a4eaeef"
+    },
+    {
+      "path": "pkg/migrations/op_rename_column.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "6b2b667070e2259bdf2ce0fca26befba47162e9f3724379ed5235b1a911a76a9"
+    },
+    {
+      "path": "pkg/migrations/op_rename_column.go",
+      "start": 49,
+      "end": 84,
+      "sha256": "6b2b667070e2259bdf2ce0fca26befba47162e9f3724379ed5235b1a911a76a9"
+    },
+    {
+      "path": "pkg/migrations/op_rename_constraint.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "13e05c32629a150e00aad423e24f949d73ee34622b087ec17b94d5cf0f66ce67"
+    },
+    {
+      "path": "pkg/migrations/op_rename_constraint.go",
+      "start": 49,
+      "end": 55,
+      "sha256": "13e05c32629a150e00aad423e24f949d73ee34622b087ec17b94d5cf0f66ce67"
+    },
+    {
+      "path": "pkg/migrations/op_rename_table.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "407a84652a5342a30a806caa7d65e2a9e9edc23897320d7f30bb0826b55039c4"
+    },
+    {
+      "path": "pkg/migrations/op_rename_table.go",
+      "start": 49,
+      "end": 53,
+      "sha256": "407a84652a5342a30a806caa7d65e2a9e9edc23897320d7f30bb0826b55039c4"
+    },
+    {
+      "path": "pkg/migrations/op_set_check.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "95828e2a6a4f36ca573fd953ea6bbfdbd2b7a618dda010aeac53eae3ddd5b1fe"
+    },
+    {
+      "path": "pkg/migrations/op_set_check.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "95828e2a6a4f36ca573fd953ea6bbfdbd2b7a618dda010aeac53eae3ddd5b1fe"
+    },
+    {
+      "path": "pkg/migrations/op_set_check.go",
+      "start": 97,
+      "end": 118,
+      "sha256": "95828e2a6a4f36ca573fd953ea6bbfdbd2b7a618dda010aeac53eae3ddd5b1fe"
+    },
+    {
+      "path": "pkg/migrations/op_set_comment.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "01fdf4c1b4d9f60c47deda81cc59f923b0d17a575857c47c10fee7949410dd1a"
+    },
+    {
+      "path": "pkg/migrations/op_set_default.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "dda1c51d2943faa7ca9e74c62f329ef6b5c8186d7e4a8679dee75c0c395a3313"
+    },
+    {
+      "path": "pkg/migrations/op_set_default.go",
+      "start": 49,
+      "end": 69,
+      "sha256": "dda1c51d2943faa7ca9e74c62f329ef6b5c8186d7e4a8679dee75c0c395a3313"
+    },
+    {
+      "path": "pkg/migrations/op_set_fk.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "caf7b920a4e892f80f9962b137b588450bfbb6a979201a73fb9157c1b2c5c81a"
+    },
+    {
+      "path": "pkg/migrations/op_set_fk.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "caf7b920a4e892f80f9962b137b588450bfbb6a979201a73fb9157c1b2c5c81a"
+    },
+    {
+      "path": "pkg/migrations/op_set_fk.go",
+      "start": 97,
+      "end": 125,
+      "sha256": "caf7b920a4e892f80f9962b137b588450bfbb6a979201a73fb9157c1b2c5c81a"
+    },
+    {
+      "path": "pkg/migrations/op_set_notnull.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "a5205db5e2751a94f0b424286017c443ac8f423d6a6f5873b72a9aecf4b7950f"
+    },
+    {
+      "path": "pkg/migrations/op_set_notnull.go",
+      "start": 49,
+      "end": 95,
+      "sha256": "a5205db5e2751a94f0b424286017c443ac8f423d6a6f5873b72a9aecf4b7950f"
+    },
+    {
+      "path": "pkg/migrations/op_set_replica_identity.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "91f58b1e58d045cd2a4adde22422cdeb2c915dfac62a32cebf378063c05ebbb5"
+    },
+    {
+      "path": "pkg/migrations/op_set_replica_identity.go",
+      "start": 49,
+      "end": 69,
+      "sha256": "91f58b1e58d045cd2a4adde22422cdeb2c915dfac62a32cebf378063c05ebbb5"
+    },
+    {
+      "path": "pkg/migrations/op_set_unique.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "613b62f65e2bf4cabb4469da422d9c6411c9e4cd1afb1cd3f676489d8427b948"
+    },
+    {
+      "path": "pkg/migrations/op_set_unique.go",
+      "start": 49,
+      "end": 83,
+      "sha256": "613b62f65e2bf4cabb4469da422d9c6411c9e4cd1afb1cd3f676489d8427b948"
+    },
+    {
+      "path": "pkg/migrations/pterm_create.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "a519af499ab3d9d1fabf19464e8168a5d3b5d3ee27b6ba07ebc535c3ec6ec2e8"
+    },
+    {
+      "path": "pkg/migrations/pterm_create.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "a519af499ab3d9d1fabf19464e8168a5d3b5d3ee27b6ba07ebc535c3ec6ec2e8"
+    },
+    {
+      "path": "pkg/migrations/pterm_create.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "a519af499ab3d9d1fabf19464e8168a5d3b5d3ee27b6ba07ebc535c3ec6ec2e8"
+    },
+    {
+      "path": "pkg/migrations/pterm_create.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "a519af499ab3d9d1fabf19464e8168a5d3b5d3ee27b6ba07ebc535c3ec6ec2e8"
+    },
+    {
+      "path": "pkg/migrations/pterm_create.go",
+      "start": 193,
+      "end": 240,
+      "sha256": "a519af499ab3d9d1fabf19464e8168a5d3b5d3ee27b6ba07ebc535c3ec6ec2e8"
+    },
+    {
+      "path": "pkg/migrations/pterm_create.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "a519af499ab3d9d1fabf19464e8168a5d3b5d3ee27b6ba07ebc535c3ec6ec2e8"
+    },
+    {
+      "path": "pkg/migrations/pterm_create.go",
+      "start": 289,
+      "end": 315,
+      "sha256": "a519af499ab3d9d1fabf19464e8168a5d3b5d3ee27b6ba07ebc535c3ec6ec2e8"
+    },
+    {
+      "path": "pkg/migrations/rename.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "a5bc3746586848f5ee58774c83f5b35d1be66633e60242b65aacd4f237aa9f7b"
+    },
+    {
+      "path": "pkg/migrations/rename.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "a5bc3746586848f5ee58774c83f5b35d1be66633e60242b65aacd4f237aa9f7b"
+    },
+    {
+      "path": "pkg/migrations/rename.go",
+      "start": 97,
+      "end": 140,
+      "sha256": "a5bc3746586848f5ee58774c83f5b35d1be66633e60242b65aacd4f237aa9f7b"
+    },
+    {
+      "path": "pkg/migrations/templates/function.go",
+      "start": 1,
+      "end": 29,
+      "sha256": "07a487519b986481d3de4328b1cd0a4c97d70c8b29dcd1679a9c98daa01851e8"
+    },
+    {
+      "path": "pkg/migrations/templates/trigger.go",
+      "start": 1,
+      "end": 10,
+      "sha256": "244b07de1299418949373e342e076d94bbeb85855fc9f58f5ff3c7614f85b066"
+    },
+    {
+      "path": "pkg/migrations/trigger.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "2b9773a6041bf8ea231407397329e0e04008ce767ed367f6be938a638ae08789"
+    },
+    {
+      "path": "pkg/migrations/trigger.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "2b9773a6041bf8ea231407397329e0e04008ce767ed367f6be938a638ae08789"
+    },
+    {
+      "path": "pkg/migrations/trigger.go",
+      "start": 97,
+      "end": 122,
+      "sha256": "2b9773a6041bf8ea231407397329e0e04008ce767ed367f6be938a638ae08789"
+    },
+    {
+      "path": "pkg/migrations/types.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "95f9fb01e41abba20fc0a5c310b378ec7253e653d11ddc39d0340bdd83dcfc82"
+    },
+    {
+      "path": "pkg/migrations/types.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "95f9fb01e41abba20fc0a5c310b378ec7253e653d11ddc39d0340bdd83dcfc82"
+    },
+    {
+      "path": "pkg/migrations/types.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "95f9fb01e41abba20fc0a5c310b378ec7253e653d11ddc39d0340bdd83dcfc82"
+    },
+    {
+      "path": "pkg/migrations/types.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "95f9fb01e41abba20fc0a5c310b378ec7253e653d11ddc39d0340bdd83dcfc82"
+    },
+    {
+      "path": "pkg/migrations/types.go",
+      "start": 193,
+      "end": 240,
+      "sha256": "95f9fb01e41abba20fc0a5c310b378ec7253e653d11ddc39d0340bdd83dcfc82"
+    },
+    {
+      "path": "pkg/migrations/types.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "95f9fb01e41abba20fc0a5c310b378ec7253e653d11ddc39d0340bdd83dcfc82"
+    },
+    {
+      "path": "pkg/migrations/types.go",
+      "start": 289,
+      "end": 336,
+      "sha256": "95f9fb01e41abba20fc0a5c310b378ec7253e653d11ddc39d0340bdd83dcfc82"
+    },
+    {
+      "path": "pkg/migrations/types.go",
+      "start": 337,
+      "end": 384,
+      "sha256": "95f9fb01e41abba20fc0a5c310b378ec7253e653d11ddc39d0340bdd83dcfc82"
+    },
+    {
+      "path": "pkg/migrations/types.go",
+      "start": 385,
+      "end": 432,
+      "sha256": "95f9fb01e41abba20fc0a5c310b378ec7253e653d11ddc39d0340bdd83dcfc82"
+    },
+    {
+      "path": "pkg/migrations/types.go",
+      "start": 433,
+      "end": 480,
+      "sha256": "95f9fb01e41abba20fc0a5c310b378ec7253e653d11ddc39d0340bdd83dcfc82"
+    },
+    {
+      "path": "pkg/migrations/types.go",
+      "start": 481,
+      "end": 528,
+      "sha256": "95f9fb01e41abba20fc0a5c310b378ec7253e653d11ddc39d0340bdd83dcfc82"
+    },
+    {
+      "path": "pkg/migrations/types.go",
+      "start": 529,
+      "end": 531,
+      "sha256": "95f9fb01e41abba20fc0a5c310b378ec7253e653d11ddc39d0340bdd83dcfc82"
+    },
+    {
+      "path": "pkg/migrations/unique.go",
+      "start": 1,
+      "end": 12,
+      "sha256": "56f7b2dac6339f66efe6df3b04e361f39d27e5ff8c6682e8131fab9fefe6e02a"
+    },
+    {
+      "path": "pkg/roll/execute.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d"
+    },
+    {
+      "path": "pkg/roll/execute.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d"
+    },
+    {
+      "path": "pkg/roll/execute.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d"
+    },
+    {
+      "path": "pkg/roll/execute.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d"
+    },
+    {
+      "path": "pkg/roll/execute.go",
+      "start": 193,
+      "end": 240,
+      "sha256": "39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d"
+    },
+    {
+      "path": "pkg/roll/execute.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d"
+    },
+    {
+      "path": "pkg/roll/execute.go",
+      "start": 289,
+      "end": 336,
+      "sha256": "39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d"
+    },
+    {
+      "path": "pkg/roll/execute.go",
+      "start": 337,
+      "end": 357,
+      "sha256": "39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d"
+    },
+    {
+      "path": "pkg/roll/latest.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "8b9830aeb523be8347b3e007691326caf3aae500e405f803f015078e665b7639"
+    },
+    {
+      "path": "pkg/roll/latest.go",
+      "start": 49,
+      "end": 53,
+      "sha256": "8b9830aeb523be8347b3e007691326caf3aae500e405f803f015078e665b7639"
+    },
+    {
+      "path": "pkg/roll/missing.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "c6d258d40ebec82a88f3f076b2fa6c53d7bea6d0336253eeaad4ecb2d54ef59f"
+    },
+    {
+      "path": "pkg/roll/missing.go",
+      "start": 49,
+      "end": 61,
+      "sha256": "c6d258d40ebec82a88f3f076b2fa6c53d7bea6d0336253eeaad4ecb2d54ef59f"
+    },
+    {
+      "path": "pkg/roll/options.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "bfd3ec6c5cc73eb2de71eb4349a92e31f8b73912208d91d9c536326d03490639"
+    },
+    {
+      "path": "pkg/roll/options.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "bfd3ec6c5cc73eb2de71eb4349a92e31f8b73912208d91d9c536326d03490639"
+    },
+    {
+      "path": "pkg/roll/options.go",
+      "start": 97,
+      "end": 105,
+      "sha256": "bfd3ec6c5cc73eb2de71eb4349a92e31f8b73912208d91d9c536326d03490639"
+    },
+    {
+      "path": "pkg/roll/roll.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "2757f694a5acd3249cc12fae47a666da4b021b5735be31d6e6707810fb930eae"
+    },
+    {
+      "path": "pkg/roll/roll.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "2757f694a5acd3249cc12fae47a666da4b021b5735be31d6e6707810fb930eae"
+    },
+    {
+      "path": "pkg/roll/roll.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "2757f694a5acd3249cc12fae47a666da4b021b5735be31d6e6707810fb930eae"
+    },
+    {
+      "path": "pkg/roll/roll.go",
+      "start": 145,
+      "end": 159,
+      "sha256": "2757f694a5acd3249cc12fae47a666da4b021b5735be31d6e6707810fb930eae"
+    },
+    {
+      "path": "pkg/roll/unapplied.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "1ba3df67f455925ec95e18cb533a4ef6828ddaeb04f2a0022f2434a4fa8b4671"
+    },
+    {
+      "path": "pkg/roll/unapplied.go",
+      "start": 49,
+      "end": 67,
+      "sha256": "1ba3df67f455925ec95e18cb533a4ef6828ddaeb04f2a0022f2434a4fa8b4671"
+    },
+    {
+      "path": "pkg/schema/schema.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "b6b1c2d3efd5782d962afc510b7d70823a294aa514a101ee547a731f36061c98"
+    },
+    {
+      "path": "pkg/schema/schema.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "b6b1c2d3efd5782d962afc510b7d70823a294aa514a101ee547a731f36061c98"
+    },
+    {
+      "path": "pkg/schema/schema.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "b6b1c2d3efd5782d962afc510b7d70823a294aa514a101ee547a731f36061c98"
+    },
+    {
+      "path": "pkg/schema/schema.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "b6b1c2d3efd5782d962afc510b7d70823a294aa514a101ee547a731f36061c98"
+    },
+    {
+      "path": "pkg/schema/schema.go",
+      "start": 193,
+      "end": 240,
+      "sha256": "b6b1c2d3efd5782d962afc510b7d70823a294aa514a101ee547a731f36061c98"
+    },
+    {
+      "path": "pkg/schema/schema.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "b6b1c2d3efd5782d962afc510b7d70823a294aa514a101ee547a731f36061c98"
+    },
+    {
+      "path": "pkg/schema/schema.go",
+      "start": 289,
+      "end": 336,
+      "sha256": "b6b1c2d3efd5782d962afc510b7d70823a294aa514a101ee547a731f36061c98"
+    },
+    {
+      "path": "pkg/schema/schema.go",
+      "start": 337,
+      "end": 368,
+      "sha256": "b6b1c2d3efd5782d962afc510b7d70823a294aa514a101ee547a731f36061c98"
+    },
+    {
+      "path": "pkg/sql2pgroll/alter_table.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "5285fbf97bb2bb770e439628293d592479cd1ac0f74c21fa6b8523819a8f401c"
+    },
+    {
+      "path": "pkg/sql2pgroll/alter_table.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "5285fbf97bb2bb770e439628293d592479cd1ac0f74c21fa6b8523819a8f401c"
+    },
+    {
+      "path": "pkg/sql2pgroll/alter_table.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "5285fbf97bb2bb770e439628293d592479cd1ac0f74c21fa6b8523819a8f401c"
+    },
+    {
+      "path": "pkg/sql2pgroll/alter_table.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "5285fbf97bb2bb770e439628293d592479cd1ac0f74c21fa6b8523819a8f401c"
+    },
+    {
+      "path": "pkg/sql2pgroll/alter_table.go",
+      "start": 193,
+      "end": 240,
+      "sha256": "5285fbf97bb2bb770e439628293d592479cd1ac0f74c21fa6b8523819a8f401c"
+    },
+    {
+      "path": "pkg/sql2pgroll/alter_table.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "5285fbf97bb2bb770e439628293d592479cd1ac0f74c21fa6b8523819a8f401c"
+    },
+    {
+      "path": "pkg/sql2pgroll/alter_table.go",
+      "start": 289,
+      "end": 336,
+      "sha256": "5285fbf97bb2bb770e439628293d592479cd1ac0f74c21fa6b8523819a8f401c"
+    },
+    {
+      "path": "pkg/sql2pgroll/alter_table.go",
+      "start": 337,
+      "end": 384,
+      "sha256": "5285fbf97bb2bb770e439628293d592479cd1ac0f74c21fa6b8523819a8f401c"
+    },
+    {
+      "path": "pkg/sql2pgroll/alter_table.go",
+      "start": 385,
+      "end": 432,
+      "sha256": "5285fbf97bb2bb770e439628293d592479cd1ac0f74c21fa6b8523819a8f401c"
+    },
+    {
+      "path": "pkg/sql2pgroll/alter_table.go",
+      "start": 433,
+      "end": 438,
+      "sha256": "5285fbf97bb2bb770e439628293d592479cd1ac0f74c21fa6b8523819a8f401c"
+    },
+    {
+      "path": "pkg/sql2pgroll/convert.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "6af2002318aa81b525ed100f655d484607fa3e887583cb2e41f917dda003d6ca"
+    },
+    {
+      "path": "pkg/sql2pgroll/convert.go",
+      "start": 49,
+      "end": 66,
+      "sha256": "6af2002318aa81b525ed100f655d484607fa3e887583cb2e41f917dda003d6ca"
+    },
+    {
+      "path": "pkg/sql2pgroll/create_index.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "13979f1a6e443414673fa70900fa6708d478f74e2a4ab0cc429a255e9c720df2"
+    },
+    {
+      "path": "pkg/sql2pgroll/create_index.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "13979f1a6e443414673fa70900fa6708d478f74e2a4ab0cc429a255e9c720df2"
+    },
+    {
+      "path": "pkg/sql2pgroll/create_index.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "13979f1a6e443414673fa70900fa6708d478f74e2a4ab0cc429a255e9c720df2"
+    },
+    {
+      "path": "pkg/sql2pgroll/create_index.go",
+      "start": 145,
+      "end": 156,
+      "sha256": "13979f1a6e443414673fa70900fa6708d478f74e2a4ab0cc429a255e9c720df2"
+    },
+    {
+      "path": "pkg/sql2pgroll/create_table.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "0003d00b3bdab144b79cad073e550449e511a5edf90c80cbe9950736882c3a21"
+    },
+    {
+      "path": "pkg/sql2pgroll/create_table.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "0003d00b3bdab144b79cad073e550449e511a5edf90c80cbe9950736882c3a21"
+    },
+    {
+      "path": "pkg/sql2pgroll/create_table.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "0003d00b3bdab144b79cad073e550449e511a5edf90c80cbe9950736882c3a21"
+    },
+    {
+      "path": "pkg/sql2pgroll/create_table.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "0003d00b3bdab144b79cad073e550449e511a5edf90c80cbe9950736882c3a21"
+    },
+    {
+      "path": "pkg/sql2pgroll/create_table.go",
+      "start": 193,
+      "end": 240,
+      "sha256": "0003d00b3bdab144b79cad073e550449e511a5edf90c80cbe9950736882c3a21"
+    },
+    {
+      "path": "pkg/sql2pgroll/create_table.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "0003d00b3bdab144b79cad073e550449e511a5edf90c80cbe9950736882c3a21"
+    },
+    {
+      "path": "pkg/sql2pgroll/create_table.go",
+      "start": 289,
+      "end": 336,
+      "sha256": "0003d00b3bdab144b79cad073e550449e511a5edf90c80cbe9950736882c3a21"
+    },
+    {
+      "path": "pkg/sql2pgroll/create_table.go",
+      "start": 337,
+      "end": 384,
+      "sha256": "0003d00b3bdab144b79cad073e550449e511a5edf90c80cbe9950736882c3a21"
+    },
+    {
+      "path": "pkg/sql2pgroll/create_table.go",
+      "start": 385,
+      "end": 432,
+      "sha256": "0003d00b3bdab144b79cad073e550449e511a5edf90c80cbe9950736882c3a21"
+    },
+    {
+      "path": "pkg/sql2pgroll/create_table.go",
+      "start": 433,
+      "end": 480,
+      "sha256": "0003d00b3bdab144b79cad073e550449e511a5edf90c80cbe9950736882c3a21"
+    },
+    {
+      "path": "pkg/sql2pgroll/create_table.go",
+      "start": 481,
+      "end": 496,
+      "sha256": "0003d00b3bdab144b79cad073e550449e511a5edf90c80cbe9950736882c3a21"
+    },
+    {
+      "path": "pkg/sql2pgroll/drop.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "764ed858b0a1a100e051199e2e3a415ff68b90da85429752ed34dbc95138fc1e"
+    },
+    {
+      "path": "pkg/sql2pgroll/drop.go",
+      "start": 49,
+      "end": 76,
+      "sha256": "764ed858b0a1a100e051199e2e3a415ff68b90da85429752ed34dbc95138fc1e"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/add_column.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "a3b1891a20e17796320ff2b0252094298e846243e8e9a4ce34f60fd4fd37b436"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/add_column.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "a3b1891a20e17796320ff2b0252094298e846243e8e9a4ce34f60fd4fd37b436"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/add_column.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "a3b1891a20e17796320ff2b0252094298e846243e8e9a4ce34f60fd4fd37b436"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/add_column.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "a3b1891a20e17796320ff2b0252094298e846243e8e9a4ce34f60fd4fd37b436"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/add_column.go",
+      "start": 193,
+      "end": 200,
+      "sha256": "a3b1891a20e17796320ff2b0252094298e846243e8e9a4ce34f60fd4fd37b436"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/add_foreign_key.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "ff5e57ea1a4b26591f9ec566852a0b0c789c1426bfaae062d50e02b17b7b2fc3"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/add_foreign_key.go",
+      "start": 49,
+      "end": 72,
+      "sha256": "ff5e57ea1a4b26591f9ec566852a0b0c789c1426bfaae062d50e02b17b7b2fc3"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/alter_column.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "4ab364c67cfb68297193e1a27552603a13fc3c3f54ab007675f11f5464662cbd"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/alter_column.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "4ab364c67cfb68297193e1a27552603a13fc3c3f54ab007675f11f5464662cbd"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/alter_column.go",
+      "start": 97,
+      "end": 102,
+      "sha256": "4ab364c67cfb68297193e1a27552603a13fc3c3f54ab007675f11f5464662cbd"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/create_constraint.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "8343801f308edb7e74b6fb4d5a81e4a7142c0508f1f823de0269f13d883b10ba"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/create_constraint.go",
+      "start": 49,
+      "end": 75,
+      "sha256": "8343801f308edb7e74b6fb4d5a81e4a7142c0508f1f823de0269f13d883b10ba"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/create_index.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "db278f9be15f3315da059cf1c4d6527f959cd43b315d93de5c6c0c30042b28c8"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/create_index.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "db278f9be15f3315da059cf1c4d6527f959cd43b315d93de5c6c0c30042b28c8"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/create_index.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "db278f9be15f3315da059cf1c4d6527f959cd43b315d93de5c6c0c30042b28c8"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/create_index.go",
+      "start": 145,
+      "end": 156,
+      "sha256": "db278f9be15f3315da059cf1c4d6527f959cd43b315d93de5c6c0c30042b28c8"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/create_table.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "a59edaede9dcd9d87b3598a345cd1776d42683c94201642aa68f98fd501af3c8"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/create_table.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "a59edaede9dcd9d87b3598a345cd1776d42683c94201642aa68f98fd501af3c8"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/create_table.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "a59edaede9dcd9d87b3598a345cd1776d42683c94201642aa68f98fd501af3c8"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/create_table.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "a59edaede9dcd9d87b3598a345cd1776d42683c94201642aa68f98fd501af3c8"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/create_table.go",
+      "start": 193,
+      "end": 240,
+      "sha256": "a59edaede9dcd9d87b3598a345cd1776d42683c94201642aa68f98fd501af3c8"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/create_table.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "a59edaede9dcd9d87b3598a345cd1776d42683c94201642aa68f98fd501af3c8"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/create_table.go",
+      "start": 289,
+      "end": 336,
+      "sha256": "a59edaede9dcd9d87b3598a345cd1776d42683c94201642aa68f98fd501af3c8"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/create_table.go",
+      "start": 337,
+      "end": 384,
+      "sha256": "a59edaede9dcd9d87b3598a345cd1776d42683c94201642aa68f98fd501af3c8"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/create_table.go",
+      "start": 385,
+      "end": 432,
+      "sha256": "a59edaede9dcd9d87b3598a345cd1776d42683c94201642aa68f98fd501af3c8"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/create_table.go",
+      "start": 433,
+      "end": 480,
+      "sha256": "a59edaede9dcd9d87b3598a345cd1776d42683c94201642aa68f98fd501af3c8"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/create_table.go",
+      "start": 481,
+      "end": 528,
+      "sha256": "a59edaede9dcd9d87b3598a345cd1776d42683c94201642aa68f98fd501af3c8"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/create_table.go",
+      "start": 529,
+      "end": 576,
+      "sha256": "a59edaede9dcd9d87b3598a345cd1776d42683c94201642aa68f98fd501af3c8"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/create_table.go",
+      "start": 577,
+      "end": 624,
+      "sha256": "a59edaede9dcd9d87b3598a345cd1776d42683c94201642aa68f98fd501af3c8"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/create_table.go",
+      "start": 625,
+      "end": 672,
+      "sha256": "a59edaede9dcd9d87b3598a345cd1776d42683c94201642aa68f98fd501af3c8"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/create_table.go",
+      "start": 673,
+      "end": 720,
+      "sha256": "a59edaede9dcd9d87b3598a345cd1776d42683c94201642aa68f98fd501af3c8"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/create_table.go",
+      "start": 721,
+      "end": 754,
+      "sha256": "a59edaede9dcd9d87b3598a345cd1776d42683c94201642aa68f98fd501af3c8"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/drop_column.go",
+      "start": 1,
+      "end": 14,
+      "sha256": "eb8200eac59cb0b7a4c40bc5dfb9e9e7903280248c461811b58d77304ea63b15"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/drop_constraint.go",
+      "start": 1,
+      "end": 21,
+      "sha256": "26e48d569519807e259791c9c1b41d0d983f6a775307b5e2ced2685c64f9d399"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/drop_index.go",
+      "start": 1,
+      "end": 15,
+      "sha256": "be52828127f9d6a137e7f7cbda7208ce4a1dab53f0b4533e010baacb59800ff3"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/drop_table.go",
+      "start": 1,
+      "end": 15,
+      "sha256": "c330fbacd248e0c24a42348b3e8177fc3b165352363eecf5b1ed0983c5985685"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/raw_sql.go",
+      "start": 1,
+      "end": 9,
+      "sha256": "de0ce7034aa2983ffcdfc279c9f4c31bf423533d38fce38f6af098c975208227"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/rename_column.go",
+      "start": 1,
+      "end": 11,
+      "sha256": "a9707c35beda4f92be65475d68ee800d784bd72514d1261ceabbee4f22da5610"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/rename_constraint.go",
+      "start": 1,
+      "end": 11,
+      "sha256": "f5b63aae8f3036222575c8b6e220334556af81a3bde2ee5a16e576473010aede"
+    },
+    {
+      "path": "pkg/sql2pgroll/expect/rename_table.go",
+      "start": 1,
+      "end": 10,
+      "sha256": "84bada9f2cec3ba9eeb6eec15b6bbe0dfac5770580866b241252975a5edfc568"
+    },
+    {
+      "path": "pkg/sql2pgroll/rename.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "f4790587756ac32fda5aa493ea4de8c70cad3a6e999093387e1a7fd56325f8c2"
+    },
+    {
+      "path": "pkg/sql2pgroll/rename.go",
+      "start": 49,
+      "end": 68,
+      "sha256": "f4790587756ac32fda5aa493ea4de8c70cad3a6e999093387e1a7fd56325f8c2"
+    },
+    {
+      "path": "pkg/state/errors.go",
+      "start": 1,
+      "end": 7,
+      "sha256": "ff2f014b3f807fa0ffb7ae8b72762b8f430631e33ef57c35b2b6ea77f139b9ed"
+    },
+    {
+      "path": "pkg/state/history.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "3bd6d6ecbf429f2bb7f612d704e6d0eb23ec29ca7263abc253794987b462b91e"
+    },
+    {
+      "path": "pkg/state/history.go",
+      "start": 49,
+      "end": 60,
+      "sha256": "3bd6d6ecbf429f2bb7f612d704e6d0eb23ec29ca7263abc253794987b462b91e"
+    },
+    {
+      "path": "pkg/state/init.sql",
+      "start": 1,
+      "end": 48,
+      "sha256": "eca57cb73861cbc954adb2f24c4808d4a6cd2396a40e9b9d84152be00e1f3d89"
+    },
+    {
+      "path": "pkg/state/init.sql",
+      "start": 49,
+      "end": 96,
+      "sha256": "eca57cb73861cbc954adb2f24c4808d4a6cd2396a40e9b9d84152be00e1f3d89"
+    },
+    {
+      "path": "pkg/state/init.sql",
+      "start": 97,
+      "end": 144,
+      "sha256": "eca57cb73861cbc954adb2f24c4808d4a6cd2396a40e9b9d84152be00e1f3d89"
+    },
+    {
+      "path": "pkg/state/init.sql",
+      "start": 145,
+      "end": 192,
+      "sha256": "eca57cb73861cbc954adb2f24c4808d4a6cd2396a40e9b9d84152be00e1f3d89"
+    },
+    {
+      "path": "pkg/state/init.sql",
+      "start": 193,
+      "end": 240,
+      "sha256": "eca57cb73861cbc954adb2f24c4808d4a6cd2396a40e9b9d84152be00e1f3d89"
+    },
+    {
+      "path": "pkg/state/init.sql",
+      "start": 241,
+      "end": 288,
+      "sha256": "eca57cb73861cbc954adb2f24c4808d4a6cd2396a40e9b9d84152be00e1f3d89"
+    },
+    {
+      "path": "pkg/state/init.sql",
+      "start": 289,
+      "end": 336,
+      "sha256": "eca57cb73861cbc954adb2f24c4808d4a6cd2396a40e9b9d84152be00e1f3d89"
+    },
+    {
+      "path": "pkg/state/init.sql",
+      "start": 337,
+      "end": 384,
+      "sha256": "eca57cb73861cbc954adb2f24c4808d4a6cd2396a40e9b9d84152be00e1f3d89"
+    },
+    {
+      "path": "pkg/state/init.sql",
+      "start": 385,
+      "end": 400,
+      "sha256": "eca57cb73861cbc954adb2f24c4808d4a6cd2396a40e9b9d84152be00e1f3d89"
+    },
+    {
+      "path": "pkg/state/state.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "731f639dc3a6f9ee42a7c528f16cb4b86b3975cc8e60ee65ee7367599a8350ae"
+    },
+    {
+      "path": "pkg/state/state.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "731f639dc3a6f9ee42a7c528f16cb4b86b3975cc8e60ee65ee7367599a8350ae"
+    },
+    {
+      "path": "pkg/state/state.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "731f639dc3a6f9ee42a7c528f16cb4b86b3975cc8e60ee65ee7367599a8350ae"
+    },
+    {
+      "path": "pkg/state/state.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "731f639dc3a6f9ee42a7c528f16cb4b86b3975cc8e60ee65ee7367599a8350ae"
+    },
+    {
+      "path": "pkg/state/state.go",
+      "start": 193,
+      "end": 240,
+      "sha256": "731f639dc3a6f9ee42a7c528f16cb4b86b3975cc8e60ee65ee7367599a8350ae"
+    },
+    {
+      "path": "pkg/state/state.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "731f639dc3a6f9ee42a7c528f16cb4b86b3975cc8e60ee65ee7367599a8350ae"
+    },
+    {
+      "path": "pkg/state/state.go",
+      "start": 289,
+      "end": 305,
+      "sha256": "731f639dc3a6f9ee42a7c528f16cb4b86b3975cc8e60ee65ee7367599a8350ae"
+    },
+    {
+      "path": "pkg/state/status.go",
+      "start": 1,
+      "end": 23,
+      "sha256": "0f2f5a8fcba95ac972f1bd2918fea010b0bd47cc83a160eb8fe73839af9aa803"
+    }
+  ],
+  "reasoning_effort": "medium"
+}

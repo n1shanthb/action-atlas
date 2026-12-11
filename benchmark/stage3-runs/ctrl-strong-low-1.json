@@ -1,0 +1,29 @@
+{
+  "label": "ctrl-strong-low-1",
+  "prompt_bytes": 60997,
+  "max_output_tokens": 30000,
+  "reasoning_effort": "low",
+  "strict": true,
+  "status": "completed",
+  "http": 200,
+  "headers_s": 0.588,
+  "x_request_id": "req_proxy_mxj28fvz_cw4nq0",
+  "first_event_s": 0.588,
+  "request_id": "resp_01a2656e01057d9aa79e7dd85775df44",
+  "reasoning_started_s": 0.966,
+  "first_answer_token_s": 122.005,
+  "output": "{\n  \"candidates\": [\n    {\n      \"id\": \"only_one_active_index_does_not_enforce_one_active_migration\",\n      \"title\": \"The active-migration unique index includes the migration name, so multiple migrations can be active concurrently for the same schema\",\n      \"invariant\": \"At most one migration with done=false may exist for a given schema.\",\n      \"evidence\": [\n        {\n          \"path\": \"pkg/state/init.sql\",\n          \"start\": 17,\n          \"end\": 20\n        },\n        {\n          \"path\": \"pkg/roll/execute.go\",\n          \"start\": 34,\n          \"end\": 44\n        }\n      ],\n      \"triggering_conditions\": [\n        \"Two pgroll start invocations race for the same schema and different migration names: both observe no active migration before either inserts.\",\n        \"Or two rows with done=false and different names are inserted directly for the same schema, with the second row having a non-null parent.\"\n      ],\n      \"expected_failure_behavior\": \"The second active migration insert should be rejected by the partial unique index, preserving the one-active-migration invariant.\",\n      \"minimal_reproduction\": [\n        \"INSERT INTO placeholder.migrations (schema, name, migration, done) VALUES ('public', 'm1', '{}'::jsonb, false);\",\n        \"INSERT INTO placeholder.migrations (schema, name, migration, done, parent) VALUES ('public', 'm2', '{}'::jsonb, false, 'm1');\",\n        \"-- Both statements succeed.\"\n      ]\n    },\n    {\n      \"id\": \"duplicate_default_interpolates_unquoted_column_name\",\n      \"title\": \"Duplicating a column default builds SQL with an unquoted target column identifier\",\n      \"invariant\": \"Identifiers interpolated into generated SQL must be quoted, especially when derived from user-controlled PostgreSQL column names.\",\n      \"evidence\": [\n        {\n          \"path\": \"pkg/migrations/duplicate.go\",\n          \"start\": 305,\n          \"end\": 316\n        },\n        {\n          \"path\": \"pkg/migrations/duplicate.go\",\n          \"start\": 103,\n          \"end\": 109\n        }\n      ],\n      \"triggering_conditions\": [\n        \"A column with a DEFAULT is duplicated during an operation such as alter_column or drop_constraint.\",\n        \"The duplicated column name (asName) is not a safe unquoted PostgreSQL identifier, for example because it contains a space, uppercase letter, or reserved word.\"\n      ],\n      \"expected_failure_behavior\": \"The generated statement should quote asName, for example: ALTER TABLE \\\"t\\\" ALTER COLUMN \\\"_pgroll_new_User ID\\\" SET DEFAULT 42;\",\n      \"minimal_reproduction\": [\n        \"CREATE TABLE t (\\\"User ID\\\" int DEFAULT 42);\",\n        \"Start a migration that duplicates \\\"User ID\\\" (for example an alter_column operation on that column).\",\n        \"The generated SQL is: ALTER TABLE \\\"t\\\" ALTER COLUMN _pgroll_new_User ID SET DEFAULT 42;\",\n        \"PostgreSQL fails with a syntax error at 'ID'.\"\n      ]\n    }\n  ],\n  \"search\": [\n    \"TemporaryName\",\n    \"duplicatorStmtBuilder.WithName\",\n    \"ColumnDuplicator.WithName\"\n  ]\n}",
+  "usage": {
+    "input_tokens": 18951,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 10402,
+    "output_tokens_details": {
+      "reasoning_tokens": 9684
+    },
+    "total_tokens": 29353
+  },
+  "finish_reason": "completed",
+  "elapsed_s": 128.92
+}

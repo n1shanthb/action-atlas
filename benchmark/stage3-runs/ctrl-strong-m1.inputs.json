@@ -1,0 +1,217 @@
+{
+  "arm": "strong_retrieval",
+  "corpus": "/mnt/e/avent/benchmark/pgroll",
+  "tier_bytes": 0,
+  "universe_source_bytes": 527672,
+  "selected_source_bytes": 59914,
+  "prompt_bytes": 60997,
+  "prompt_sha256": "16ecb94606fc27ac005f768f072a403a29a8bacea165058e038ef06b2aad7bb1",
+  "num_blocks": 34,
+  "sources": [
+    {
+      "path": "pkg/roll/execute.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d"
+    },
+    {
+      "path": "pkg/roll/execute.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d"
+    },
+    {
+      "path": "docs/concepts.md",
+      "start": 1,
+      "end": 25,
+      "sha256": "036618d961adba2ea390728b7b69e724d3d7e67009a9dd0415392ea0c40a2980"
+    },
+    {
+      "path": "pkg/migrations/op_add_column.go",
+      "start": 289,
+      "end": 336,
+      "sha256": "519689e382588d034f6559b7f252b2ad991e75db415744cf8ba968f347c5e239"
+    },
+    {
+      "path": "pkg/migrations/op_add_column.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "519689e382588d034f6559b7f252b2ad991e75db415744cf8ba968f347c5e239"
+    },
+    {
+      "path": "pkg/migrations/op_add_column.go",
+      "start": 337,
+      "end": 384,
+      "sha256": "519689e382588d034f6559b7f252b2ad991e75db415744cf8ba968f347c5e239"
+    },
+    {
+      "path": "pkg/state/init.sql",
+      "start": 1,
+      "end": 48,
+      "sha256": "eca57cb73861cbc954adb2f24c4808d4a6cd2396a40e9b9d84152be00e1f3d89"
+    },
+    {
+      "path": "pkg/state/init.sql",
+      "start": 49,
+      "end": 96,
+      "sha256": "eca57cb73861cbc954adb2f24c4808d4a6cd2396a40e9b9d84152be00e1f3d89"
+    },
+    {
+      "path": "cmd/start.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "20973a701786e2d8da365fb5f35b5e8dd2770a390e9667d5fa6c8d8dbd240dbe"
+    },
+    {
+      "path": "cmd/start.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "20973a701786e2d8da365fb5f35b5e8dd2770a390e9667d5fa6c8d8dbd240dbe"
+    },
+    {
+      "path": "pkg/roll/execute.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d"
+    },
+    {
+      "path": "pkg/state/init.sql",
+      "start": 337,
+      "end": 384,
+      "sha256": "eca57cb73861cbc954adb2f24c4808d4a6cd2396a40e9b9d84152be00e1f3d89"
+    },
+    {
+      "path": "cmd/migrate.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "accd4a33be02744b1a3cfdc9a7540b55ad0c0b6c2d484548b562b4cf95ca457d"
+    },
+    {
+      "path": "pkg/schema/schema.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "b6b1c2d3efd5782d962afc510b7d70823a294aa514a101ee547a731f36061c98"
+    },
+    {
+      "path": "pkg/migrations/migrations.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "62dcbe7f25f42b8d476be17b89902d30083a366ceaee81badf94a904696e2fd1"
+    },
+    {
+      "path": "pkg/migrations/errors.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "891f0b49a924a49919fbf1f7c81b1ba64e1e9da50af4cb11e6449888cc493b8a"
+    },
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    },
+    {
+      "path": "pkg/roll/execute.go",
+      "start": 289,
+      "end": 336,
+      "sha256": "39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d"
+    },
+    {
+      "path": "cmd/start.go",
+      "start": 97,
+      "end": 103,
+      "sha256": "20973a701786e2d8da365fb5f35b5e8dd2770a390e9667d5fa6c8d8dbd240dbe"
+    },
+    {
+      "path": "pkg/migrations/op_drop_constraint.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "8b49a97371d4eed6fafb7f72952a6bda8f750cee319f0f6607055b330d49cab4"
+    },
+    {
+      "path": "pkg/migrations/duplicate.go",
+      "start": 289,
+      "end": 336,
+      "sha256": "91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2"
+    },
+    {
+      "path": "pkg/migrations/duplicate.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2"
+    },
+    {
+      "path": "pkg/migrations/op_create_constraint.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "dcd693801fd551b2eeb96d04fb637eb3c20f01bf99e05159d846bfad03031c4b"
+    },
+    {
+      "path": "pkg/migrations/duplicate.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2"
+    },
+    {
+      "path": "pkg/migrations/types.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "95f9fb01e41abba20fc0a5c310b378ec7253e653d11ddc39d0340bdd83dcfc82"
+    },
+    {
+      "path": "pkg/state/state.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "731f639dc3a6f9ee42a7c528f16cb4b86b3975cc8e60ee65ee7367599a8350ae"
+    },
+    {
+      "path": "pkg/migrations/logger.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "1db8086cdf5973fe6d7744c1db410d26db08680944fff0691ecf5160df4e07f5"
+    },
+    {
+      "path": "pkg/migrations/logger.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "1db8086cdf5973fe6d7744c1db410d26db08680944fff0691ecf5160df4e07f5"
+    },
+    {
+      "path": "pkg/backfill/backfill.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "41eb63a35aefbba51aeb76c99823650d7517c466cf1e71f3d1d9705cd7f5315d"
+    },
+    {
+      "path": "pkg/migrations/op_add_column.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "519689e382588d034f6559b7f252b2ad991e75db415744cf8ba968f347c5e239"
+    },
+    {
+      "path": "pkg/migrations/op_change_type.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "c444ea91e71c61f9ff248b49003fa0286919a3f6533bc26ea2e4fca55ba65f0c"
+    },
+    {
+      "path": "pkg/migrations/op_create_constraint.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "dcd693801fd551b2eeb96d04fb637eb3c20f01bf99e05159d846bfad03031c4b"
+    },
+    {
+      "path": "pkg/migrations/op_create_index.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "85ce06e1547bcd1258f42e4ce5efaff87ca6299bb7d9312ade970fd478324ff0"
+    },
+    {
+      "path": "pkg/migrations/logger.go",
+      "start": 289,
+      "end": 289,
+      "sha256": "1db8086cdf5973fe6d7744c1db410d26db08680944fff0691ecf5160df4e07f5"
+    }
+  ],
+  "reasoning_effort": "medium"
+}

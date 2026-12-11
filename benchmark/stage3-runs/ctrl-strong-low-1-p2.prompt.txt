@@ -1,0 +1,2513 @@
+Return JSON only. Cite exact path/start/end ranges within the supplied SOURCE blocks; do not cite unseen files. Report only concrete, unintended implementation bugs grounded in the supplied code—never list intended validation rejections or generic error propagation. If you need additional source context for a follow-up pass, provide up to 6 specific symbol or file queries in 'search'.
+
+Identify distinct unintended implementation defects, silent invariant violations, and start-time or execution failures that occur under otherwise valid PostgreSQL schema and migration inputs in this pgroll snapshot. Explicitly EXCLUDE intended CLI/schema validation errors, documented limitations, and expected error-return paths (such as missing tables or columns, unknown flags, active-migration locks, or unsupported feature rejections). For every candidate defect, provide exact source references within the supplied SOURCE blocks, triggering preconditions under valid inputs, expected vs. actual failing behavior, and a minimal executable reproduction.
+
+SOURCE "cmd/migrate.go" 1-48 sha256=accd4a33be02744b1a3cfdc9a7540b55ad0c0b6c2d484548b562b4cf95ca457d
+1: // SPDX-License-Identifier: Apache-2.0
+2: 
+3: package cmd
+4: 
+5: import (
+6: 	"context"
+7: 	"fmt"
+8: 	"os"
+9: 	"time"
+10: 
+11: 	"github.com/spf13/cobra"
+12: 
+13: 	"github.com/xataio/pgroll/pkg/backfill"
+14: 	"github.com/xataio/pgroll/pkg/migrations"
+15: 	"github.com/xataio/pgroll/pkg/roll"
+16: )
+17: 
+18: func migrateCmd() *cobra.Command {
+19: 	var complete bool
+20: 	var batchSize int
+21: 	var batchDelay time.Duration
+22: 
+23: 	migrateCmd := &cobra.Command{
+24: 		Use:       "migrate <directory>",
+25: 		Short:     "Apply outstanding migrations from a directory to a database",
+26: 		Example:   "migrate ./migrations",
+27: 		Args:      cobra.ExactArgs(1),
+28: 		ValidArgs: []string{"directory"},
+29: 		RunE: func(cmd *cobra.Command, args []string) error {
+30: 			ctx := cmd.Context()
+31: 			migrationsDir := args[0]
+32: 
+33: 			// Create a roll instance and check if pgroll is initialized
+34: 			m, err := NewRollWithInitCheck(ctx)
+35: 			if err != nil {
+36: 				return err
+37: 			}
+38: 			defer m.Close()
+39: 
+40: 			latestVersion, err := m.State().LatestVersion(ctx, m.Schema())
+41: 			if err != nil {
+42: 				return fmt.Errorf("unable to determine latest version: %w", err)
+43: 			}
+44: 
+45: 			active, err := m.State().IsActiveMigrationPeriod(ctx, m.Schema())
+46: 			if err != nil {
+47: 				return fmt.Errorf("unable to determine active migration period: %w", err)
+48: 			}
+END SOURCE
+
+SOURCE "cmd/start.go" 1-48 sha256=20973a701786e2d8da365fb5f35b5e8dd2770a390e9667d5fa6c8d8dbd240dbe
+1: // SPDX-License-Identifier: Apache-2.0
+2: 
+3: package cmd
+4: 
+5: import (
+6: 	"context"
+7: 	"fmt"
+8: 	"math"
+9: 	"os"
+10: 	"path/filepath"
+11: 	"time"
+12: 
+13: 	"github.com/pterm/pterm"
+14: 	"github.com/spf13/cobra"
+15: 	"github.com/spf13/viper"
+16: 
+17: 	"github.com/xataio/pgroll/cmd/flags"
+18: 	"github.com/xataio/pgroll/pkg/backfill"
+19: 	"github.com/xataio/pgroll/pkg/migrations"
+20: 	"github.com/xataio/pgroll/pkg/roll"
+21: )
+22: 
+23: func startCmd() *cobra.Command {
+24: 	var complete bool
+25: 	var batchSize int
+26: 	var batchDelay time.Duration
+27: 
+28: 	startCmd := &cobra.Command{
+29: 		Use:       "start <file>",
+30: 		Short:     "Start a migration for the operations present in the given file",
+31: 		Args:      cobra.ExactArgs(1),
+32: 		ValidArgs: []string{"file"},
+33: 		RunE: func(cmd *cobra.Command, args []string) error {
+34: 			fileName := args[0]
+35: 
+36: 			// Create a roll instance and check if pgroll is initialized
+37: 			m, err := NewRollWithInitCheck(cmd.Context())
+38: 			if err != nil {
+39: 				return err
+40: 			}
+41: 			defer m.Close()
+42: 
+43: 			c := backfill.NewConfig(
+44: 				backfill.WithBatchSize(batchSize),
+45: 				backfill.WithBatchDelay(batchDelay),
+46: 			)
+47: 
+48: 			return runMigrationFromFile(cmd.Context(), m, fileName, complete, c)
+END SOURCE
+
+SOURCE "cmd/start.go" 49-96 sha256=20973a701786e2d8da365fb5f35b5e8dd2770a390e9667d5fa6c8d8dbd240dbe
+49: 		},
+50: 	}
+51: 
+52: 	startCmd.Flags().IntVar(&batchSize, "backfill-batch-size", backfill.DefaultBatchSize, "Number of rows backfilled in each batch")
+53: 	startCmd.Flags().DurationVar(&batchDelay, "backfill-batch-delay", backfill.DefaultDelay, "Duration of delay between batch backfills (eg. 1s, 1000ms)")
+54: 	startCmd.Flags().BoolVarP(&complete, "complete", "c", false, "Mark the migration as complete")
+55: 	startCmd.Flags().BoolP("skip-validation", "s", false, "skip migration validation")
+56: 
+57: 	viper.BindPFlag("SKIP_VALIDATION", startCmd.Flags().Lookup("skip-validation"))
+58: 
+59: 	return startCmd
+60: }
+61: 
+62: func runMigrationFromFile(ctx context.Context, m *roll.Roll, fileName string, complete bool, c *backfill.Config) error {
+63: 	migration, err := migrations.ReadMigration(os.DirFS(filepath.Dir(fileName)), filepath.Base(fileName))
+64: 	if err != nil {
+65: 		return err
+66: 	}
+67: 
+68: 	return runMigration(ctx, m, migration, complete, c)
+69: }
+70: 
+71: func runMigration(ctx context.Context, m *roll.Roll, migration *migrations.Migration, complete bool, c *backfill.Config) error {
+72: 	sp, _ := pterm.DefaultSpinner.WithText("Starting migration...").Start()
+73: 	c.AddCallback(func(n int64, total int64) {
+74: 		if total > 0 {
+75: 			percent := float64(n) / float64(total) * 100
+76: 			// Percent can be > 100 if we're on the last batch in which case we still want to display 100.
+77: 			percent = math.Min(percent, 100)
+78: 			sp.UpdateText(fmt.Sprintf("%d records complete... (%.2f%%)", n, percent))
+79: 		} else {
+80: 			sp.UpdateText(fmt.Sprintf("%d records complete...", n))
+81: 		}
+82: 	})
+83: 
+84: 	err := m.Start(ctx, migration, c)
+85: 	if err != nil {
+86: 		sp.Fail(fmt.Sprintf("Failed to start migration: %s", err))
+87: 		return err
+88: 	}
+89: 
+90: 	if complete {
+91: 		if err = m.Complete(ctx); err != nil {
+92: 			sp.Fail(fmt.Sprintf("Failed to complete migration: %s", err))
+93: 			return err
+94: 		}
+95: 	}
+END SOURCE
+
+SOURCE "cmd/start.go" 97-103 sha256=20973a701786e2d8da365fb5f35b5e8dd2770a390e9667d5fa6c8d8dbd240dbe
+97: 	version := migration.Name
+98: 	viewName := roll.VersionedSchemaName(flags.Schema(), version)
+99: 	msg := fmt.Sprintf("New version of the schema available under the postgres %q schema", viewName)
+100: 	sp.Success(msg)
+101: 
+102: 	return nil
+103: }
+END SOURCE
+
+SOURCE "docs/concepts.md" 1-25 sha256=036618d961adba2ea390728b7b69e724d3d7e67009a9dd0415392ea0c40a2980
+1: # Concepts
+2: 
+3: `pgroll` introduces a few concepts that are important to understand before using the tool.
+4: 
+5: ## Migration workflow
+6: 
+7: `pgroll` migrations are applied in two steps, following an [expand/contract pattern](https://openpracticelibrary.com/practice/expand-and-contract-pattern/).
+8: 
+9: ![migration flow](img/schema-changes-flow@2x.png)
+10: 
+11: During the migration start phase, `pgroll` will perform only additive changes to the database schema. This includes: creating new tables, adding new columns, and creating new indexes. In the cases where a required change is not backwards compatible, `pgroll` will take the necessary steps to ensure that the current schema is still valid. For example, if a new column is added to a table with a `NOT NULL` constraint, `pgroll` will backfill the new column with a default value.
+12: 
+13: After a successful migration start, the database will contain two versions of the schema: the old version and the new version. The old version of the schema is still available to client applications. This allows client applications to be updated to use the new version of the schema without any downtime.
+14: 
+15: Once all client applications have been updated to use the latest version of the schema, the complete phase can be run. During the complete phase `pgroll` will perform all non-additive changes to the database schema. This includes: dropping tables, dropping columns, and dropping indexes. Effectively breaking the old version of the schema.
+16: 
+17: ## Multiple schema versions
+18: 
+19: `pgroll` maintains multiple versions of the database schema side-by-side. This is achieved by creating a new Postgres schema for each migration that is applied to the database. The schema will contain views on the underlying tables. These views are used to expose different tables or columns to client applications depending on which version of the schema they are configured to use.
+20: 
+21: For instance, a rename column migration will create a new schema containing a view on the underlying table with the new column name. This allows for the new version of the schema to become available without breaking existing client applications that are still using the old name. In the migration complete phase, the old schema is dropped and the actual column is renamed (views are updated to point to the new column name automatically).
+22: 
+23: ![multiple schema versions](img/migration-schemas@2x.png)
+24: 
+25: For other more complex changes, like adding a `NOT NULL` constraint to a column, `pgroll` will duplicate the affected column and backfill it with the values from the old one. For some time the old & new columns will coexist in the same table. This allows for the new version of the schema to expose the column that fulfils the constraint, while the old version still uses the old column. `pgroll` will take care of copying the values from the old column to the new one, and vice versa, as needed, both by executing the backfill or installing triggers to keep the columns in sync during updates.
+END SOURCE
+
+SOURCE "pkg/backfill/backfill.go" 1-48 sha256=41eb63a35aefbba51aeb76c99823650d7517c466cf1e71f3d1d9705cd7f5315d
+1: // SPDX-License-Identifier: Apache-2.0
+2: 
+3: package backfill
+4: 
+5: import (
+6: 	"context"
+7: 	"database/sql"
+8: 	"errors"
+9: 	"fmt"
+10: 	"time"
+11: 
+12: 	"github.com/lib/pq"
+13: 	"github.com/xataio/pgroll/pkg/backfill/templates"
+14: 	"github.com/xataio/pgroll/pkg/db"
+15: 	"github.com/xataio/pgroll/pkg/schema"
+16: )
+17: 
+18: // CNeedsBackfillColumn is the name of the internal column created
+19: // by pgroll to mark rows that must be backfilled
+20: const CNeedsBackfillColumn = "_pgroll_needs_backfill"
+21: 
+22: type Backfill struct {
+23: 	conn db.DB
+24: 	*Config
+25: }
+26: 
+27: type CallbackFn func(done int64, total int64)
+28: 
+29: // New creates a new backfill operation with the given options. The backfill is
+30: // not started until `Start` is invoked.
+31: func New(conn db.DB, c *Config) *Backfill {
+32: 	b := &Backfill{
+33: 		conn:   conn,
+34: 		Config: c,
+35: 	}
+36: 
+37: 	return b
+38: }
+39: 
+40: // Start updates all rows in the given table, in batches, using the
+41: // following algorithm:
+42: // 1. Get the primary key column for the table.
+43: // 2. Get the first batch of rows from the table, ordered by the primary key.
+44: // 3. Update each row in the batch, setting the value of the primary key column to itself.
+45: // 4. Repeat steps 2 and 3 until no more rows are returned.
+46: func (bf *Backfill) Start(ctx context.Context, table *schema.Table) error {
+47: 	// Create a batcher for the table.
+48: 	var b batcher
+END SOURCE
+
+SOURCE "pkg/migrations/duplicate.go" 97-144 sha256=91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2
+97: 			_, err := d.conn.ExecContext(ctx, sql)
+98: 			if err != nil {
+99: 				return err
+100: 			}
+101: 		}
+102: 
+103: 		// Duplicate the column's default value
+104: 		if sql := d.stmtBuilder.duplicateDefault(c.column, c.asName); sql != "" {
+105: 			_, err := d.conn.ExecContext(ctx, sql)
+106: 			err = errorIgnoringErrorCode(err, dataTypeMismatchErrorCode)
+107: 			if err != nil {
+108: 				return err
+109: 			}
+110: 		}
+111: 
+112: 		// Duplicate the column's comment
+113: 		if sql := d.stmtBuilder.duplicateComment(c.column, c.asName); sql != "" {
+114: 			_, err := d.conn.ExecContext(ctx, sql)
+115: 			if err != nil {
+116: 				return err
+117: 			}
+118: 		}
+119: 	}
+120: 
+121: 	// Generate SQL to duplicate any check constraints on the columns. This may faile
+122: 	// if the check constraint is not valid for the new column type, in which case
+123: 	// the error is ignored.
+124: 	for _, sql := range d.stmtBuilder.duplicateCheckConstraints(d.withoutConstraint, colNames...) {
+125: 		_, err := d.conn.ExecContext(ctx, sql)
+126: 		err = errorIgnoringErrorCode(err, undefinedFunctionErrorCode)
+127: 		if err != nil {
+128: 			return err
+129: 		}
+130: 	}
+131: 
+132: 	// Create indexes for unique constraints on the columns concurrently.
+133: 	// The index is converted into a unique constraint on migration completion.
+134: 	for _, uc := range d.stmtBuilder.table.UniqueConstraints {
+135: 		if slices.Contains(d.withoutConstraint, uc.Name) {
+136: 			continue
+137: 		}
+138: 		if duplicatedMember, constraintColumns := d.stmtBuilder.allConstraintColumns(uc.Columns, colNames...); duplicatedMember {
+139: 			action := NewCreateUniqueIndexConcurrentlyAction(d.conn, "", DuplicationName(uc.Name), d.stmtBuilder.table.Name, constraintColumns...)
+140: 			if err := action.Execute(ctx); err != nil {
+141: 				return err
+142: 			}
+143: 		}
+144: 	}
+END SOURCE
+
+SOURCE "pkg/migrations/duplicate.go" 145-192 sha256=91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2
+145: 
+146: 	// Generate SQL to duplicate any foreign key constraints on the columns.
+147: 	// If the foreign key constraint is not valid for a new column type, the error is ignored.
+148: 	for _, sql := range d.stmtBuilder.duplicateForeignKeyConstraints(d.withoutConstraint, colNames...) {
+149: 		_, err := d.conn.ExecContext(ctx, sql)
+150: 		err = errorIgnoringErrorCode(err, dataTypeMismatchErrorCode)
+151: 		if err != nil {
+152: 			return err
+153: 		}
+154: 	}
+155: 
+156: 	// Generate SQL to duplicate any indexes on the columns.
+157: 	for _, sql := range d.stmtBuilder.duplicateIndexes(d.withoutConstraint, colNames...) {
+158: 		if _, err := d.conn.ExecContext(ctx, sql); err != nil {
+159: 			return err
+160: 		}
+161: 	}
+162: 
+163: 	return nil
+164: }
+165: 
+166: func (d *duplicatorStmtBuilder) duplicateCheckConstraints(withoutConstraint []string, colNames ...string) []string {
+167: 	stmts := make([]string, 0, len(d.table.CheckConstraints))
+168: 	for _, cc := range d.table.CheckConstraints {
+169: 		if slices.Contains(withoutConstraint, cc.Name) {
+170: 			continue
+171: 		}
+172: 		if duplicatedConstraintColumns := d.duplicatedConstraintColumns(cc.Columns, colNames...); len(duplicatedConstraintColumns) > 0 {
+173: 			sql := fmt.Sprintf("ALTER TABLE %s ADD ", pq.QuoteIdentifier(d.table.Name))
+174: 			writer := ConstraintSQLWriter{Name: DuplicationName(cc.Name), SkipValidation: true}
+175: 			sql += writer.WriteCheck(rewriteCheckExpression(cc.Definition, duplicatedConstraintColumns...), cc.NoInherit)
+176: 			stmts = append(stmts, sql)
+177: 		}
+178: 	}
+179: 	return stmts
+180: }
+181: 
+182: func (d *duplicatorStmtBuilder) duplicateForeignKeyConstraints(withoutConstraint []string, colNames ...string) []string {
+183: 	stmts := make([]string, 0, len(d.table.ForeignKeys))
+184: 	for _, fk := range d.table.ForeignKeys {
+185: 		if slices.Contains(withoutConstraint, fk.Name) {
+186: 			continue
+187: 		}
+188: 		if duplicatedMember, constraintColumns := d.allConstraintColumns(fk.Columns, colNames...); duplicatedMember {
+189: 			sql := fmt.Sprintf("ALTER TABLE %s ADD ", pq.QuoteIdentifier(d.table.Name))
+190: 			writer := ConstraintSQLWriter{
+191: 				Name:    DuplicationName(fk.Name),
+192: 				Columns: constraintColumns,
+END SOURCE
+
+SOURCE "pkg/migrations/duplicate.go" 289-336 sha256=91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2
+289: 		pq.QuoteIdentifier(d.table.Name),
+290: 		pq.QuoteIdentifier(asName),
+291: 		withType)
+292: 
+293: 	// Generate SQL to add an unchecked NOT NULL constraint if the original column
+294: 	// is NOT NULL. The constraint will be validated on migration completion.
+295: 	if !column.Nullable && !withoutNotNull {
+296: 		sql += fmt.Sprintf(", "+cAddCheckConstraintSQL,
+297: 			pq.QuoteIdentifier(DuplicationName(NotNullConstraintName(column.Name))),
+298: 			fmt.Sprintf("CHECK (%s IS NOT NULL)", pq.QuoteIdentifier(asName)),
+299: 		)
+300: 	}
+301: 
+302: 	return sql
+303: }
+304: 
+305: func (d *duplicatorStmtBuilder) duplicateDefault(column *schema.Column, asName string) string {
+306: 	if column.Default == nil {
+307: 		return ""
+308: 	}
+309: 
+310: 	const cSetDefaultSQL = `ALTER TABLE %s ALTER COLUMN %s SET DEFAULT %s`
+311: 
+312: 	// Generate SQL to duplicate any default value on the column. This may fail
+313: 	// if the default value is not valid for the new column type, in which case
+314: 	// the error is ignored.
+315: 	return fmt.Sprintf(cSetDefaultSQL, pq.QuoteIdentifier(d.table.Name), asName, *column.Default)
+316: }
+317: 
+318: func (d *duplicatorStmtBuilder) duplicateComment(column *schema.Column, asName string) string {
+319: 	if column.Comment == "" {
+320: 		return ""
+321: 	}
+322: 
+323: 	const cCommentOnColumnSQL = `COMMENT ON COLUMN %s.%s IS %s`
+324: 
+325: 	// Generate SQL to duplicate the column's comment
+326: 	return fmt.Sprintf(cCommentOnColumnSQL,
+327: 		pq.QuoteIdentifier(d.table.Name),
+328: 		pq.QuoteIdentifier(asName),
+329: 		pq.QuoteLiteral(column.Comment),
+330: 	)
+331: }
+332: 
+333: // DuplicationName returns the name of a duplicated column.
+334: func DuplicationName(name string) string {
+335: 	return "_pgroll_dup_" + name
+336: }
+END SOURCE
+
+SOURCE "pkg/migrations/errors.go" 241-288 sha256=891f0b49a924a49919fbf1f7c81b1ba64e1e9da50af4cb11e6449888cc493b8a
+241: 
+242: func (e AlterColumnNoChangesError) Error() string {
+243: 	return fmt.Sprintf("alter column %q on table %q requires at least one change", e.Column, e.Table)
+244: }
+245: 
+246: // maxIdentifierLength is the maximum length of a valid identifier:
+247: // https://www.postgresql.org/docs/current/sql-syntax-lexical.html#SQL-SYNTAX-IDENTIFIERS
+248: const maxIdentifierLength = 63
+249: 
+250: type InvalidIdentifierLengthError struct {
+251: 	Name string
+252: }
+253: 
+254: func (e InvalidIdentifierLengthError) Error() string {
+255: 	return fmt.Sprintf("length of %q (%d) exceeds maximum length of %d", e.Name, len(e.Name), maxIdentifierLength)
+256: }
+257: 
+258: // ValidateIdentifierLength returns an error if the given name exceeds the maximum allowed length for
+259: // a Postgres identifier.
+260: func ValidateIdentifierLength(name string) error {
+261: 	if len(name) > maxIdentifierLength {
+262: 		return InvalidIdentifierLengthError{Name: name}
+263: 	}
+264: 	return nil
+265: }
+266: 
+267: type MultiColumnConstraintsNotSupportedError struct {
+268: 	Table      string
+269: 	Constraint string
+270: }
+271: 
+272: func (e MultiColumnConstraintsNotSupportedError) Error() string {
+273: 	return fmt.Sprintf("constraint %q on table %q applies to multiple columns", e.Constraint, e.Table)
+274: }
+275: 
+276: type PrimaryKeysAreAlreadySetError struct {
+277: 	Table string
+278: }
+279: 
+280: func (e PrimaryKeysAreAlreadySetError) Error() string {
+281: 	return fmt.Sprintf("table %q already has a primary key configuration in columns list", e.Table)
+282: }
+283: 
+284: type InvalidGeneratedColumnError struct {
+285: 	Table  string
+286: 	Column string
+287: }
+END SOURCE
+
+SOURCE "pkg/migrations/logger.go" 1-48 sha256=1db8086cdf5973fe6d7744c1db410d26db08680944fff0691ecf5160df4e07f5
+1: // SPDX-License-Identifier: Apache-2.0
+2: 
+3: package migrations
+4: 
+5: import "github.com/pterm/pterm"
+6: 
+7: // Logger is responsible for logging all migration steps.
+8: type Logger interface {
+9: 	LogMigrationStart(*Migration)
+10: 	LogMigrationComplete(*Migration)
+11: 	LogMigrationRollback(*Migration)
+12: 	LogMigrationRollbackComplete(*Migration)
+13: 
+14: 	LogOperationStart(Operation)
+15: 	LogOperationComplete(Operation)
+16: 	LogOperationRollback(Operation)
+17: 
+18: 	LogBackfillStart(table string)
+19: 	LogBackfillComplete(table string)
+20: 	LogSchemaCreation(migration, schema string)
+21: 	LogSchemaDeletion(migration, schema string)
+22: 
+23: 	Info(msg string, args ...any)
+24: }
+25: 
+26: type migrationLogger struct {
+27: 	logger pterm.Logger
+28: }
+29: 
+30: type noopLogger struct{}
+31: 
+32: func NewLogger() Logger {
+33: 	return &migrationLogger{logger: pterm.DefaultLogger}
+34: }
+35: 
+36: func NewNoopLogger() Logger {
+37: 	return &noopLogger{}
+38: }
+39: 
+40: func (l *migrationLogger) LogMigrationStart(m *Migration) {
+41: 	l.logger.Info("starting migration", l.logger.Args(
+42: 		"name", m.Name,
+43: 		"operation_count", len(m.Operations),
+44: 	))
+45: }
+46: 
+47: func (l *migrationLogger) LogMigrationComplete(m *Migration) {
+48: 	l.logger.Info("completing migration", l.logger.Args(
+END SOURCE
+
+SOURCE "pkg/migrations/logger.go" 241-288 sha256=1db8086cdf5973fe6d7744c1db410d26db08680944fff0691ecf5160df4e07f5
+241: 			"nullable", false,
+242: 		}
+243: 	case *OpSetReplicaIdentity:
+244: 		return []any{
+245: 			"operation", OpNameSetReplicaIdentity,
+246: 			"table", o.Table,
+247: 			"identity_type", o.Identity.Type,
+248: 			"identity_index", o.Identity.Index,
+249: 		}
+250: 	case *OpSetUnique:
+251: 		return []any{
+252: 			"operation", OpNameAlterColumn,
+253: 			"column", o.Column,
+254: 			"table", o.Table,
+255: 			"unique", true,
+256: 		}
+257: 	default:
+258: 		return []any{}
+259: 	}
+260: }
+261: 
+262: func getColumnNames(cols []Column) []string {
+263: 	columns := make([]string, len(cols))
+264: 	for i, c := range cols {
+265: 		columns[i] = c.Name
+266: 	}
+267: 	return columns
+268: }
+269: 
+270: func getConstraintNames(cons []Constraint) []string {
+271: 	constraints := make([]string, len(cons))
+272: 	for i, c := range cons {
+273: 		constraints[i] = c.Name
+274: 	}
+275: 	return constraints
+276: }
+277: 
+278: func (l *noopLogger) LogMigrationStart(m *Migration)             {}
+279: func (l *noopLogger) LogMigrationComplete(m *Migration)          {}
+280: func (l *noopLogger) LogMigrationRollback(m *Migration)          {}
+281: func (l *noopLogger) LogMigrationRollbackComplete(m *Migration)  {}
+282: func (l *noopLogger) LogBackfillStart(table string)              {}
+283: func (l *noopLogger) LogBackfillComplete(table string)           {}
+284: func (l *noopLogger) LogSchemaCreation(migration, schema string) {}
+285: func (l *noopLogger) LogSchemaDeletion(migration, schema string) {}
+286: func (l *noopLogger) LogOperationStart(op Operation)             {}
+287: func (l *noopLogger) LogOperationComplete(op Operation)          {}
+288: func (l *noopLogger) LogOperationRollback(op Operation)          {}
+END SOURCE
+
+SOURCE "pkg/migrations/logger.go" 289-289 sha256=1db8086cdf5973fe6d7744c1db410d26db08680944fff0691ecf5160df4e07f5
+289: func (l *noopLogger) Info(msg string, args ...any)               {}
+END SOURCE
+
+SOURCE "pkg/migrations/migrations.go" 1-48 sha256=62dcbe7f25f42b8d476be17b89902d30083a366ceaee81badf94a904696e2fd1
+1: // SPDX-License-Identifier: Apache-2.0
+2: 
+3: package migrations
+4: 
+5: import (
+6: 	"context"
+7: 	"encoding/json"
+8: 	"fmt"
+9: 
+10: 	_ "github.com/lib/pq"
+11: 
+12: 	"github.com/xataio/pgroll/pkg/db"
+13: 	"github.com/xataio/pgroll/pkg/schema"
+14: )
+15: 
+16: // Operation is an operation that can be applied to a schema
+17: type Operation interface {
+18: 	// Start will apply the required changes to enable supporting the new schema
+19: 	// version in the database (through a view)
+20: 	// update the given views to expose the new schema version
+21: 	// Returns the table that requires backfilling, if any.
+22: 	Start(ctx context.Context, l Logger, conn db.DB, latestSchema string, s *schema.Schema) (*schema.Table, error)
+23: 
+24: 	// Complete will update the database schema to match the current version
+25: 	// after calling Start.
+26: 	// This method should be called once the previous version is no longer used.
+27: 	Complete(ctx context.Context, l Logger, conn db.DB, s *schema.Schema) error
+28: 
+29: 	// Rollback will revert the changes made by Start. It is not possible to
+30: 	// rollback a completed migration.
+31: 	Rollback(ctx context.Context, l Logger, conn db.DB, s *schema.Schema) error
+32: 
+33: 	// Validate returns a descriptive error if the operation cannot be applied to the given schema.
+34: 	Validate(ctx context.Context, s *schema.Schema) error
+35: }
+36: 
+37: // Createable interface must be implemented for all operations
+38: // that can be created using the CLI create command.
+39: //
+40: // The function must prompt users to configure all attributes of an operation.
+41: //
+42: // Example implementation for OpMyOperation that has 3 attributes: table, column and down:
+43: //
+44: //	func (o *OpMyOperation) Create() {
+45: //		o.Table, _ = pterm.DefaultInteractiveTextInput.WithDefaultText("table").Show()
+46: //		o.Column, _ = pterm.DefaultInteractiveTextInput.WithDefaultText("column").Show()
+47: //		o.Down, _ = pterm.DefaultInteractiveTextInput.WithDefaultText("down").Show()
+48: //	}
+END SOURCE
+
+SOURCE "pkg/migrations/op_add_column.go" 1-48 sha256=519689e382588d034f6559b7f252b2ad991e75db415744cf8ba968f347c5e239
+1: // SPDX-License-Identifier: Apache-2.0
+2: 
+3: package migrations
+4: 
+5: import (
+6: 	"context"
+7: 	"errors"
+8: 	"fmt"
+9: 	"strings"
+10: 
+11: 	"github.com/lib/pq"
+12: 
+13: 	"github.com/xataio/pgroll/internal/defaults"
+14: 	"github.com/xataio/pgroll/pkg/backfill"
+15: 	"github.com/xataio/pgroll/pkg/db"
+16: 	"github.com/xataio/pgroll/pkg/schema"
+17: )
+18: 
+19: var (
+20: 	_ Operation  = (*OpAddColumn)(nil)
+21: 	_ Createable = (*OpAddColumn)(nil)
+22: )
+23: 
+24: func (o *OpAddColumn) Start(ctx context.Context, l Logger, conn db.DB, latestSchema string, s *schema.Schema) (*schema.Table, error) {
+25: 	l.LogOperationStart(o)
+26: 
+27: 	table := s.GetTable(o.Table)
+28: 	if table == nil {
+29: 		return nil, TableDoesNotExistError{Name: o.Table}
+30: 	}
+31: 
+32: 	// If the column has a DEFAULT, check if it can be added using the fast path
+33: 	// optimization
+34: 	fastPathDefault := false
+35: 	if o.Column.HasDefault() {
+36: 		v, err := defaults.UsesFastPath(ctx, conn, table.Name, o.Column.Type, *o.Column.Default)
+37: 		if err != nil {
+38: 			return nil, fmt.Errorf("failed to check for fast path default optimization: %w", err)
+39: 		}
+40: 		fastPathDefault = v
+41: 	}
+42: 
+43: 	if err := addColumn(ctx, conn, *o, table, fastPathDefault); err != nil {
+44: 		return nil, fmt.Errorf("failed to start add column operation: %w", err)
+45: 	}
+46: 
+47: 	if o.Column.Comment != nil {
+48: 		err := NewCommentColumnAction(conn, table.Name, TemporaryName(o.Column.Name), o.Column.Comment).Execute(ctx)
+END SOURCE
+
+SOURCE "pkg/migrations/op_add_column.go" 241-288 sha256=519689e382588d034f6559b7f252b2ad991e75db415744cf8ba968f347c5e239
+241: 		return TableDoesNotExistError{Name: o.Table}
+242: 	}
+243: 
+244: 	if table.GetColumn(o.Column.Name) != nil {
+245: 		return ColumnAlreadyExistsError{Name: o.Column.Name, Table: o.Table}
+246: 	}
+247: 
+248: 	if o.Column.References != nil {
+249: 		if err := o.Column.References.Validate(s); err != nil {
+250: 			return ColumnReferenceError{
+251: 				Table:  o.Table,
+252: 				Column: o.Column.Name,
+253: 				Err:    err,
+254: 			}
+255: 		}
+256: 	}
+257: 
+258: 	if o.Column.Check != nil {
+259: 		if err := o.Column.Check.Validate(); err != nil {
+260: 			return CheckConstraintError{
+261: 				Table:  o.Table,
+262: 				Column: o.Column.Name,
+263: 				Err:    err,
+264: 			}
+265: 		}
+266: 	}
+267: 
+268: 	if o.Column.Generated != nil && o.Column.Generated.Expression != "" && o.Column.Generated.Identity != nil {
+269: 		return InvalidGeneratedColumnError{Table: o.Table, Column: o.Column.Name}
+270: 	}
+271: 
+272: 	if !o.Column.IsNullable() && o.Column.Default == nil && o.Up == "" && !o.Column.HasImplicitDefault() && o.Column.Generated == nil {
+273: 		return FieldRequiredError{Name: "up"}
+274: 	}
+275: 
+276: 	if o.Column.IsPrimaryKey() {
+277: 		return errors.New("adding primary key columns is not supported")
+278: 	}
+279: 
+280: 	// Update the schema to ensure that the new column is visible to validation of
+281: 	// subsequent operations.
+282: 	table.AddColumn(o.Column.Name, &schema.Column{
+283: 		Name: TemporaryName(o.Column.Name),
+284: 	})
+285: 
+286: 	return nil
+287: }
+END SOURCE
+
+SOURCE "pkg/migrations/op_add_column.go" 289-336 sha256=519689e382588d034f6559b7f252b2ad991e75db415744cf8ba968f347c5e239
+289: func addColumn(ctx context.Context, conn db.DB, o OpAddColumn, t *schema.Table, fastPathDefault bool) error {
+290: 	// don't add non-nullable columns with no default directly
+291: 	// they are handled by:
+292: 	// - adding the column as nullable
+293: 	// - adding a NOT VALID check constraint on the column
+294: 	// - validating the constraint and converting the column to not null
+295: 	//   on migration completion
+296: 	// This is to avoid unnecessary exclusive table locks.
+297: 	if !o.Column.IsNullable() && o.Column.Default == nil {
+298: 		o.Column.Nullable = true
+299: 	}
+300: 
+301: 	if o.Column.Generated != nil {
+302: 		return fmt.Errorf("adding generated columns to existing tables is not supported")
+303: 	}
+304: 
+305: 	// Don't add a column with a CHECK constraint directly.
+306: 	// They are handled by:
+307: 	// - adding the column without the constraint
+308: 	// - adding a NOT VALID check constraint to the column
+309: 	// - validating the constraint on migration completion
+310: 	// This is to avoid unnecessary exclusive table locks.
+311: 	o.Column.Check = nil
+312: 
+313: 	// Don't add a column with a UNIQUE constraint directly.
+314: 	// They are handled by:
+315: 	// - adding the column without the UNIQUE modifier
+316: 	// - creating a UNIQUE index concurrently
+317: 	// - adding a UNIQUE constraint USING the index on migration completion
+318: 	// This is to avoid unnecessary exclusive table locks.
+319: 	o.Column.Unique = false
+320: 
+321: 	// Don't add volatile DEFAULT values directly.
+322: 	// They are handled by:
+323: 	// - adding the column without a DEFAULT
+324: 	// - creating a trigger to backfill the column with the default
+325: 	// - adding the DEFAULT value on migration completion
+326: 	// This is to avoid unnecessary exclusive table locks.
+327: 	if !fastPathDefault {
+328: 		o.Column.Default = nil
+329: 		o.Column.Nullable = true
+330: 	}
+331: 
+332: 	o.Column.Name = TemporaryName(o.Column.Name)
+333: 	columnWriter := ColumnSQLWriter{WithPK: true}
+334: 	colSQL, err := columnWriter.Write(o.Column)
+335: 	if err != nil {
+336: 		return err
+END SOURCE
+
+SOURCE "pkg/migrations/op_add_column.go" 337-384 sha256=519689e382588d034f6559b7f252b2ad991e75db415744cf8ba968f347c5e239
+337: 	}
+338: 
+339: 	_, err = conn.ExecContext(ctx, fmt.Sprintf("ALTER TABLE %s ADD COLUMN %s",
+340: 		pq.QuoteIdentifier(t.Name),
+341: 		colSQL,
+342: 	))
+343: 
+344: 	return err
+345: }
+346: 
+347: // upgradeNotNullConstraintToNotNullAttribute validates and upgrades a NOT NULL
+348: // constraint to a NOT NULL column attribute. The constraint is removed after
+349: // the column attribute is added.
+350: func upgradeNotNullConstraintToNotNullAttribute(ctx context.Context, conn db.DB, tableName, columnName string) error {
+351: 	_, err := conn.ExecContext(ctx, fmt.Sprintf("ALTER TABLE IF EXISTS %s VALIDATE CONSTRAINT %s",
+352: 		pq.QuoteIdentifier(tableName),
+353: 		pq.QuoteIdentifier(NotNullConstraintName(columnName))))
+354: 	if err != nil {
+355: 		return err
+356: 	}
+357: 
+358: 	_, err = conn.ExecContext(ctx, fmt.Sprintf("ALTER TABLE IF EXISTS %s ALTER COLUMN %s SET NOT NULL",
+359: 		pq.QuoteIdentifier(tableName),
+360: 		pq.QuoteIdentifier(columnName)))
+361: 	if err != nil {
+362: 		return err
+363: 	}
+364: 
+365: 	_, err = conn.ExecContext(ctx, fmt.Sprintf("ALTER TABLE IF EXISTS %s DROP CONSTRAINT IF EXISTS %s",
+366: 		pq.QuoteIdentifier(tableName),
+367: 		pq.QuoteIdentifier(NotNullConstraintName(columnName))))
+368: 
+369: 	return err
+370: }
+371: 
+372: func addNotNullConstraint(ctx context.Context, conn db.DB, table, column, physicalColumn string) error {
+373: 	_, err := conn.ExecContext(ctx, fmt.Sprintf("ALTER TABLE %s ADD CONSTRAINT %s CHECK (%s IS NOT NULL) NOT VALID",
+374: 		pq.QuoteIdentifier(table),
+375: 		pq.QuoteIdentifier(NotNullConstraintName(column)),
+376: 		pq.QuoteIdentifier(physicalColumn),
+377: 	))
+378: 	return err
+379: }
+380: 
+381: func (o *OpAddColumn) addCheckConstraint(ctx context.Context, tableName string, conn db.DB) error {
+382: 	_, err := conn.ExecContext(ctx, fmt.Sprintf("ALTER TABLE %s ADD CONSTRAINT %s CHECK (%s) NOT VALID",
+383: 		pq.QuoteIdentifier(tableName),
+384: 		pq.QuoteIdentifier(o.Column.Check.Name),
+END SOURCE
+
+SOURCE "pkg/migrations/op_alter_column.go" 1-48 sha256=6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c
+1: // SPDX-License-Identifier: Apache-2.0
+2: 
+3: package migrations
+4: 
+5: import (
+6: 	"context"
+7: 	"fmt"
+8: 
+9: 	"github.com/lib/pq"
+10: 
+11: 	"github.com/xataio/pgroll/pkg/backfill"
+12: 	"github.com/xataio/pgroll/pkg/db"
+13: 	"github.com/xataio/pgroll/pkg/schema"
+14: )
+15: 
+16: var (
+17: 	_ Operation  = (*OpAlterColumn)(nil)
+18: 	_ Createable = (*OpAlterColumn)(nil)
+19: )
+20: 
+21: func (o *OpAlterColumn) Start(ctx context.Context, l Logger, conn db.DB, latestSchema string, s *schema.Schema) (*schema.Table, error) {
+22: 	l.LogOperationStart(o)
+23: 
+24: 	table := s.GetTable(o.Table)
+25: 	if table == nil {
+26: 		return nil, TableDoesNotExistError{Name: o.Table}
+27: 	}
+28: 	column := table.GetColumn(o.Column)
+29: 	if column == nil {
+30: 		return nil, ColumnDoesNotExistError{Table: o.Table, Name: o.Column}
+31: 	}
+32: 	ops := o.subOperations()
+33: 
+34: 	// Duplicate the column on the underlying table.
+35: 	d := duplicatorForOperations(ops, conn, table, column).
+36: 		WithName(column.Name, TemporaryName(o.Column))
+37: 	if err := d.Duplicate(ctx); err != nil {
+38: 		return nil, fmt.Errorf("failed to duplicate column: %w", err)
+39: 	}
+40: 
+41: 	// Add a trigger to copy values from the old column to the new, rewriting values using the `up` SQL.
+42: 	err := NewCreateTriggerAction(conn,
+43: 		triggerConfig{
+44: 			Name:           TriggerName(o.Table, o.Column),
+45: 			Direction:      TriggerDirectionUp,
+46: 			Columns:        table.Columns,
+47: 			SchemaName:     s.Name,
+48: 			LatestSchema:   latestSchema,
+END SOURCE
+
+SOURCE "pkg/migrations/op_change_type.go" 1-48 sha256=c444ea91e71c61f9ff248b49003fa0286919a3f6533bc26ea2e4fca55ba65f0c
+1: // SPDX-License-Identifier: Apache-2.0
+2: 
+3: package migrations
+4: 
+5: import (
+6: 	"context"
+7: 
+8: 	"github.com/xataio/pgroll/pkg/db"
+9: 	"github.com/xataio/pgroll/pkg/schema"
+10: )
+11: 
+12: type OpChangeType struct {
+13: 	Table  string `json:"table"`
+14: 	Column string `json:"column"`
+15: 	Type   string `json:"type"`
+16: 	Up     string `json:"up"`
+17: 	Down   string `json:"down"`
+18: }
+19: 
+20: var _ Operation = (*OpChangeType)(nil)
+21: 
+22: func (o *OpChangeType) Start(ctx context.Context, l Logger, conn db.DB, latestSchema string, s *schema.Schema) (*schema.Table, error) {
+23: 	l.LogOperationStart(o)
+24: 
+25: 	table := s.GetTable(o.Table)
+26: 	if table == nil {
+27: 		return nil, TableDoesNotExistError{Name: o.Table}
+28: 	}
+29: 
+30: 	return table, nil
+31: }
+32: 
+33: func (o *OpChangeType) Complete(ctx context.Context, l Logger, conn db.DB, s *schema.Schema) error {
+34: 	l.LogOperationComplete(o)
+35: 
+36: 	return nil
+37: }
+38: 
+39: func (o *OpChangeType) Rollback(ctx context.Context, l Logger, conn db.DB, s *schema.Schema) error {
+40: 	l.LogOperationRollback(o)
+41: 
+42: 	return nil
+43: }
+44: 
+45: func (o *OpChangeType) Validate(ctx context.Context, s *schema.Schema) error {
+46: 	if o.Up == "" {
+47: 		return FieldRequiredError{Name: "up"}
+48: 	}
+END SOURCE
+
+SOURCE "pkg/migrations/op_create_constraint.go" 1-48 sha256=dcd693801fd551b2eeb96d04fb637eb3c20f01bf99e05159d846bfad03031c4b
+1: // SPDX-License-Identifier: Apache-2.0
+2: 
+3: package migrations
+4: 
+5: import (
+6: 	"context"
+7: 	"fmt"
+8: 
+9: 	"github.com/lib/pq"
+10: 
+11: 	"github.com/xataio/pgroll/pkg/backfill"
+12: 	"github.com/xataio/pgroll/pkg/db"
+13: 	"github.com/xataio/pgroll/pkg/schema"
+14: )
+15: 
+16: var (
+17: 	_ Operation  = (*OpCreateConstraint)(nil)
+18: 	_ Createable = (*OpCreateConstraint)(nil)
+19: )
+20: 
+21: func (o *OpCreateConstraint) Start(ctx context.Context, l Logger, conn db.DB, latestSchema string, s *schema.Schema) (*schema.Table, error) {
+22: 	l.LogOperationStart(o)
+23: 
+24: 	table := s.GetTable(o.Table)
+25: 	if table == nil {
+26: 		return nil, TableDoesNotExistError{Name: o.Table}
+27: 	}
+28: 
+29: 	columns := make([]*schema.Column, len(o.Columns))
+30: 	for i, colName := range o.Columns {
+31: 		columns[i] = table.GetColumn(colName)
+32: 		if columns[i] == nil {
+33: 			return nil, ColumnDoesNotExistError{Table: o.Table, Name: colName}
+34: 		}
+35: 	}
+36: 
+37: 	// Duplicate each column using its final name after migration completion
+38: 	d := NewColumnDuplicator(conn, table, columns...)
+39: 	for _, colName := range o.Columns {
+40: 		d = d.WithName(table.GetColumn(colName).Name, TemporaryName(colName))
+41: 	}
+42: 	if err := d.Duplicate(ctx); err != nil {
+43: 		return nil, fmt.Errorf("failed to duplicate columns for new constraint: %w", err)
+44: 	}
+45: 
+46: 	// Setup triggers
+47: 	for _, colName := range o.Columns {
+48: 		upSQL := o.Up[colName]
+END SOURCE
+
+SOURCE "pkg/migrations/op_create_constraint.go" 241-288 sha256=dcd693801fd551b2eeb96d04fb637eb3c20f01bf99e05159d846bfad03031c4b
+241: 			}
+242: 		}
+243: 		if _, ok := o.Up[col]; !ok {
+244: 			return ColumnMigrationMissingError{
+245: 				Table: o.Table,
+246: 				Name:  col,
+247: 			}
+248: 		}
+249: 		if _, ok := o.Down[col]; !ok {
+250: 			return ColumnMigrationMissingError{
+251: 				Table: o.Table,
+252: 				Name:  col,
+253: 			}
+254: 		}
+255: 	}
+256: 
+257: 	switch o.Type {
+258: 	case OpCreateConstraintTypeUnique:
+259: 		if len(o.Columns) == 0 {
+260: 			return FieldRequiredError{Name: "columns"}
+261: 		}
+262: 	case OpCreateConstraintTypeCheck:
+263: 		if o.Check == nil || *o.Check == "" {
+264: 			return FieldRequiredError{Name: "check"}
+265: 		}
+266: 	case OpCreateConstraintTypeForeignKey:
+267: 		if o.References == nil {
+268: 			return FieldRequiredError{Name: "references"}
+269: 		}
+270: 		table := s.GetTable(o.References.Table)
+271: 		if table == nil {
+272: 			return TableDoesNotExistError{Name: o.References.Table}
+273: 		}
+274: 		for _, col := range o.References.Columns {
+275: 			if table.GetColumn(col) == nil {
+276: 				return ColumnDoesNotExistError{
+277: 					Table: o.References.Table,
+278: 					Name:  col,
+279: 				}
+280: 			}
+281: 		}
+282: 	}
+283: 
+284: 	return nil
+285: }
+286: 
+287: func (o *OpCreateConstraint) addCheckConstraint(ctx context.Context, conn db.DB, tableName string) error {
+288: 	sql := fmt.Sprintf("ALTER TABLE %s ADD ", pq.QuoteIdentifier(tableName))
+END SOURCE
+
+SOURCE "pkg/migrations/op_create_index.go" 1-48 sha256=85ce06e1547bcd1258f42e4ce5efaff87ca6299bb7d9312ade970fd478324ff0
+1: // SPDX-License-Identifier: Apache-2.0
+2: 
+3: package migrations
+4: 
+5: import (
+6: 	"context"
+7: 	"fmt"
+8: 	"strings"
+9: 
+10: 	"github.com/lib/pq"
+11: 
+12: 	"github.com/xataio/pgroll/pkg/db"
+13: 	"github.com/xataio/pgroll/pkg/schema"
+14: )
+15: 
+16: var (
+17: 	_ Operation  = (*OpCreateIndex)(nil)
+18: 	_ Createable = (*OpCreateIndex)(nil)
+19: )
+20: 
+21: func (o *OpCreateIndex) Start(ctx context.Context, l Logger, conn db.DB, latestSchema string, s *schema.Schema) (*schema.Table, error) {
+22: 	l.LogOperationStart(o)
+23: 
+24: 	table := s.GetTable(o.Table)
+25: 	if table == nil {
+26: 		return nil, TableDoesNotExistError{Name: o.Table}
+27: 	}
+28: 
+29: 	// create index concurrently
+30: 	stmtFmt := "CREATE INDEX CONCURRENTLY %s ON %s"
+31: 	if o.Unique {
+32: 		stmtFmt = "CREATE UNIQUE INDEX CONCURRENTLY %s ON %s"
+33: 	}
+34: 	stmt := fmt.Sprintf(stmtFmt,
+35: 		pq.QuoteIdentifier(o.Name),
+36: 		pq.QuoteIdentifier(table.Name))
+37: 
+38: 	if o.Method != "" {
+39: 		stmt += fmt.Sprintf(" USING %s", string(o.Method))
+40: 	}
+41: 
+42: 	colSQLs := make([]string, 0, len(o.Columns))
+43: 	for columnName, settings := range map[string]IndexField(o.Columns) {
+44: 		physicalName := table.PhysicalColumnNamesFor(columnName)
+45: 		colSQL := pq.QuoteIdentifier(physicalName[0])
+46: 		// deparse collations
+47: 		if settings.Collate != "" {
+48: 			colSQL += " COLLATE " + settings.Collate
+END SOURCE
+
+SOURCE "pkg/migrations/op_drop_constraint.go" 1-48 sha256=8b49a97371d4eed6fafb7f72952a6bda8f750cee319f0f6607055b330d49cab4
+1: // SPDX-License-Identifier: Apache-2.0
+2: 
+3: package migrations
+4: 
+5: import (
+6: 	"context"
+7: 	"fmt"
+8: 
+9: 	"github.com/lib/pq"
+10: 
+11: 	"github.com/xataio/pgroll/pkg/backfill"
+12: 	"github.com/xataio/pgroll/pkg/db"
+13: 	"github.com/xataio/pgroll/pkg/schema"
+14: )
+15: 
+16: var _ Operation = (*OpDropConstraint)(nil)
+17: 
+18: func (o *OpDropConstraint) Start(ctx context.Context, l Logger, conn db.DB, latestSchema string, s *schema.Schema) (*schema.Table, error) {
+19: 	l.LogOperationStart(o)
+20: 
+21: 	table := s.GetTable(o.Table)
+22: 	if table == nil {
+23: 		return nil, TableDoesNotExistError{Name: o.Table}
+24: 	}
+25: 
+26: 	// By this point Validate() should have run which ensures the constraint exists and that we only have
+27: 	// one column associated with it.
+28: 	column := table.GetColumn(table.GetConstraintColumns(o.Name)[0])
+29: 	if column == nil {
+30: 		return nil, ColumnDoesNotExistError{Table: o.Table, Name: table.GetConstraintColumns(o.Name)[0]}
+31: 	}
+32: 
+33: 	// Create a copy of the column on the underlying table.
+34: 	d := NewColumnDuplicator(conn, table, column).WithoutConstraint(o.Name)
+35: 	if err := d.Duplicate(ctx); err != nil {
+36: 		return nil, fmt.Errorf("failed to duplicate column: %w", err)
+37: 	}
+38: 
+39: 	// Add a trigger to copy values from the old column to the new, rewriting values using the `up` SQL.
+40: 	err := NewCreateTriggerAction(conn,
+41: 		triggerConfig{
+42: 			Name:           TriggerName(o.Table, column.Name),
+43: 			Direction:      TriggerDirectionUp,
+44: 			Columns:        table.Columns,
+45: 			SchemaName:     s.Name,
+46: 			LatestSchema:   latestSchema,
+47: 			TableName:      o.Table,
+48: 			PhysicalColumn: TemporaryName(column.Name),
+END SOURCE
+
+SOURCE "pkg/migrations/types.go" 97-144 sha256=95f9fb01e41abba20fc0a5c310b378ec7253e653d11ddc39d0340bdd83dcfc82
+97: 	Name string `json:"name"`
+98: 
+99: 	// Do not propagate constraint to child tables
+100: 	NoInherit bool `json:"no_inherit,omitempty"`
+101: 
+102: 	// Nulls not distinct constraint
+103: 	NullsNotDistinct bool `json:"nulls_not_distinct,omitempty"`
+104: 
+105: 	// Reference to the foreign key
+106: 	References *TableForeignKeyReference `json:"references,omitempty"`
+107: 
+108: 	// Type of the constraint
+109: 	Type ConstraintType `json:"type"`
+110: }
+111: 
+112: // Exclude constraint definition
+113: type ConstraintExclude struct {
+114: 	// Expressions of the exclude constraint
+115: 	Elements string `json:"elements,omitempty"`
+116: 
+117: 	// Index method
+118: 	IndexMethod string `json:"index_method,omitempty"`
+119: 
+120: 	// Predicate for the exclusion constraint
+121: 	Predicate string `json:"predicate,omitempty"`
+122: }
+123: 
+124: type ConstraintIndexParameters struct {
+125: 	// IncludeColumns corresponds to the JSON schema field "include_columns".
+126: 	IncludeColumns []string `json:"include_columns,omitempty"`
+127: 
+128: 	// StorageParameters corresponds to the JSON schema field "storage_parameters".
+129: 	StorageParameters string `json:"storage_parameters,omitempty"`
+130: 
+131: 	// Tablespace corresponds to the JSON schema field "tablespace".
+132: 	Tablespace string `json:"tablespace,omitempty"`
+133: }
+134: 
+135: type ConstraintType string
+136: 
+137: const ConstraintTypeCheck ConstraintType = "check"
+138: const ConstraintTypeExclude ConstraintType = "exclude"
+139: const ConstraintTypeForeignKey ConstraintType = "foreign_key"
+140: const ConstraintTypePrimaryKey ConstraintType = "primary_key"
+141: const ConstraintTypeUnique ConstraintType = "unique"
+142: 
+143: type ForeignKeyAction string
+END SOURCE
+
+SOURCE "pkg/roll/execute.go" 1-48 sha256=39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d
+1: // SPDX-License-Identifier: Apache-2.0
+2: 
+3: package roll
+4: 
+5: import (
+6: 	"context"
+7: 	"errors"
+8: 	"fmt"
+9: 	"strings"
+10: 
+11: 	"github.com/lib/pq"
+12: 
+13: 	"github.com/xataio/pgroll/pkg/backfill"
+14: 	"github.com/xataio/pgroll/pkg/migrations"
+15: 	"github.com/xataio/pgroll/pkg/schema"
+16: )
+17: 
+18: // Start will apply the required changes to enable supporting the new schema version
+19: func (m *Roll) Start(ctx context.Context, migration *migrations.Migration, cfg *backfill.Config) error {
+20: 	m.logger.LogMigrationStart(migration)
+21: 
+22: 	tablesToBackfill, err := m.StartDDLOperations(ctx, migration)
+23: 	if err != nil {
+24: 		return err
+25: 	}
+26: 
+27: 	// perform backfills for the tables that require it
+28: 	return m.performBackfills(ctx, tablesToBackfill, cfg)
+29: }
+30: 
+31: // StartDDLOperations performs the DDL operations for the migration. This does
+32: // not include running backfills for any modified tables.
+33: func (m *Roll) StartDDLOperations(ctx context.Context, migration *migrations.Migration) ([]*schema.Table, error) {
+34: 	// check if there is an active migration, create one otherwise
+35: 	active, err := m.state.IsActiveMigrationPeriod(ctx, m.schema)
+36: 	if err != nil {
+37: 		return nil, err
+38: 	}
+39: 	if active {
+40: 		return nil, fmt.Errorf("a migration for schema %q is already in progress", m.schema)
+41: 	}
+42: 
+43: 	// create a new active migration (guaranteed to be unique by constraints)
+44: 	newSchema, err := m.state.Start(ctx, m.schema, migration)
+45: 	if err != nil {
+46: 		return nil, fmt.Errorf("unable to start migration: %w", err)
+47: 	}
+END SOURCE
+
+SOURCE "pkg/roll/execute.go" 49-96 sha256=39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d
+49: 	// validate migration
+50: 	if !m.skipValidation {
+51: 		err = migration.Validate(ctx, newSchema)
+52: 		if err != nil {
+53: 			if err := m.state.Rollback(ctx, m.schema, migration.Name); err != nil {
+54: 				fmt.Printf("failed to rollback migration: %s\n", err)
+55: 			}
+56: 			return nil, fmt.Errorf("migration is invalid: %w", err)
+57: 		}
+58: 	}
+59: 
+60: 	// run any BeforeStartDDL hooks
+61: 	if m.migrationHooks.BeforeStartDDL != nil {
+62: 		if err := m.migrationHooks.BeforeStartDDL(m); err != nil {
+63: 			return nil, fmt.Errorf("failed to execute BeforeStartDDL hook: %w", err)
+64: 		}
+65: 	}
+66: 
+67: 	// defer execution of any AfterStartDDL hooks
+68: 	if m.migrationHooks.AfterStartDDL != nil {
+69: 		defer m.migrationHooks.AfterStartDDL(m)
+70: 	}
+71: 
+72: 	// Get the name of the latest version schema
+73: 	// This is created after ops have started but ops need to know what it will
+74: 	// be called in order to set up any up/down triggers
+75: 	latestVersion, err := m.state.LatestVersion(ctx, m.schema)
+76: 	if err != nil {
+77: 		return nil, fmt.Errorf("unable to get name of latest version: %w", err)
+78: 	}
+79: 	latestSchema := VersionedSchemaName(m.schema, *latestVersion)
+80: 
+81: 	// Reread the latest schema as validation may have updated the schema object
+82: 	// in memory.
+83: 	newSchema, err = m.state.ReadSchema(ctx, m.schema)
+84: 	if err != nil {
+85: 		return nil, fmt.Errorf("unable to read schema: %w", err)
+86: 	}
+87: 
+88: 	// execute operations
+89: 	var tablesToBackfill []*schema.Table
+90: 	for _, op := range migration.Operations {
+91: 		table, err := op.Start(ctx, m.logger, m.pgConn, latestSchema, newSchema)
+92: 		if err != nil {
+93: 			errRollback := m.Rollback(ctx)
+94: 			if errRollback != nil {
+95: 				return nil, errors.Join(
+96: 					fmt.Errorf("unable to execute start operation of %q: %w", migration.Name, err),
+END SOURCE
+
+SOURCE "pkg/roll/execute.go" 97-144 sha256=39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d
+97: 					fmt.Errorf("unable to roll back failed operation: %w", errRollback))
+98: 			}
+99: 			return nil, fmt.Errorf("failed to start %q migration, changes rolled back: %w", migration.Name, err)
+100: 		}
+101: 		// refresh schema when the op is isolated and requires a refresh (for example raw sql)
+102: 		// we don't want to refresh the schema if the operation is not isolated as it would
+103: 		// override changes made by other operations
+104: 		if _, ok := op.(migrations.RequiresSchemaRefreshOperation); ok {
+105: 			if isolatedOp, ok := op.(migrations.IsolatedOperation); ok && isolatedOp.IsIsolated() {
+106: 				newSchema, err = m.state.ReadSchema(ctx, m.schema)
+107: 				if err != nil {
+108: 					return nil, fmt.Errorf("unable to refresh schema: %w", err)
+109: 				}
+110: 			}
+111: 		}
+112: 		if table != nil {
+113: 			tablesToBackfill = append(tablesToBackfill, table)
+114: 		}
+115: 	}
+116: 
+117: 	if m.disableVersionSchemas || migration.ContainsRawSQLOperation() && m.noVersionSchemaForRawSQL {
+118: 		// skip creating version schemas
+119: 		return tablesToBackfill, nil
+120: 	}
+121: 
+122: 	// create views for the new version
+123: 	if err := m.ensureViews(ctx, newSchema, migration.Name); err != nil {
+124: 		return nil, err
+125: 	}
+126: 
+127: 	return tablesToBackfill, nil
+128: }
+129: 
+130: func (m *Roll) ensureViews(ctx context.Context, schema *schema.Schema, version string) error {
+131: 	// create schema for the new version
+132: 	versionSchema := VersionedSchemaName(m.schema, version)
+133: 	_, err := m.pgConn.ExecContext(ctx, fmt.Sprintf("CREATE SCHEMA IF NOT EXISTS %s", pq.QuoteIdentifier(versionSchema)))
+134: 	if err != nil {
+135: 		return err
+136: 	}
+137: 
+138: 	// create views in the new schema
+139: 	for name, table := range schema.Tables {
+140: 		if table.Deleted {
+141: 			continue
+142: 		}
+143: 		err = m.ensureView(ctx, version, name, table)
+144: 		if err != nil {
+END SOURCE
+
+SOURCE "pkg/roll/execute.go" 289-336 sha256=39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d
+289: 
+290: 	// roll back the migration
+291: 	err = m.state.Rollback(ctx, m.schema, migration.Name)
+292: 	if err != nil {
+293: 		return fmt.Errorf("unable to rollback migration: %w", err)
+294: 	}
+295: 
+296: 	m.logger.LogMigrationRollbackComplete(migration)
+297: 
+298: 	return nil
+299: }
+300: 
+301: // create view creates a view for the new version of the schema
+302: func (m *Roll) ensureView(ctx context.Context, version, name string, table *schema.Table) error {
+303: 	columns := make([]string, 0, len(table.Columns))
+304: 	for k, v := range table.Columns {
+305: 		if !v.Deleted {
+306: 			columns = append(columns, fmt.Sprintf("%s AS %s", pq.QuoteIdentifier(v.Name), pq.QuoteIdentifier(k)))
+307: 		}
+308: 	}
+309: 
+310: 	// Create view with security_invoker option for PG 15+
+311: 	//
+312: 	// This ensures that any row level security permissions on the underlying
+313: 	// table are respected. `security_invoker` views are not supported in PG 14
+314: 	// and below.
+315: 	withOptions := ""
+316: 	if m.PGVersion() >= PGVersion15 {
+317: 		withOptions = "WITH (security_invoker = true)"
+318: 	}
+319: 
+320: 	_, err := m.pgConn.ExecContext(ctx,
+321: 		fmt.Sprintf("BEGIN; DROP VIEW IF EXISTS %s.%s; CREATE VIEW %s.%s %s AS SELECT %s FROM %s; COMMIT",
+322: 			pq.QuoteIdentifier(VersionedSchemaName(m.schema, version)),
+323: 			pq.QuoteIdentifier(name),
+324: 			pq.QuoteIdentifier(VersionedSchemaName(m.schema, version)),
+325: 			pq.QuoteIdentifier(name),
+326: 			withOptions,
+327: 			strings.Join(columns, ","),
+328: 			pq.QuoteIdentifier(table.Name)))
+329: 	if err != nil {
+330: 		return err
+331: 	}
+332: 	return nil
+333: }
+334: 
+335: func (m *Roll) performBackfills(ctx context.Context, tables []*schema.Table, cfg *backfill.Config) error {
+336: 	bf := backfill.New(m.pgConn, cfg)
+END SOURCE
+
+SOURCE "pkg/schema/schema.go" 1-48 sha256=b6b1c2d3efd5782d962afc510b7d70823a294aa514a101ee547a731f36061c98
+1: // SPDX-License-Identifier: Apache-2.0
+2: 
+3: package schema
+4: 
+5: import (
+6: 	"database/sql/driver"
+7: 	"encoding/json"
+8: 	"errors"
+9: 	"fmt"
+10: 	"slices"
+11: )
+12: 
+13: // XXX we create a view of the schema with the minimum required for us to
+14: // know how to execute migrations and build views for the new schema version.
+15: // As of now this is just the table names and column names.
+16: // We should keep increasing the amount of information we store in the schema
+17: // as we add more features.
+18: 
+19: func New() *Schema {
+20: 	return &Schema{
+21: 		Tables: make(map[string]*Table),
+22: 	}
+23: }
+24: 
+25: // Schema represents a database schema
+26: type Schema struct {
+27: 	// Name is the name of the schema
+28: 	Name string `json:"name"`
+29: 	// Tables is a map of virtual table name -> table mapping
+30: 	Tables map[string]*Table `json:"tables"`
+31: }
+32: 
+33: // Table represents a table in the schema
+34: type Table struct {
+35: 	// OID for the table
+36: 	OID string `json:"oid"`
+37: 
+38: 	// Name is the actual name in postgres
+39: 	Name string `json:"name"`
+40: 
+41: 	// Optional comment for the table
+42: 	Comment string `json:"comment"`
+43: 
+44: 	// Columns is a map of virtual column name -> column mapping
+45: 	Columns map[string]*Column `json:"columns"`
+46: 
+47: 	// Indexes is a map of the indexes defined on the table
+48: 	Indexes map[string]*Index `json:"indexes"`
+END SOURCE
+
+SOURCE "pkg/state/init.sql" 1-48 sha256=eca57cb73861cbc954adb2f24c4808d4a6cd2396a40e9b9d84152be00e1f3d89
+1: -- SPDX-License-Identifier: Apache-2.0
+2: CREATE SCHEMA IF NOT EXISTS placeholder;
+3: 
+4: CREATE TABLE IF NOT EXISTS placeholder.migrations (
+5:     schema NAME NOT NULL,
+6:     name text NOT NULL,
+7:     migration jsonb NOT NULL,
+8:     created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+9:     updated_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+10:     parent text,
+11:     done boolean NOT NULL DEFAULT FALSE,
+12:     resulting_schema jsonb NOT NULL DEFAULT '{}' ::jsonb,
+13:     PRIMARY KEY (schema, name),
+14:     FOREIGN KEY (schema, parent) REFERENCES placeholder.migrations (schema, name)
+15: );
+16: 
+17: -- Only one migration can be active at a time
+18: CREATE UNIQUE INDEX IF NOT EXISTS only_one_active ON placeholder.migrations (schema, name, done)
+19: WHERE
+20:     done = FALSE;
+21: 
+22: -- Only first migration can exist without parent
+23: CREATE UNIQUE INDEX IF NOT EXISTS only_first_migration_without_parent ON placeholder.migrations (schema)
+24: WHERE
+25:     parent IS NULL;
+26: 
+27: -- History is linear
+28: CREATE UNIQUE INDEX IF NOT EXISTS history_is_linear ON placeholder.migrations (schema, parent);
+29: 
+30: -- Add a column to tell whether the row represents an auto-detected DDL capture or a pgroll migration
+31: ALTER TABLE placeholder.migrations
+32:     ADD COLUMN IF NOT EXISTS migration_type varchar(32) DEFAULT 'pgroll' CONSTRAINT migration_type_check CHECK (migration_type IN ('pgroll', 'inferred'));
+33: 
+34: -- Change timestamp columns to use timestamptz
+35: ALTER TABLE placeholder.migrations
+36:     ALTER COLUMN created_at SET DATA TYPE timestamptz USING created_at AT TIME ZONE 'UTC',
+37:     ALTER COLUMN updated_at SET DATA TYPE timestamptz USING updated_at AT TIME ZONE 'UTC';
+38: 
+39: -- Helper functions
+40: -- Are we in the middle of a migration?
+41: CREATE OR REPLACE FUNCTION placeholder.is_active_migration_period (schemaname name)
+42:     RETURNS boolean
+43:     AS $$
+44:     SELECT
+45:         EXISTS (
+46:             SELECT
+47:                 1
+48:             FROM
+END SOURCE
+
+SOURCE "pkg/state/init.sql" 49-96 sha256=eca57cb73861cbc954adb2f24c4808d4a6cd2396a40e9b9d84152be00e1f3d89
+49:                 placeholder.migrations
+50:             WHERE
+51:                 SCHEMA = schemaname
+52:                 AND done = FALSE)
+53: $$
+54: LANGUAGE SQL
+55: STABLE;
+56: 
+57: -- Get the latest version name (this is the one with child migrations)
+58: CREATE OR REPLACE FUNCTION placeholder.latest_version (schemaname name)
+59:     RETURNS text
+60:     SECURITY DEFINER
+61:     SET search_path = placeholder, pg_catalog, pg_temp
+62:     AS $$
+63:     SELECT
+64:         p.name
+65:     FROM
+66:         placeholder.migrations p
+67:     WHERE
+68:         NOT EXISTS (
+69:             SELECT
+70:                 1
+71:             FROM
+72:                 placeholder.migrations c
+73:             WHERE
+74:                 SCHEMA = schemaname
+75:                 AND c.parent = p.name)
+76:         AND SCHEMA = schemaname
+77: $$
+78: LANGUAGE SQL
+79: STABLE;
+80: 
+81: -- Get the name of the previous version of the schema, or NULL if there is none.
+82: -- This ignores previous versions for which no version schema exists, such as
+83: -- versions corresponding to inferred migrations.
+84: CREATE OR REPLACE FUNCTION placeholder.previous_version (schemaname name, includeInferred boolean)
+85:     RETURNS text
+86:     AS $$
+87:     WITH RECURSIVE ancestors AS (
+88:         SELECT
+89:             name,
+90:             schema,
+91:             parent,
+92:             migration_type,
+93:             0 AS depth
+94:         FROM
+95:             placeholder.migrations
+96:         WHERE
+END SOURCE
+
+SOURCE "pkg/state/init.sql" 337-384 sha256=eca57cb73861cbc954adb2f24c4808d4a6cd2396a40e9b9d84152be00e1f3d89
+337:         IF (
+338:             SELECT
+339:                 pg_catalog.count(DISTINCT schema_name)
+340:             FROM
+341:                 pg_catalog.pg_event_trigger_ddl_commands ()
+342:             WHERE
+343:                 schema_name IS NOT NULL) > 1 THEN
+344:             RETURN;
+345:         END IF;
+346:         IF tg_tag = 'CREATE SCHEMA' THEN
+347:             SELECT
+348:                 object_identity INTO schemaname
+349:             FROM
+350:                 pg_event_trigger_ddl_commands ();
+351:         ELSE
+352:             SELECT
+353:                 schema_name INTO schemaname
+354:             FROM
+355:                 pg_catalog.pg_event_trigger_ddl_commands ()
+356:             WHERE
+357:                 schema_name IS NOT NULL;
+358:         END IF;
+359:     END IF;
+360:     IF schemaname IS NULL THEN
+361:         RETURN;
+362:     END IF;
+363:     -- Ignore migrations done during a migration period
+364:     IF placeholder.is_active_migration_period (schemaname) THEN
+365:         RETURN;
+366:     END IF;
+367:     -- Remove any duplicate inferred migrations with the same timestamp for this
+368:     -- schema. We assume such migrations are multi-statement batched migrations
+369:     -- and we are only interested in the last one in the batch.
+370:     DELETE FROM placeholder.migrations
+371:     WHERE SCHEMA = schemaname
+372:         AND created_at = CURRENT_TIMESTAMP
+373:         AND migration_type = 'inferred'
+374:         AND migration -> 'operations' -> 0 -> 'sql' ->> 'up' = current_query();
+375:     -- Someone did a schema change without pgroll, include it in the history
+376:     SELECT
+377:         INTO migration_id pg_catalog.format('sql_%s', pg_catalog.substr(pg_catalog.md5(pg_catalog.random()::text), 0, 15));
+378:     INSERT INTO placeholder.migrations (schema, name, migration, resulting_schema, done, parent, migration_type, created_at, updated_at)
+379:         VALUES (schemaname, migration_id, pg_catalog.json_build_object('name', migration_id, 'operations', (
+380:                     SELECT
+381:                         pg_catalog.json_agg(pg_catalog.json_build_object('sql', pg_catalog.json_build_object('up', pg_catalog.current_query()))))),
+382:             placeholder.read_schema (schemaname),
+383:             TRUE,
+384:             placeholder.latest_version (schemaname),
+END SOURCE
+
+SOURCE "pkg/state/state.go" 97-144 sha256=731f639dc3a6f9ee42a7c528f16cb4b86b3975cc8e60ee65ee7367599a8350ae
+97: 
+98: func (s *State) Close() error {
+99: 	return s.pgConn.Close()
+100: }
+101: 
+102: // Schema returns the schema name
+103: func (s *State) Schema() string {
+104: 	return s.schema
+105: }
+106: 
+107: // IsActiveMigrationPeriod returns true if there is an active migration
+108: func (s *State) IsActiveMigrationPeriod(ctx context.Context, schema string) (bool, error) {
+109: 	var isActive bool
+110: 	err := s.pgConn.QueryRowContext(ctx, fmt.Sprintf("SELECT %s.is_active_migration_period($1)", pq.QuoteIdentifier(s.schema)), schema).Scan(&isActive)
+111: 	if err != nil {
+112: 		return false, err
+113: 	}
+114: 
+115: 	return isActive, nil
+116: }
+117: 
+118: // GetActiveMigration returns the name & raw content of the active migration (if any), errors out otherwise
+119: func (s *State) GetActiveMigration(ctx context.Context, schema string) (*migrations.Migration, error) {
+120: 	var name, rawMigration string
+121: 	err := s.pgConn.QueryRowContext(ctx, fmt.Sprintf("SELECT name, migration FROM %s.migrations WHERE schema=$1 AND done=false", pq.QuoteIdentifier(s.schema)), schema).Scan(&name, &rawMigration)
+122: 	if err != nil {
+123: 		if errors.Is(err, sql.ErrNoRows) {
+124: 			return nil, ErrNoActiveMigration
+125: 		}
+126: 		return nil, err
+127: 	}
+128: 
+129: 	var migration migrations.Migration
+130: 	err = json.Unmarshal([]byte(rawMigration), &migration)
+131: 	if err != nil {
+132: 		return nil, fmt.Errorf("unable to unmarshal migration: %w", err)
+133: 	}
+134: 
+135: 	return &migration, nil
+136: }
+137: 
+138: // LatestVersion returns the name of the latest version schema, or nil if there
+139: // is none. No active version occurs after initialization, but before the first
+140: // migration is started.
+141: func (s *State) LatestVersion(ctx context.Context, schema string) (*string, error) {
+142: 	var version *string
+143: 	err := s.pgConn.QueryRowContext(ctx,
+144: 		fmt.Sprintf("SELECT %s.latest_version($1)", pq.QuoteIdentifier(s.schema)),
+END SOURCE
+
+SOURCE "pkg/migrations/op_common.go" 49-96 sha256=d01d507b5bfe862f01202f04afe7951f14dd95db23969dcd69e4c7ac53fb63b7
+49: 	string(OpNameAlterColumn),
+50: 	string(OpNameCreateIndex),
+51: 	string(OpNameDropIndex),
+52: 	string(OpNameRenameConstraint),
+53: 	string(OpNameDropMultiColumnConstraint),
+54: 	string(OpRawSQLName),
+55: 	string(OpCreateConstraintName),
+56: }
+57: 
+58: const (
+59: 	temporaryPrefix = "_pgroll_new_"
+60: 	deletedPrefix   = "_pgroll_del_"
+61: )
+62: 
+63: // TemporaryName returns a temporary name for a given name.
+64: func TemporaryName(name string) string {
+65: 	return temporaryPrefix + name
+66: }
+67: 
+68: // DeletionName returns the deleted name for a given name.
+69: func DeletionName(name string) string {
+70: 	return deletedPrefix + name
+71: }
+72: 
+73: // CollectFilesFromDir returns a list of migration files in a directory.
+74: // The files are ordered based on the filename without the extension name.
+75: func CollectFilesFromDir(dir fs.FS) ([]string, error) {
+76: 	supportedExtensionsGlob := []string{"*.json", "*.yml", "*.yaml"}
+77: 	var migrationFiles []string
+78: 	for _, glob := range supportedExtensionsGlob {
+79: 		files, err := fs.Glob(dir, glob)
+80: 		if err != nil {
+81: 			return nil, fmt.Errorf("reading directory: %w", err)
+82: 		}
+83: 		migrationFiles = append(migrationFiles, files...)
+84: 	}
+85: 
+86: 	// Order slice based on filename without extension
+87: 	slices.SortFunc(migrationFiles, func(f1, f2 string) int {
+88: 		return strings.Compare(filepath.Base(f1), filepath.Base(f2))
+89: 	})
+90: 
+91: 	return migrationFiles, nil
+92: }
+93: 
+94: // ReadMigration opens the migration file and reads the migration as a
+95: // RawMigration.
+96: func ReadRawMigration(dir fs.FS, filename string) (*RawMigration, error) {
+END SOURCE
+
+SOURCE "pkg/migrations/duplicate.go" 49-96 sha256=91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2
+49: 			column:   column,
+50: 			asName:   TemporaryName(column.Name),
+51: 			withType: column.Type,
+52: 		}
+53: 	}
+54: 	return &Duplicator{
+55: 		stmtBuilder: &duplicatorStmtBuilder{
+56: 			table: table,
+57: 		},
+58: 		conn:              conn,
+59: 		columns:           cols,
+60: 		withoutConstraint: make([]string, 0),
+61: 	}
+62: }
+63: 
+64: // WithType sets the type of the new column.
+65: func (d *Duplicator) WithType(columnName, t string) *Duplicator {
+66: 	d.columns[columnName].withType = t
+67: 	return d
+68: }
+69: 
+70: // WithoutConstraint excludes a constraint from being duplicated.
+71: func (d *Duplicator) WithoutConstraint(c string) *Duplicator {
+72: 	d.withoutConstraint = append(d.withoutConstraint, c)
+73: 	return d
+74: }
+75: 
+76: // WithoutNotNull excludes the NOT NULL constraint from being duplicated.
+77: func (d *Duplicator) WithoutNotNull(columnName string) *Duplicator {
+78: 	d.columns[columnName].withoutNotNull = true
+79: 	return d
+80: }
+81: 
+82: // WithName sets the name of the new column.
+83: func (d *Duplicator) WithName(columnName, asName string) *Duplicator {
+84: 	d.columns[columnName].asName = asName
+85: 	return d
+86: }
+87: 
+88: // Duplicate duplicates a column in the table, including all constraints and
+89: // comments.
+90: func (d *Duplicator) Duplicate(ctx context.Context) error {
+91: 	colNames := make([]string, 0, len(d.columns))
+92: 	for name, c := range d.columns {
+93: 		colNames = append(colNames, name)
+94: 
+95: 		// Duplicate the column with the new type
+96: 		if sql := d.stmtBuilder.duplicateColumn(c.column, c.asName, c.withoutNotNull, c.withType); sql != "" {
+END SOURCE
+
+SOURCE "pkg/migrations/duplicate.go" 241-288 sha256=91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2
+241: 			stmts = append(stmts, stmt)
+242: 		}
+243: 	}
+244: 	return stmts
+245: }
+246: 
+247: // duplicatedConstraintColumns returns a new slice of constraint columns with
+248: // the columns that are duplicated replaced with temporary names.
+249: func (d *duplicatorStmtBuilder) duplicatedConstraintColumns(constraintColumns []string, duplicatedColumns ...string) []string {
+250: 	newConstraintColumns := make([]string, 0)
+251: 	for _, column := range constraintColumns {
+252: 		if slices.Contains(duplicatedColumns, column) {
+253: 			newConstraintColumns = append(newConstraintColumns, column)
+254: 		}
+255: 	}
+256: 	return newConstraintColumns
+257: }
+258: 
+259: // allConstraintColumns returns a new slice of constraint columns with the columns
+260: // that are duplicated replaced with temporary names and a boolean indicating if
+261: // any of the columns are duplicated.
+262: func (d *duplicatorStmtBuilder) allConstraintColumns(constraintColumns []string, duplicatedColumns ...string) (bool, []string) {
+263: 	duplicatedMember := false
+264: 	newConstraintColumns := make([]string, len(constraintColumns))
+265: 	for i, column := range constraintColumns {
+266: 		if slices.Contains(duplicatedColumns, column) {
+267: 			newConstraintColumns[i] = TemporaryName(column)
+268: 			duplicatedMember = true
+269: 		} else {
+270: 			newConstraintColumns[i] = column
+271: 		}
+272: 	}
+273: 	return duplicatedMember, newConstraintColumns
+274: }
+275: 
+276: func (d *duplicatorStmtBuilder) duplicateColumn(
+277: 	column *schema.Column,
+278: 	asName string,
+279: 	withoutNotNull bool,
+280: 	withType string,
+281: ) string {
+282: 	const (
+283: 		cAlterTableSQL         = `ALTER TABLE %s ADD COLUMN %s %s`
+284: 		cAddCheckConstraintSQL = `ADD CONSTRAINT %s %s NOT VALID`
+285: 	)
+286: 
+287: 	// Generate SQL to duplicate the column's name and type
+288: 	sql := fmt.Sprintf(cAlterTableSQL,
+END SOURCE
+
+SOURCE "pkg/migrations/duplicate.go" 193-240 sha256=91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2
+193: 			}
+194: 			sql += writer.WriteForeignKey(
+195: 				fk.ReferencedTable,
+196: 				fk.ReferencedColumns,
+197: 				ForeignKeyAction(fk.OnDelete),
+198: 				ForeignKeyAction(fk.OnUpdate),
+199: 				fk.OnDeleteSetColumns,
+200: 				ForeignKeyMatchType(fk.MatchType),
+201: 			)
+202: 			stmts = append(stmts, sql)
+203: 		}
+204: 	}
+205: 	return stmts
+206: }
+207: 
+208: func (d *duplicatorStmtBuilder) duplicateIndexes(withoutConstraint []string, colNames ...string) []string {
+209: 	stmts := make([]string, 0, len(d.table.Indexes))
+210: 	for _, idx := range d.table.Indexes {
+211: 		if slices.Contains(withoutConstraint, idx.Name) {
+212: 			continue
+213: 		}
+214: 		if _, ok := d.table.UniqueConstraints[idx.Name]; ok && idx.Unique {
+215: 			// unique constraints are duplicated as unique indexes
+216: 			continue
+217: 		}
+218: 
+219: 		if duplicatedMember, columns := d.allConstraintColumns(idx.Columns, colNames...); duplicatedMember {
+220: 			stmtFmt := "CREATE INDEX CONCURRENTLY %s ON %s"
+221: 			if idx.Unique {
+222: 				stmtFmt = "CREATE UNIQUE INDEX CONCURRENTLY %s ON %s"
+223: 			}
+224: 			stmt := fmt.Sprintf(stmtFmt, pq.QuoteIdentifier(DuplicationName(idx.Name)), pq.QuoteIdentifier(d.table.Name))
+225: 			if idx.Method != "" {
+226: 				stmt += fmt.Sprintf(" USING %s", string(idx.Method))
+227: 			}
+228: 
+229: 			stmt += fmt.Sprintf(" (%s)", strings.Join(quoteColumnNames(columns), ", "))
+230: 
+231: 			if storageParamStart := strings.Index(idx.Definition, " WITH ("); storageParamStart != -1 {
+232: 				end := strings.Index(idx.Definition[storageParamStart:], ")")
+233: 				stmt += idx.Definition[storageParamStart : storageParamStart+end+1]
+234: 			}
+235: 
+236: 			if idx.Predicate != nil {
+237: 				pred := strings.Replace(*idx.Predicate, strings.Join(idx.Columns, ", "), strings.Join(quoteColumnNames(columns), ", "), 1)
+238: 				stmt += fmt.Sprintf(" WHERE %s", pred)
+239: 			}
+END SOURCE
+
+SOURCE "pkg/migrations/duplicate.go" 1-48 sha256=91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2
+1: // SPDX-License-Identifier: Apache-2.0
+2: 
+3: package migrations
+4: 
+5: import (
+6: 	"context"
+7: 	"errors"
+8: 	"fmt"
+9: 	"slices"
+10: 	"strings"
+11: 
+12: 	"github.com/lib/pq"
+13: 	"github.com/xataio/pgroll/pkg/db"
+14: 	"github.com/xataio/pgroll/pkg/schema"
+15: )
+16: 
+17: // Duplicator duplicates a column in a table, including all constraints and
+18: // comments.
+19: type Duplicator struct {
+20: 	stmtBuilder       *duplicatorStmtBuilder
+21: 	conn              db.DB
+22: 	columns           map[string]*columnToDuplicate
+23: 	withoutConstraint []string
+24: }
+25: 
+26: type columnToDuplicate struct {
+27: 	column         *schema.Column
+28: 	asName         string
+29: 	withoutNotNull bool
+30: 	withType       string
+31: }
+32: 
+33: // duplicatorStmtBuilder is a helper for building SQL statements to duplicate
+34: // columns and constraints in a table.
+35: type duplicatorStmtBuilder struct {
+36: 	table *schema.Table
+37: }
+38: 
+39: const (
+40: 	dataTypeMismatchErrorCode  pq.ErrorCode = "42804"
+41: 	undefinedFunctionErrorCode pq.ErrorCode = "42883"
+42: )
+43: 
+44: // NewColumnDuplicator creates a new Duplicator for a column.
+45: func NewColumnDuplicator(conn db.DB, table *schema.Table, columns ...*schema.Column) *Duplicator {
+46: 	cols := make(map[string]*columnToDuplicate, len(columns))
+47: 	for _, column := range columns {
+48: 		cols[column.Name] = &columnToDuplicate{
+END SOURCE
+
+SOURCE "pkg/migrations/duplicate.go" 337-384 sha256=91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2
+337: 
+338: // IsDuplicatedName returns true if the name is a duplicated column name.
+339: func IsDuplicatedName(name string) bool {
+340: 	return strings.HasPrefix(name, "_pgroll_dup_")
+341: }
+342: 
+343: // StripDuplicationPrefix removes the duplication prefix from a column name.
+344: func StripDuplicationPrefix(name string) string {
+345: 	return strings.TrimPrefix(name, "_pgroll_dup_")
+346: }
+347: 
+348: func errorIgnoringErrorCode(err error, code pq.ErrorCode) error {
+349: 	pqErr := &pq.Error{}
+350: 	if ok := errors.As(err, &pqErr); ok {
+351: 		if pqErr.Code == code {
+352: 			return nil
+353: 		}
+354: 	}
+355: 
+356: 	return err
+357: }
+358: 
+359: func alterSequenceOwnerToDuplicatedColumn(ctx context.Context, conn db.DB, tableName, columnName string) error {
+360: 	sequenceName := getSequenceNameForColumn(ctx, conn, tableName, columnName)
+361: 	if sequenceName == "" {
+362: 		// No sequence for the column
+363: 		return nil
+364: 	}
+365: 	_, err := conn.ExecContext(ctx, fmt.Sprintf("ALTER SEQUENCE IF EXISTS %s OWNED BY %s.%s",
+366: 		sequenceName,
+367: 		pq.QuoteIdentifier(tableName),
+368: 		pq.QuoteIdentifier(TemporaryName(columnName)),
+369: 	))
+370: 
+371: 	return err
+372: }
+373: 
+374: func getSequenceNameForColumn(ctx context.Context, conn db.DB, tableName, columnName string) string {
+375: 	var sequenceName string
+376: 	query := fmt.Sprintf(`
+377: 		SELECT pg_get_serial_sequence('%s', '%s')
+378: 	`, pq.QuoteIdentifier(tableName), columnName)
+379: 	rows, err := conn.QueryContext(ctx, query)
+380: 	if err != nil {
+381: 		return ""
+382: 	}
+383: 	defer rows.Close()
+END SOURCE
+
+SOURCE "pkg/migrations/op_drop_multicolumn_constraint.go" 1-48 sha256=770026afb251117902414e119d6eb473b6e9b9e87afc2ca51f2977c10afe2539
+1: // SPDX-License-Identifier: Apache-2.0
+2: 
+3: package migrations
+4: 
+5: import (
+6: 	"context"
+7: 	"fmt"
+8: 	"slices"
+9: 
+10: 	"github.com/lib/pq"
+11: 
+12: 	"github.com/xataio/pgroll/pkg/backfill"
+13: 	"github.com/xataio/pgroll/pkg/db"
+14: 	"github.com/xataio/pgroll/pkg/schema"
+15: )
+16: 
+17: var (
+18: 	_ Operation  = (*OpDropMultiColumnConstraint)(nil)
+19: 	_ Createable = (*OpDropMultiColumnConstraint)(nil)
+20: )
+21: 
+22: func (o *OpDropMultiColumnConstraint) Start(ctx context.Context, l Logger, conn db.DB, latestSchema string, s *schema.Schema) (*schema.Table, error) {
+23: 	l.LogOperationStart(o)
+24: 
+25: 	table := s.GetTable(o.Table)
+26: 	if table == nil {
+27: 		return nil, TableDoesNotExistError{Name: o.Table}
+28: 	}
+29: 
+30: 	// Get all columns covered by the constraint to be dropped
+31: 	constraintColumns := table.GetConstraintColumns(o.Name)
+32: 	columns := make([]*schema.Column, len(constraintColumns))
+33: 	for i, c := range constraintColumns {
+34: 		columns[i] = table.GetColumn(c)
+35: 		if columns[i] == nil {
+36: 			return nil, ColumnDoesNotExistError{Table: o.Table, Name: c}
+37: 		}
+38: 	}
+39: 
+40: 	// Duplicate each of the columns covered by the constraint to be dropped.
+41: 	// Each column is duplicated assuming its final name after the migration is
+42: 	// completed.
+43: 	d := NewColumnDuplicator(conn, table, columns...).WithoutConstraint(o.Name)
+44: 	for _, colName := range constraintColumns {
+45: 		d = d.WithName(table.GetColumn(colName).Name, TemporaryName(colName))
+46: 	}
+47: 	if err := d.Duplicate(ctx); err != nil {
+48: 		return nil, fmt.Errorf("failed to duplicate column: %w", err)
+END SOURCE
+
+SOURCE "pkg/roll/options.go" 49-96 sha256=bfd3ec6c5cc73eb2de71eb4349a92e31f8b73912208d91d9c536326d03490639
+49: }
+50: 
+51: // WithRole sets the role to set before executing migrations
+52: func WithRole(role string) Option {
+53: 	return func(o *options) {
+54: 		o.role = role
+55: 	}
+56: }
+57: 
+58: // WithDisableViewsManagement disables pgroll version schemas management
+59: // when passed, pgroll will not create or drop version schemas
+60: func WithDisableViewsManagement() Option {
+61: 	return func(o *options) {
+62: 		o.disableVersionSchemas = true
+63: 	}
+64: }
+65: 
+66: // WithNoVersionSchemaForRawSQL disables the creation of version schema for raw SQL migrations
+67: func WithNoVersionSchemaForRawSQL() Option {
+68: 	return func(o *options) {
+69: 		o.noVersionSchemaForRawSQL = true
+70: 	}
+71: }
+72: 
+73: // WithMigrationHooks sets the migration hooks for the Roll instance
+74: // Migration hooks are called at various points during the migration process
+75: // to allow for custom behavior to be injected
+76: func WithMigrationHooks(hooks MigrationHooks) Option {
+77: 	return func(o *options) {
+78: 		o.migrationHooks = hooks
+79: 	}
+80: }
+81: 
+82: // WithSearchPath sets the search_path to use during migration execution. The
+83: // schema in which the migration is run is always included in the search path,
+84: // regardless of this setting.
+85: func WithSearchPath(schemas ...string) Option {
+86: 	return func(o *options) {
+87: 		o.searchPath = schemas
+88: 	}
+89: }
+90: 
+91: // WithSkipValidation controls whether or not to perform validation on
+92: // migrations. If set to true, validation will be skipped.
+93: func WithSkipValidation(skip bool) Option {
+94: 	return func(o *options) {
+95: 		o.skipValidation = skip
+96: 	}
+END SOURCE
+
+SOURCE "pkg/roll/options.go" 1-48 sha256=bfd3ec6c5cc73eb2de71eb4349a92e31f8b73912208d91d9c536326d03490639
+1: // SPDX-License-Identifier: Apache-2.0
+2: 
+3: package roll
+4: 
+5: type options struct {
+6: 	// lock timeout in milliseconds for pgroll DDL operations
+7: 	lockTimeoutMs int
+8: 
+9: 	// optional role to set before executing migrations
+10: 	role string
+11: 
+12: 	// disable pgroll version schemas creation and deletion
+13: 	disableVersionSchemas bool
+14: 
+15: 	// disable creation of version schema for raw SQL migrations
+16: 	noVersionSchemaForRawSQL bool
+17: 
+18: 	// additional entries to add to the search_path during migration execution
+19: 	searchPath []string
+20: 
+21: 	// whether to skip validation
+22: 	skipValidation bool
+23: 
+24: 	migrationHooks MigrationHooks
+25: 
+26: 	verbose bool
+27: }
+28: 
+29: // MigrationHooks defines hooks that can be set to be called at various points
+30: // during the migration process
+31: type MigrationHooks struct {
+32: 	// BeforeStartDDL is called before the DDL phase of migration start
+33: 	BeforeStartDDL func(*Roll) error
+34: 	// AfterStartDDL is called after the DDL phase of migration start is complete
+35: 	AfterStartDDL func(*Roll) error
+36: 	// BeforeCompleteDDL is called before the DDL phase of migration complete
+37: 	BeforeCompleteDDL func(*Roll) error
+38: 	// AfterCompleteDDL is called after the DDL phase of migration complete is complete
+39: 	AfterCompleteDDL func(*Roll) error
+40: }
+41: 
+42: type Option func(*options)
+43: 
+44: // WithLockTimeoutMs sets the lock timeout in milliseconds for pgroll DDL operations
+45: func WithLockTimeoutMs(lockTimeoutMs int) Option {
+46: 	return func(o *options) {
+47: 		o.lockTimeoutMs = lockTimeoutMs
+48: 	}
+END SOURCE
+
+SOURCE "pkg/migrations/op_create_constraint.go" 289-327 sha256=dcd693801fd551b2eeb96d04fb637eb3c20f01bf99e05159d846bfad03031c4b
+289: 
+290: 	writer := &ConstraintSQLWriter{
+291: 		Name:           o.Name,
+292: 		SkipValidation: true,
+293: 	}
+294: 	sql += writer.WriteCheck(rewriteCheckExpression(*o.Check, o.Columns...), o.NoInherit)
+295: 	_, err := conn.ExecContext(ctx, sql)
+296: 	return err
+297: }
+298: 
+299: func (o *OpCreateConstraint) addForeignKeyConstraint(ctx context.Context, conn db.DB, table *schema.Table) error {
+300: 	sql := fmt.Sprintf("ALTER TABLE %s ADD ", pq.QuoteIdentifier(table.Name))
+301: 
+302: 	writer := &ConstraintSQLWriter{
+303: 		Name:           o.Name,
+304: 		Columns:        temporaryNames(o.Columns),
+305: 		SkipValidation: true,
+306: 	}
+307: 	sql += writer.WriteForeignKey(
+308: 		o.References.Table,
+309: 		o.References.Columns,
+310: 		o.References.OnDelete,
+311: 		o.References.OnUpdate,
+312: 		o.References.OnDeleteSetColumns,
+313: 		o.References.MatchType,
+314: 	)
+315: 
+316: 	_, err := conn.ExecContext(ctx, sql)
+317: 
+318: 	return err
+319: }
+320: 
+321: func temporaryNames(columns []string) []string {
+322: 	names := make([]string, len(columns))
+323: 	for i, col := range columns {
+324: 		names[i] = TemporaryName(col)
+325: 	}
+326: 	return names
+327: }
+END SOURCE
+
+SOURCE "pkg/migrations/constraints.go" 97-144 sha256=d37a8ab20824f73aa32770bd027fdbf7df03180870268889db27854cb5237bc3
+97: // - deferrable: if true, the constraint is deferrable.
+98: // - initiallyDeferred: if true, the constraint is initially deferred.
+99: // - skipValidation: if true, the constraint is not validated.
+100: func (w *ConstraintSQLWriter) WriteForeignKey(referencedTable string, referencedColumns []string, onDelete, onUpdate ForeignKeyAction, setColumns []string, matchType ForeignKeyMatchType) string {
+101: 	onDeleteAction := string(ForeignKeyActionNOACTION)
+102: 	if onDelete != "" {
+103: 		onDeleteAction = strings.ToUpper(string(onDelete))
+104: 		if len(setColumns) != 0 {
+105: 			onDeleteAction += " (" + strings.Join(quoteColumnNames(setColumns), ", ") + ")"
+106: 		}
+107: 	}
+108: 	onUpdateAction := string(ForeignKeyActionNOACTION)
+109: 	if onUpdate != "" {
+110: 		onUpdateAction = strings.ToUpper(string(onUpdate))
+111: 	}
+112: 	matchTypeStr := string(ForeignKeyMatchTypeSIMPLE)
+113: 	if matchType != "" {
+114: 		matchTypeStr = strings.ToUpper(string(matchType))
+115: 	}
+116: 
+117: 	constraint := ""
+118: 	if w.Name != "" {
+119: 		constraint = fmt.Sprintf("CONSTRAINT %s ", pq.QuoteIdentifier(w.Name))
+120: 	}
+121: 	// in case of in line foreign key constraint, columns are already included in the column definition
+122: 	if len(w.Columns) != 0 {
+123: 		constraint += fmt.Sprintf("FOREIGN KEY (%s) ", strings.Join(quoteColumnNames(w.Columns), ", "))
+124: 	}
+125: 	constraint += fmt.Sprintf("REFERENCES %s (%s) MATCH %s ON DELETE %s ON UPDATE %s",
+126: 		pq.QuoteIdentifier(referencedTable),
+127: 		strings.Join(quoteColumnNames(referencedColumns), ", "),
+128: 		matchTypeStr,
+129: 		onDeleteAction,
+130: 		onUpdateAction,
+131: 	)
+132: 	constraint += w.addDeferrable()
+133: 	constraint += w.addNotValid()
+134: 	return constraint
+135: }
+136: 
+137: // WriteExclude generates an exclude constraint.
+138: // Supported options:
+139: // - includeColumns: additional columns to include in the index.
+140: // - storageParameters: storage parameters for the index.
+141: // - tablespace: tablespace for the index.
+142: // - deferrable: if true, the constraint is deferrable.
+143: // - initiallyDeferred: if true, the constraint is initially deferred.
+144: func (w *ConstraintSQLWriter) WriteExclude(indexMethod, elements, predicate string) string {
+END SOURCE
+
+SOURCE "pkg/migrations/op_create_index.go" 97-144 sha256=85ce06e1547bcd1258f42e4ce5efaff87ca6299bb7d9312ade970fd478324ff0
+97: 
+98: func (o *OpCreateIndex) Validate(ctx context.Context, s *schema.Schema) error {
+99: 	if o.Name == "" {
+100: 		return FieldRequiredError{Name: "name"}
+101: 	}
+102: 
+103: 	if err := ValidateIdentifierLength(o.Name); err != nil {
+104: 		return err
+105: 	}
+106: 
+107: 	table := s.GetTable(o.Table)
+108: 	if table == nil {
+109: 		return TableDoesNotExistError{Name: o.Table}
+110: 	}
+111: 
+112: 	for column := range map[string]IndexField(o.Columns) {
+113: 		if table.GetColumn(column) == nil {
+114: 			return ColumnDoesNotExistError{Table: o.Table, Name: column}
+115: 		}
+116: 	}
+117: 
+118: 	// Index names must be unique across the entire schema.
+119: 	for _, table := range s.Tables {
+120: 		_, ok := table.Indexes[o.Name]
+121: 		if ok {
+122: 			return IndexAlreadyExistsError{Name: o.Name}
+123: 		}
+124: 	}
+125: 
+126: 	return nil
+127: }
+128: 
+129: func quoteColumnNames(columns []string) (quoted []string) {
+130: 	for _, col := range columns {
+131: 		quoted = append(quoted, pq.QuoteIdentifier(col))
+132: 	}
+133: 	return quoted
+134: }
+135: 
+136: // ParseCreateIndexMethod parsed index methods into OpCreateIndexMethod
+137: func ParseCreateIndexMethod(method string) (OpCreateIndexMethod, error) {
+138: 	switch method {
+139: 	case "btree":
+140: 		return OpCreateIndexMethodBtree, nil
+141: 	case "hash":
+142: 		return OpCreateIndexMethodHash, nil
+143: 	case "gist":
+144: 		return OpCreateIndexMethodGist, nil
+END SOURCE
+
+SOURCE "pkg/migrations/op_add_column.go" 385-432 sha256=519689e382588d034f6559b7f252b2ad991e75db415744cf8ba968f347c5e239
+385: 		rewriteCheckExpression(o.Column.Check.Constraint, o.Column.Name),
+386: 	))
+387: 	return err
+388: }
+389: 
+390: // UniqueIndexName returns the name of the unique index for the given column
+391: func UniqueIndexName(columnName string) string {
+392: 	return "_pgroll_uniq_" + columnName
+393: }
+394: 
+395: // NotNullConstraintName returns the name of the NOT NULL constraint for the given column
+396: func NotNullConstraintName(columnName string) string {
+397: 	return "_pgroll_check_not_null_" + columnName
+398: }
+399: 
+400: // IsNotNullConstraintName returns true if the given name is a NOT NULL constraint name
+401: func IsNotNullConstraintName(name string) bool {
+402: 	return strings.HasPrefix(name, "_pgroll_check_not_null_")
+403: }
+404: 
+405: // ColumnSQLWriter writes a column to SQL
+406: // It can optionally include the primary key constraint
+407: // When creating a table, the primary key constraint is not added to the column definition
+408: type ColumnSQLWriter struct {
+409: 	WithPK bool
+410: }
+411: 
+412: func (w ColumnSQLWriter) Write(col Column) (string, error) {
+413: 	sql := fmt.Sprintf("%s %s", pq.QuoteIdentifier(col.Name), col.Type)
+414: 
+415: 	if w.WithPK && col.IsPrimaryKey() {
+416: 		sql += " PRIMARY KEY"
+417: 	}
+418: 
+419: 	if col.IsUnique() {
+420: 		sql += " UNIQUE"
+421: 	}
+422: 	if !col.IsNullable() {
+423: 		sql += " NOT NULL"
+424: 	}
+425: 	if col.Default != nil {
+426: 		sql += fmt.Sprintf(" DEFAULT %s", *col.Default)
+427: 	}
+428: 
+429: 	if col.Generated != nil {
+430: 		if col.Generated.Expression != "" {
+431: 			sql += fmt.Sprintf(" GENERATED ALWAYS AS (%s) STORED", col.Generated.Expression)
+432: 		} else if col.Generated.Identity != nil {
+END SOURCE
+
+SOURCE "pkg/db/db.go" 1-48 sha256=b90ee41f1beaf78c9abf0496411138347f6e05dad00b4b3dff9217a817faf352
+1: // SPDX-License-Identifier: Apache-2.0
+2: 
+3: package db
+4: 
+5: import (
+6: 	"context"
+7: 	"database/sql"
+8: 	"errors"
+9: 	"time"
+10: 
+11: 	"github.com/cloudflare/backoff"
+12: 	"github.com/lib/pq"
+13: )
+14: 
+15: const (
+16: 	lockNotAvailableErrorCode pq.ErrorCode = "55P03"
+17: 	maxBackoffDuration                     = 1 * time.Minute
+18: 	backoffInterval                        = 1 * time.Second
+19: )
+20: 
+21: type DB interface {
+22: 	ExecContext(ctx context.Context, query string, args ...interface{}) (sql.Result, error)
+23: 	QueryContext(ctx context.Context, query string, args ...interface{}) (*sql.Rows, error)
+24: 	WithRetryableTransaction(ctx context.Context, f func(context.Context, *sql.Tx) error) error
+25: 	Close() error
+26: }
+27: 
+28: // RDB wraps a *sql.DB and retries queries using an exponential backoff (with
+29: // jitter) on lock_timeout errors.
+30: type RDB struct {
+31: 	DB *sql.DB
+32: }
+33: 
+34: // ExecContext wraps sql.DB.ExecContext, retrying queries on lock_timeout errors.
+35: func (db *RDB) ExecContext(ctx context.Context, query string, args ...interface{}) (sql.Result, error) {
+36: 	b := backoff.New(maxBackoffDuration, backoffInterval)
+37: 
+38: 	for {
+39: 		res, err := db.DB.ExecContext(ctx, query, args...)
+40: 		if err == nil {
+41: 			return res, nil
+42: 		}
+43: 
+44: 		pqErr := &pq.Error{}
+45: 		if errors.As(err, &pqErr) && pqErr.Code == lockNotAvailableErrorCode {
+46: 			if err := sleepCtx(ctx, b.Duration()); err != nil {
+47: 				return nil, err
+48: 			}
+END SOURCE
+
+SOURCE "pkg/db/fake.go" 1-28 sha256=6868b03eb0a8dc7c3d5477251b92a65476d6e71785e5691270487ea204e25034
+1: // SPDX-License-Identifier: Apache-2.0
+2: 
+3: package db
+4: 
+5: import (
+6: 	"context"
+7: 	"database/sql"
+8: )
+9: 
+10: // FakeDB is a fake implementation of `DB`. All methods on `FakeDB` are
+11: // implemented as no-ops
+12: type FakeDB struct{}
+13: 
+14: func (db *FakeDB) ExecContext(ctx context.Context, query string, args ...interface{}) (sql.Result, error) {
+15: 	return nil, nil
+16: }
+17: 
+18: func (db *FakeDB) QueryContext(ctx context.Context, query string, args ...interface{}) (*sql.Rows, error) {
+19: 	return nil, nil
+20: }
+21: 
+22: func (db *FakeDB) WithRetryableTransaction(ctx context.Context, f func(context.Context, *sql.Tx) error) error {
+23: 	return nil
+24: }
+25: 
+26: func (db *FakeDB) Close() error {
+27: 	return nil
+28: }
+END SOURCE
+
+SOURCE "cmd/root.go" 97-117 sha256=8cb9cb2323aa7bbd181023a4a59d97259bbf6f6875a6833ae911391aa3ca4077
+97: 	// register subcommands
+98: 	rootCmd.AddCommand(startCmd())
+99: 	rootCmd.AddCommand(completeCmd)
+100: 	rootCmd.AddCommand(rollbackCmd)
+101: 	rootCmd.AddCommand(analyzeCmd)
+102: 	rootCmd.AddCommand(initCmd)
+103: 	rootCmd.AddCommand(statusCmd)
+104: 	rootCmd.AddCommand(createCmd())
+105: 	rootCmd.AddCommand(migrateCmd())
+106: 	rootCmd.AddCommand(pullCmd())
+107: 	rootCmd.AddCommand(latestCmd())
+108: 	rootCmd.AddCommand(convertCmd())
+109: 
+110: 	return rootCmd
+111: }
+112: 
+113: // Execute executes the root command.
+114: func Execute() error {
+115: 	cmd := Prepare()
+116: 	return cmd.Execute()
+117: }
+END SOURCE
+
+SOURCE "pkg/migrations/dbactions.go" 1-48 sha256=6ce354c306de40969a9ca1b6cad20903f009c56b9e0a3ff8cf129e534ea29b36
+1: // SPDX-License-Identifier: Apache-2.0
+2: 
+3: package migrations
+4: 
+5: import (
+6: 	"context"
+7: 	"fmt"
+8: 	"strings"
+9: 	"time"
+10: 
+11: 	"github.com/lib/pq"
+12: 	"github.com/xataio/pgroll/pkg/db"
+13: )
+14: 
+15: // DBAction is an interface for common database actions
+16: // pgroll runs during migrations.
+17: type DBAction interface {
+18: 	Execute(context.Context) error
+19: }
+20: 
+21: // dropColumnAction is a DBAction that drops one or more columns from a table.
+22: type dropColumnAction struct {
+23: 	conn db.DB
+24: 
+25: 	table   string
+26: 	columns []string
+27: }
+28: 
+29: func NewDropColumnAction(conn db.DB, table string, columns ...string) *dropColumnAction {
+30: 	return &dropColumnAction{
+31: 		conn:    conn,
+32: 		table:   table,
+33: 		columns: columns,
+34: 	}
+35: }
+36: 
+37: func (a *dropColumnAction) Execute(ctx context.Context) error {
+38: 	_, err := a.conn.ExecContext(ctx, fmt.Sprintf("ALTER TABLE IF EXISTS %s %s",
+39: 		pq.QuoteIdentifier(a.table),
+40: 		a.dropMultipleColumns()))
+41: 	return err
+42: }
+43: 
+44: func (a *dropColumnAction) dropMultipleColumns() string {
+45: 	cols := make([]string, len(a.columns))
+46: 	for i, col := range a.columns {
+47: 		cols[i] = "DROP COLUMN IF EXISTS " + pq.QuoteIdentifier(col)
+48: 	}
+END SOURCE
+
+SOURCE "pkg/migrations/dbactions.go" 49-96 sha256=6ce354c306de40969a9ca1b6cad20903f009c56b9e0a3ff8cf129e534ea29b36
+49: 	return strings.Join(cols, ", ")
+50: }
+51: 
+52: // renameColumnAction is a DBAction that renames a column in a table.
+53: type renameColumnAction struct {
+54: 	conn db.DB
+55: 
+56: 	table string
+57: 	from  string
+58: 	to    string
+59: }
+60: 
+61: func NewRenameColumnAction(conn db.DB, table, from, to string) *renameColumnAction {
+62: 	return &renameColumnAction{
+63: 		conn:  conn,
+64: 		table: table,
+65: 		from:  from,
+66: 		to:    to,
+67: 	}
+68: }
+69: 
+70: func (a *renameColumnAction) Execute(ctx context.Context) error {
+71: 	_, err := a.conn.ExecContext(ctx, fmt.Sprintf("ALTER TABLE IF EXISTS %s RENAME COLUMN %s TO %s",
+72: 		pq.QuoteIdentifier(a.table),
+73: 		pq.QuoteIdentifier(a.from),
+74: 		pq.QuoteIdentifier(a.to)))
+75: 	return err
+76: }
+77: 
+78: // renameConstraintAction is a DBAction that renames a constraint in a table.
+79: type renameConstraintAction struct {
+80: 	conn  db.DB
+81: 	table string
+82: 	from  string
+83: 	to    string
+84: }
+85: 
+86: func NewRenameConstraintAction(conn db.DB, table, from, to string) *renameConstraintAction {
+87: 	return &renameConstraintAction{
+88: 		conn:  conn,
+89: 		table: table,
+90: 		from:  from,
+91: 		to:    to,
+92: 	}
+93: }
+94: 
+95: func (a *renameConstraintAction) Execute(ctx context.Context) error {
+96: 	_, err := a.conn.ExecContext(ctx, fmt.Sprintf("ALTER TABLE IF EXISTS %s RENAME CONSTRAINT %s TO %s",
+END SOURCE
+
+SOURCE "pkg/migrations/op_set_default.go" 49-69 sha256=dda1c51d2943faa7ca9e74c62f329ef6b5c8186d7e4a8679dee75c0c395a3313
+49: 		return nil, err
+50: 	}
+51: 
+52: 	return table, nil
+53: }
+54: 
+55: func (o *OpSetDefault) Complete(ctx context.Context, l Logger, conn db.DB, s *schema.Schema) error {
+56: 	l.LogOperationComplete(o)
+57: 
+58: 	return nil
+59: }
+60: 
+61: func (o *OpSetDefault) Rollback(ctx context.Context, l Logger, conn db.DB, s *schema.Schema) error {
+62: 	l.LogOperationRollback(o)
+63: 
+64: 	return nil
+65: }
+66: 
+67: func (o *OpSetDefault) Validate(ctx context.Context, s *schema.Schema) error {
+68: 	return nil
+69: }
+END SOURCE
+
+SOURCE "pkg/backfill/config.go" 49-53 sha256=3778b25ffd30cd9b4d34ceeeae115452bbb8f28f2e519352d3ccdd26b935fdf9
+49: // AddCallback adds a callback to the backfill operation.
+50: // Callbacks are invoked after each batch is processed.
+51: func (c *Config) AddCallback(fn CallbackFn) {
+52: 	c.callbacks = append(c.callbacks, fn)
+53: }
+END SOURCE

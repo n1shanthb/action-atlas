@@ -1,0 +1,29 @@
+{
+  "label": "ctrl-strong-low-3",
+  "prompt_bytes": 60997,
+  "max_output_tokens": 30000,
+  "reasoning_effort": "low",
+  "strict": true,
+  "status": "completed",
+  "http": 200,
+  "headers_s": 0.6,
+  "x_request_id": "req_proxy_mxj29q43_64cxil",
+  "first_event_s": 0.6,
+  "request_id": "resp_01a2656eeb707598bb9ea3584fc032ac",
+  "reasoning_started_s": 0.898,
+  "first_answer_token_s": 155.582,
+  "output": "{\n  \"candidates\": [\n    {\n      \"id\": \"C1\",\n      \"title\": \"only_one_active index does not enforce one active migration per schema\",\n      \"invariant\": \"At most one migration row with done = FALSE may exist for a given schema.\",\n      \"evidence\": [\n        {\n          \"path\": \"pkg/state/init.sql\",\n          \"start\": 17,\n          \"end\": 20\n        }\n      ],\n      \"triggering_conditions\": [\n        \"Two rows for the same schema are inserted with done = FALSE and different migration names.\",\n        \"This can occur through direct SQL, or through any code path that inserts an active row without relying solely on the application-level IsActiveMigrationPeriod check.\"\n      ],\n      \"expected_failure_behavior\": \"The second insert should be rejected by the unique index, because a schema must have at most one active migration.\",\n      \"minimal_reproduction\": [\n        \"INSERT INTO placeholder.migrations (schema, name, migration, done) VALUES ('public', 'm1', '{}', FALSE);\",\n        \"INSERT INTO placeholder.migrations (schema, name, migration, done, parent) VALUES ('public', 'm2', '{}', FALSE, 'm1');\",\n        \"SELECT schema, name FROM placeholder.migrations WHERE schema = 'public' AND done = FALSE;\"\n      ]\n    },\n    {\n      \"id\": \"C2\",\n      \"title\": \"Duplicated column default SQL interpolates the column name without quoting\",\n      \"invariant\": \"Generated DDL for a duplicated column must quote PostgreSQL identifiers that require quoting.\",\n      \"evidence\": [\n        {\n          \"path\": \"pkg/migrations/duplicate.go\",\n          \"start\": 305,\n          \"end\": 316\n        }\n      ],\n      \"triggering_conditions\": [\n        \"A column with a default value has a name that requires quoting, for example \\\"my col\\\".\",\n        \"An operation that duplicates the column is started, such as an alter-column or create-constraint operation.\"\n      ],\n      \"expected_failure_behavior\": \"The generated SQL should quote the duplicated column name, e.g. ALTER TABLE \\\"t\\\" ALTER COLUMN \\\"_pgroll_new_my col\\\" SET DEFAULT 1, and the migration should continue.\",\n      \"minimal_reproduction\": [\n        \"CREATE TABLE t (\\\"my col\\\" int DEFAULT 1);\",\n        \"Start a pgroll migration that duplicates this column, for example a create_constraint unique operation on \\\"my col\\\" with up/down expressions for that column.\",\n        \"Observed generated SQL is ALTER TABLE \\\"t\\\" ALTER COLUMN _pgroll_new_my col SET DEFAULT 1, which fails with a PostgreSQL syntax error.\"\n      ]\n    }\n  ]\n  ,\n  \"search\": [\n    \"OpChangeType\",\n    \"ensureViews\",\n    \"duplicateDefault\"\n  ]\n}",
+  "usage": {
+    "input_tokens": 18951,
+    "input_tokens_details": {
+      "cached_tokens": 18944
+    },
+    "output_tokens": 13219,
+    "output_tokens_details": {
+      "reasoning_tokens": 12604
+    },
+    "total_tokens": 32170
+  },
+  "finish_reason": "completed",
+  "elapsed_s": 160.956
+}

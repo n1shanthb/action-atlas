@@ -1,0 +1,50 @@
+{
+  "candidate_count": 6,
+  "total_spans": 15,
+  "in_context_spans": 15,
+  "per_candidate": [
+    {
+      "id": "D1",
+      "title": "OpChangeType.Start performs no DDL",
+      "citations_valid": 3,
+      "citations_total": 3,
+      "cross_file": false
+    },
+    {
+      "id": "D2",
+      "title": "only_one_active unique index does not enforce one active migration",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": true
+    },
+    {
+      "id": "D3",
+      "title": "Duplicated column name is not quoted in DEFAULT and COMMENT statements",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": false
+    },
+    {
+      "id": "D4",
+      "title": "Timestamp conversion in init.sql is not idempotent outside UTC",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "D5",
+      "title": "Start error paths after state.Start leave an active migration",
+      "citations_valid": 6,
+      "citations_total": 6,
+      "cross_file": false
+    },
+    {
+      "id": "D6",
+      "title": "OpSetUnique is logged as OpNameAlterColumn",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    }
+  ],
+  "behavioral_verifier": "Pending independent execution"
+}

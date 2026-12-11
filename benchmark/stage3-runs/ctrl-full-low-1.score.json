@@ -1,0 +1,64 @@
+{
+  "candidate_count": 8,
+  "total_spans": 17,
+  "in_context_spans": 17,
+  "per_candidate": [
+    {
+      "id": "active-migration-index-not-unique-per-schema",
+      "title": "only_one_active unique index does not enforce one active migration per schema",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "unapplied-migrations-misses-latest-version",
+      "title": "UnappliedMigrations silently treats a local directory missing the latest remote migration as up to date",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "duplicate-default-unquoted-column",
+      "title": "duplicateDefault emits an unquoted duplicated column name",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "sql2pgroll-drops-schema-qualification",
+      "title": "Several SQL converters discard the schema name from schema-qualified tables",
+      "citations_valid": 6,
+      "citations_total": 6,
+      "cross_file": true
+    },
+    {
+      "id": "qualified-drop-index-uses-one-identifier",
+      "title": "Schema-qualified DROP INDEX is converted to a dotted name that is later quoted as one identifier",
+      "citations_valid": 4,
+      "citations_total": 4,
+      "cross_file": true
+    },
+    {
+      "id": "backfill-row-count-unquoted-table",
+      "title": "Backfill fallback row count uses an unquoted table name",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "unquoted-role-in-set-role",
+      "title": "SET ROLE interpolates the role name without quoting",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": false
+    },
+    {
+      "id": "trigger-ddl-ignores-transaction",
+      "title": "createTriggerAction executes DDL on the connection instead of the retryable transaction",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    }
+  ],
+  "behavioral_verifier": "Pending independent execution"
+}

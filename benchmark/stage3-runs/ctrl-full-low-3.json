@@ -1,0 +1,27 @@
+{
+  "label": "ctrl-full-low-3",
+  "prompt_bytes": 529122,
+  "max_output_tokens": 30000,
+  "reasoning_effort": "low",
+  "strict": true,
+  "status": "incomplete",
+  "http": 200,
+  "headers_s": 0.636,
+  "x_request_id": "req_proxy_mxj1zi3z_f0v4xk",
+  "first_event_s": 0.636,
+  "request_id": "resp_01a26567a465788ab77c55b37201a044",
+  "reasoning_started_s": 32.385,
+  "usage": {
+    "input_tokens": 170516,
+    "input_tokens_details": {
+      "cached_tokens": 170496
+    },
+    "output_tokens": 30000,
+    "output_tokens_details": {
+      "reasoning_tokens": 30000
+    },
+    "total_tokens": 200516
+  },
+  "finish_reason": "max_output_tokens",
+  "elapsed_s": 457.931
+}

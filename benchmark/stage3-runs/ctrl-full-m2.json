@@ -1,0 +1,17 @@
+{
+  "label": "ctrl-full-m2",
+  "prompt_bytes": 529122,
+  "max_output_tokens": 64000,
+  "reasoning_effort": "medium",
+  "strict": true,
+  "status": "client_error",
+  "http": 200,
+  "headers_s": 0.621,
+  "x_request_id": "req_proxy_mxj1km7m_aidwng",
+  "first_event_s": 0.621,
+  "request_id": "resp_01a2655d0b287ee29950df97b5165dca",
+  "reasoning_started_s": 16.539,
+  "error_type": "TimeoutError",
+  "error": "hard deadline",
+  "elapsed_s": 660.001
+}

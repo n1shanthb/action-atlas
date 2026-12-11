@@ -1,0 +1,50 @@
+{
+  "candidate_count": 6,
+  "total_spans": 11,
+  "in_context_spans": 11,
+  "per_candidate": [
+    {
+      "id": "drop-table-unquoted-identifiers",
+      "title": "DropTable renames unquoted table names, silently missing quoted tables",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": false
+    },
+    {
+      "id": "check-expression-substring-rewrite",
+      "title": "CHECK expression rewriting replaces column-name substrings",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": true
+    },
+    {
+      "id": "foreign-key-column-order-lost",
+      "title": "read_schema records foreign key columns alphabetically instead of in constraint order",
+      "citations_valid": 3,
+      "citations_total": 3,
+      "cross_file": false
+    },
+    {
+      "id": "foreign-key-on-delete-set-columns-dropped",
+      "title": "Foreign key ON DELETE SET column list is not represented in schema state",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": true
+    },
+    {
+      "id": "backfill-count-unquoted-table",
+      "title": "Backfill row-count fallback interpolates an unquoted table name",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "create-index-column-order-nondeterministic",
+      "title": "CreateIndex iterates a map, randomizing multi-column index order",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    }
+  ],
+  "behavioral_verifier": "Pending independent execution"
+}

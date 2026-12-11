@@ -1,0 +1,22 @@
+{
+  "candidate_count": 2,
+  "total_spans": 2,
+  "in_context_spans": 2,
+  "per_candidate": [
+    {
+      "id": "C1",
+      "title": "only_one_active index does not enforce one active migration per schema",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "C2",
+      "title": "Duplicated column default SQL interpolates the column name without quoting",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    }
+  ],
+  "behavioral_verifier": "Pending independent execution"
+}

@@ -1,0 +1,29 @@
+{
+  "label": "ctrl-strong-low-3-p2",
+  "prompt_bytes": 91060,
+  "max_output_tokens": 30000,
+  "reasoning_effort": "low",
+  "strict": true,
+  "status": "completed",
+  "http": 200,
+  "headers_s": 0.518,
+  "x_request_id": "req_proxy_mxj2dhag_3f42st",
+  "first_event_s": 0.518,
+  "request_id": "resp_01a26571976d782bbdc6848909d7a952",
+  "reasoning_started_s": 1.287,
+  "first_answer_token_s": 185.382,
+  "output": "{\n  \"candidates\": [\n    {\n      \"id\": \"PGROLL-1\",\n      \"title\": \"Active-migration uniqueness index does not enforce one active migration per schema\",\n      \"invariant\": \"Only one migration can be active at a time for a schema.\",\n      \"evidence\": [\n        {\n          \"path\": \"pkg/state/init.sql\",\n          \"start\": 17,\n          \"end\": 20\n        }\n      ],\n      \"triggering_conditions\": [\n        \"Two concurrent pgroll start operations for the same schema both call IsActiveMigrationPeriod before either inserts the active row.\",\n        \"Or a direct insert adds a second active row for the same schema with a different migration name.\"\n      ],\n      \"expected_failure_behavior\": \"The database rejects the second active migration row with a unique violation.\",\n      \"minimal_reproduction\": [\n        \"INSERT INTO placeholder.migrations (schema, name, migration, done) VALUES ('public', 'm1', '{}'::jsonb, false);\",\n        \"INSERT INTO placeholder.migrations (schema, name, migration, done, parent) VALUES ('public', 'm2', '{}'::jsonb, false, 'm1');\",\n        \"SELECT schema, name, done FROM placeholder.migrations WHERE schema = 'public' AND done = false;\"\n      ]\n    },\n    {\n      \"id\": \"PGROLL-2\",\n      \"title\": \"Inferred migration deduplication compares transaction timestamp against statement timestamp\",\n      \"invariant\": \"For multi-statement DDL batches, only the last inferred migration in the batch should remain.\",\n      \"evidence\": [\n        {\n          \"path\": \"pkg/state/init.sql\",\n          \"start\": 370,\n          \"end\": 374\n        },\n        {\n          \"path\": \"pkg/state/init.sql\",\n          \"start\": 386,\n          \"end\": 387\n        }\n      ],\n      \"triggering_conditions\": [\n        \"Two or more DDL statements are executed in one transaction on a schema with no active pgroll migration.\",\n        \"The raw_migration event trigger records each statement as an inferred migration.\"\n      ],\n      \"expected_failure_behavior\": \"The earlier inferred row for the batch is deleted before the next inferred row is inserted.\",\n      \"minimal_reproduction\": [\n        \"BEGIN;\",\n        \"CREATE TABLE public.pgroll_ts_1 (id int);\",\n        \"CREATE TABLE public.pgroll_ts_2 (id int);\",\n        \"COMMIT;\",\n        \"SELECT name, created_at FROM placeholder.migrations WHERE schema = 'public' AND migration_type = 'inferred' ORDER BY created_at;\"\n      ]\n    },\n    {\n      \"id\": \"PGROLL-3\",\n      \"title\": \"Duplicated column default SQL does not quote the duplicated column name\",\n      \"invariant\": \"A duplicated column's default must be applied to the exact PostgreSQL identifier created for the duplicate.\",\n      \"evidence\": [\n        {\n          \"path\": \"pkg/migrations/duplicate.go\",\n          \"start\": 305,\n          \"end\": 315\n        }\n      ],\n      \"triggering_conditions\": [\n        \"An alter-column-style operation duplicates a column whose temporary name requires quoting, for example original column \\\"UserID\\\" producing _pgroll_new_UserID.\",\n        \"The original column has a non-null default.\"\n      ],\n      \"expected_failure_behavior\": \"The default is set on the duplicated column and the migration continues.\",\n      \"minimal_reproduction\": [\n        \"CREATE TABLE t (\\\"UserID\\\" int DEFAULT 0);\",\n        \"Run a pgroll alter-column migration on table t, column UserID, changing type to text with up SQL '\\\"UserID\\\"::text'.\",\n        \"Observe PostgreSQL error: column \\\"_pgroll_new_userid\\\" does not exist.\"\n      ]\n    },\n    {\n      \"id\": \"PGROLL-4\",\n      \"title\": \"Multi-column indexes are built from a Go map, randomizing column order\",\n      \"invariant\": \"The column order of a multi-column index must match the order specified in the migration.\",\n      \"evidence\": [\n        {\n          \"path\": \"pkg/migrations/op_create_index.go\",\n          \"start\": 42,\n          \"end\": 45\n        }\n      ],\n      \"triggering_conditions\": [\n        \"A create_index migration specifies more than one column.\",\n        \"The operation ranges over map[string]IndexField to generate the index column list.\"\n      ],\n      \"expected_failure_behavior\": \"The generated index uses the migration-specified column order.\",\n      \"minimal_reproduction\": [\n        \"Create a migration with create_index on table t and columns {\\\"a\\\": {}, \\\"b\\\": {}}.\",\n        \"Run pgroll start repeatedly against a fresh table/index.\",\n        \"Inspect the resulting index definition with \\\\d t; it is sometimes (a, b) and sometimes (b, a).\"\n      ]\n    }\n  ]\n  ,\n  \"search\": []\n}",
+  "usage": {
+    "input_tokens": 28542,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 21018,
+    "output_tokens_details": {
+      "reasoning_tokens": 19944
+    },
+    "total_tokens": 49560
+  },
+  "finish_reason": "completed",
+  "elapsed_s": 192.152
+}
