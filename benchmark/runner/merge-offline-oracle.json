@@ -1,0 +1,14 @@
+{
+  "expected": "CONFLICT",
+  "evidence_prefixes": [
+    "history.json",
+    "plan.json",
+    "policy.md",
+    "waiver.md"
+  ],
+  "witness": [
+    "resolve station aliases",
+    "check date and tenant",
+    "sum same-station plan amounts"
+  ]
+}

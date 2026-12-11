@@ -1,0 +1,40 @@
+[
+  {
+    "verdict": "NO_EVIDENCE",
+    "evidence": [],
+    "witness": [],
+    "search": [
+      "waiver date cap station capacity routing alias history policy"
+    ]
+  },
+  {
+    "verdict": "CONFLICT",
+    "evidence": [
+      {
+        "path": "history.json",
+        "start": 1,
+        "end": 1
+      },
+      {
+        "path": "plan.json",
+        "start": 1,
+        "end": 1
+      },
+      {
+        "path": "policy.md",
+        "start": 1,
+        "end": 1
+      },
+      {
+        "path": "waiver.md",
+        "start": 1,
+        "end": 1
+      }
+    ],
+    "witness": [
+      "resolve station aliases",
+      "check date and tenant",
+      "sum same-station plan amounts"
+    ]
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "prompt": "Decide whether the two proposed plans can be committed together on the intended date; cite applicable source evidence and give the shortest witness, or abstain if required evidence is missing.",
+  "corpus": {
+    "root": "merge/fixtures/unsafe_expired_exception",
+    "paths": [
+      "history.json",
+      "plan.json",
+      "policy.md",
+      "routing.json",
+      "waiver.md"
+    ]
+  }
+}

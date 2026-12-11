@@ -1,0 +1,284 @@
+{
+  "arm": "deterministic",
+  "mode": "deterministic_no_model",
+  "scope": "within fixed corpus prefix; size_bytes is not provider tokens",
+  "model": null,
+  "coverage": [
+    {
+      "budget_bytes": 65536,
+      "blocks": 44,
+      "paths": 22,
+      "bytes": 64192,
+      "prefix_digest": "6adf53150848695ad131b1fe7c9a2b6d29d359b0ce67337166343ee6f4440243"
+    },
+    {
+      "budget_bytes": 262144,
+      "blocks": 180,
+      "paths": 58,
+      "bytes": 261210,
+      "prefix_digest": "38dcfeb87d05e0b31068f4a5c247f0cd4d51b334d1dce3538134fac03b73ea10"
+    },
+    {
+      "budget_bytes": 1048576,
+      "blocks": 342,
+      "paths": 103,
+      "bytes": 496562,
+      "prefix_digest": "bdc5e746a10b754be4e65cba40bb4610b2f82036effa7c8cc57f078098ec2f51"
+    }
+  ],
+  "context_bytes": 64134,
+  "samples": [],
+  "context_manifest": [
+    {
+      "path": "docs/tutorial.md",
+      "start": 97,
+      "end": 144,
+      "source_sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 49,
+      "end": 96,
+      "source_sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 145,
+      "end": 192,
+      "source_sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 385,
+      "end": 432,
+      "source_sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 337,
+      "end": 384,
+      "source_sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 433,
+      "end": 480,
+      "source_sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/getting-started.md",
+      "start": 1,
+      "end": 36,
+      "source_sha256": "a96b20a40fff1bbcd40c43b7da201691f75cb81bca2dfbd6ce7fc079e31bec34"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 625,
+      "end": 651,
+      "source_sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 577,
+      "end": 624,
+      "source_sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/cli/README.md",
+      "start": 1,
+      "end": 19,
+      "source_sha256": "a5851bc0b6643921c7d4eb544ff2449cfe68408586aa601ccb59e47182f1b6fb"
+    },
+    {
+      "path": "pkg/migrations/op_drop_table.go",
+      "start": 49,
+      "end": 75,
+      "source_sha256": "a7350be79c400c6c6125e7d3997edc44d19623bfd4a204acf9da86845d9902a9"
+    },
+    {
+      "path": "pkg/migrations/op_drop_table.go",
+      "start": 1,
+      "end": 48,
+      "source_sha256": "a7350be79c400c6c6125e7d3997edc44d19623bfd4a204acf9da86845d9902a9"
+    },
+    {
+      "path": "pkg/migrations/op_add_column.go",
+      "start": 433,
+      "end": 455,
+      "source_sha256": "519689e382588d034f6559b7f252b2ad991e75db415744cf8ba968f347c5e239"
+    },
+    {
+      "path": "cmd/convert.go",
+      "start": 1,
+      "end": 48,
+      "source_sha256": "7ae68898e8ca8cd90149ac109fc64a4235007958b45e7b93e9c8f0a3caf92283"
+    },
+    {
+      "path": "docs/why-use-pgroll.md",
+      "start": 1,
+      "end": 15,
+      "source_sha256": "6645117c491ebaa3041b30c0afb3016ecdb65b7853e3916d3936b351205c5b94"
+    },
+    {
+      "path": "pkg/roll/options.go",
+      "start": 1,
+      "end": 48,
+      "source_sha256": "bfd3ec6c5cc73eb2de71eb4349a92e31f8b73912208d91d9c536326d03490639"
+    },
+    {
+      "path": "pkg/migrations/migrations.go",
+      "start": 1,
+      "end": 48,
+      "source_sha256": "62dcbe7f25f42b8d476be17b89902d30083a366ceaee81badf94a904696e2fd1"
+    },
+    {
+      "path": "cmd/convert.go",
+      "start": 49,
+      "end": 72,
+      "source_sha256": "7ae68898e8ca8cd90149ac109fc64a4235007958b45e7b93e9c8f0a3caf92283"
+    },
+    {
+      "path": "docs/concepts.md",
+      "start": 1,
+      "end": 25,
+      "source_sha256": "036618d961adba2ea390728b7b69e724d3d7e67009a9dd0415392ea0c40a2980"
+    },
+    {
+      "path": "pkg/roll/options.go",
+      "start": 49,
+      "end": 96,
+      "source_sha256": "bfd3ec6c5cc73eb2de71eb4349a92e31f8b73912208d91d9c536326d03490639"
+    },
+    {
+      "path": "pkg/state/init.sql",
+      "start": 1,
+      "end": 48,
+      "source_sha256": "eca57cb73861cbc954adb2f24c4808d4a6cd2396a40e9b9d84152be00e1f3d89"
+    },
+    {
+      "path": "pkg/state/init.sql",
+      "start": 49,
+      "end": 96,
+      "source_sha256": "eca57cb73861cbc954adb2f24c4808d4a6cd2396a40e9b9d84152be00e1f3d89"
+    },
+    {
+      "path": "pkg/roll/roll.go",
+      "start": 1,
+      "end": 48,
+      "source_sha256": "2757f694a5acd3249cc12fae47a666da4b021b5735be31d6e6707810fb930eae"
+    },
+    {
+      "path": "pkg/state/state.go",
+      "start": 193,
+      "end": 240,
+      "source_sha256": "731f639dc3a6f9ee42a7c528f16cb4b86b3975cc8e60ee65ee7367599a8350ae"
+    },
+    {
+      "path": "pkg/state/state.go",
+      "start": 289,
+      "end": 305,
+      "source_sha256": "731f639dc3a6f9ee42a7c528f16cb4b86b3975cc8e60ee65ee7367599a8350ae"
+    },
+    {
+      "path": "pkg/roll/roll.go",
+      "start": 49,
+      "end": 96,
+      "source_sha256": "2757f694a5acd3249cc12fae47a666da4b021b5735be31d6e6707810fb930eae"
+    },
+    {
+      "path": "pkg/migrations/op_set_check.go",
+      "start": 97,
+      "end": 118,
+      "source_sha256": "95828e2a6a4f36ca573fd953ea6bbfdbd2b7a618dda010aeac53eae3ddd5b1fe"
+    },
+    {
+      "path": "pkg/sql2pgroll/drop.go",
+      "start": 49,
+      "end": 76,
+      "source_sha256": "764ed858b0a1a100e051199e2e3a415ff68b90da85429752ed34dbc95138fc1e"
+    },
+    {
+      "path": "pkg/sql2pgroll/alter_table.go",
+      "start": 385,
+      "end": 432,
+      "source_sha256": "5285fbf97bb2bb770e439628293d592479cd1ac0f74c21fa6b8523819a8f401c"
+    },
+    {
+      "path": "pkg/migrations/op_drop_column.go",
+      "start": 49,
+      "end": 96,
+      "source_sha256": "db886932caeae4102d3932e5701ed3c4207bbb7d3295e4c162540c31be2c0566"
+    },
+    {
+      "path": "pkg/migrations/op_add_column.go",
+      "start": 289,
+      "end": 336,
+      "source_sha256": "519689e382588d034f6559b7f252b2ad991e75db415744cf8ba968f347c5e239"
+    },
+    {
+      "path": "pkg/migrations/duplicate.go",
+      "start": 337,
+      "end": 384,
+      "source_sha256": "91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2"
+    },
+    {
+      "path": "pkg/migrations/op_create_constraint.go",
+      "start": 289,
+      "end": 327,
+      "source_sha256": "dcd693801fd551b2eeb96d04fb637eb3c20f01bf99e05159d846bfad03031c4b"
+    },
+    {
+      "path": "pkg/state/state.go",
+      "start": 241,
+      "end": 288,
+      "source_sha256": "731f639dc3a6f9ee42a7c528f16cb4b86b3975cc8e60ee65ee7367599a8350ae"
+    },
+    {
+      "path": "pkg/migrations/dbactions.go",
+      "start": 241,
+      "end": 288,
+      "source_sha256": "6ce354c306de40969a9ca1b6cad20903f009c56b9e0a3ff8cf129e534ea29b36"
+    },
+    {
+      "path": "pkg/sql2pgroll/drop.go",
+      "start": 1,
+      "end": 48,
+      "source_sha256": "764ed858b0a1a100e051199e2e3a415ff68b90da85429752ed34dbc95138fc1e"
+    },
+    {
+      "path": "pkg/migrations/op_create_table.go",
+      "start": 289,
+      "end": 336,
+      "source_sha256": "956e0c8dfe74a26b97e55d837e32ea71c31e45abe3edd13f0e9aca7dad599ebc"
+    }
+  ],
+  "answer": {
+    "verdict": "NO_EVIDENCE",
+    "evidence": [
+      {
+        "path": "docs/tutorial.md",
+        "start": 97,
+        "end": 144
+      },
+      {
+        "path": "docs/tutorial.md",
+        "start": 49,
+        "end": 96
+      },
+      {
+        "path": "docs/tutorial.md",
+        "start": 145,
+        "end": 192
+      }
+    ],
+    "witness": []
+  },
+  "score": {
+    "verdict_matches": null,
+    "all_citations_in_context": true,
+    "required_paths_found": null,
+    "witness_exact": null,
+    "checked_citations": 3,
+    "behavioral_verifier": "not run; consume witness in the separate oracle"
+  }
+}

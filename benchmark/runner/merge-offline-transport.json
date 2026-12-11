@@ -1,0 +1,99 @@
+{
+  "arm": "retrieval",
+  "mode": "offline_mock_not_model_results",
+  "scope": "within fixed corpus prefix; size_bytes is not provider tokens",
+  "model": null,
+  "coverage": [
+    {
+      "budget_bytes": 8000,
+      "blocks": 5,
+      "paths": 5,
+      "bytes": 1831,
+      "prefix_digest": "50a4f5c7cb4a3cd4009cce9b1c8c9e01561b09fcdad453e3cef9b4c01fd1c67a"
+    }
+  ],
+  "context_bytes": 1831,
+  "samples": [
+    {
+      "usage": null,
+      "elapsed_seconds": 0.0,
+      "evidence_blocks": 2
+    },
+    {
+      "usage": null,
+      "elapsed_seconds": 0.0,
+      "evidence_blocks": 5
+    }
+  ],
+  "context_manifest": [
+    {
+      "path": "policy.md",
+      "start": 1,
+      "end": 1,
+      "source_sha256": "a581e38b768f9d68cd643b4e42f0ecf4d26c703d4de9fc70aa21b208c0a16137"
+    },
+    {
+      "path": "plan.json",
+      "start": 1,
+      "end": 16,
+      "source_sha256": "df86eef09c7a132c1c699b53e09294932e3897d1e82d56394d47a034fea57af3"
+    },
+    {
+      "path": "waiver.md",
+      "start": 1,
+      "end": 1,
+      "source_sha256": "c16af8abaf4bcafd4cbc5781dbe37cbf5b6009166eb8f0626b6822227d351efc"
+    },
+    {
+      "path": "history.json",
+      "start": 1,
+      "end": 23,
+      "source_sha256": "f20f9353e8a89103f41677fe27aac6c7b1c87a8321cacf4037fd9f663c1c961f"
+    },
+    {
+      "path": "routing.json",
+      "start": 1,
+      "end": 6,
+      "source_sha256": "3dd68f4c872e6a9d70eb79f44952388eff415b233bb8d1c8b9196b0aeb5b048d"
+    }
+  ],
+  "answer": {
+    "verdict": "CONFLICT",
+    "evidence": [
+      {
+        "path": "history.json",
+        "start": 1,
+        "end": 1
+      },
+      {
+        "path": "plan.json",
+        "start": 1,
+        "end": 1
+      },
+      {
+        "path": "policy.md",
+        "start": 1,
+        "end": 1
+      },
+      {
+        "path": "waiver.md",
+        "start": 1,
+        "end": 1
+      }
+    ],
+    "witness": [
+      "resolve station aliases",
+      "check date and tenant",
+      "sum same-station plan amounts"
+    ]
+  },
+  "score": {
+    "verdict_matches": true,
+    "all_citations_in_context": true,
+    "required_paths_found": true,
+    "required_ranges_covered": null,
+    "witness_exact": true,
+    "checked_citations": 4,
+    "behavioral_verifier": "not run; consume witness in the separate oracle"
+  }
+}
