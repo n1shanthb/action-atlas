@@ -1,0 +1,28 @@
+{
+  "label": "retrieval20-01",
+  "prompt_bytes": 29951,
+  "max_output_tokens": 30000,
+  "strict": true,
+  "status": "completed",
+  "http": 200,
+  "headers_s": 0.421,
+  "x_request_id": "req_proxy_mxiyv15k_75vk9o",
+  "first_event_s": 0.421,
+  "request_id": "resp_01a2651791c272b0b95189a91cb146d3",
+  "reasoning_started_s": 0.75,
+  "first_answer_token_s": 54.125,
+  "output": "{\n  \"verdict\": \"COUNTEREXAMPLE\",\n  \"invariant\": \"Any PostgreSQL identifier obtained from schema metadata must be quoted/escaped before being interpolated into SQL; the backfill row-count fallback must not emit a raw table name.\",\n  \"evidence\": [\n    {\n      \"path\": \"pkg/backfill/backfill.go\",\n      \"start\": 66,\n      \"end\": 69\n    },\n    {\n      \"path\": \"pkg/backfill/backfill.go\",\n      \"start\": 124,\n      \"end\": 128\n    }\n  ],\n  \"witness\": [\n    \"CREATE TABLE \\\"Order\\\" (id int PRIMARY KEY, amount text NOT NULL);\",\n    \"Keep search_path so current_schema() is the schema containing \\\"Order\\\" (e.g. public).\",\n    \"Insert no rows, or leave the pg_stat_user_tables estimate at 0.\"\n  ],\n  \"search\": [\n    \"pgroll start alter_column on table \\\"Order\\\", column amount, type varchar(255), up amount::varchar(255), down amount::text\"\n  ]\n}",
+  "usage": {
+    "input_tokens": 10180,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 5720,
+    "output_tokens_details": {
+      "reasoning_tokens": 5478
+    },
+    "total_tokens": 15900
+  },
+  "finish_reason": "completed",
+  "elapsed_s": 55.312
+}

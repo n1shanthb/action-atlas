@@ -1,0 +1,28 @@
+{
+  "label": "full175-01",
+  "prompt_bytes": 528946,
+  "max_output_tokens": 30000,
+  "strict": true,
+  "status": "completed",
+  "http": 200,
+  "headers_s": 0.593,
+  "x_request_id": "req_proxy_mxiz2407_p9cbo5",
+  "first_event_s": 0.593,
+  "request_id": "resp_01a2651c9c687322acdfdcdad3582504",
+  "reasoning_started_s": 89.312,
+  "first_answer_token_s": 134.234,
+  "output": "{\n  \"evidence\": [\n    {\n      \"end\": 38,\n      \"path\": \"pkg/migrations/op_alter_column.go\",\n      \"start\": 35\n    },\n    {\n      \"end\": 130,\n      \"path\": \"pkg/migrations/duplicate.go\",\n      \"start\": 121\n    },\n    {\n      \"end\": 175,\n      \"path\": \"pkg/migrations/duplicate.go\",\n      \"start\": 172\n    },\n    {\n      \"end\": 257,\n      \"path\": \"pkg/migrations/duplicate.go\",\n      \"start\": 249\n    },\n    {\n      \"end\": 117,\n      \"path\": \"pkg/migrations/op_set_check.go\",\n      \"start\": 113\n    }\n  ],\n  \"invariant\": \"When a column is duplicated for a type change, copied SQL expressions must be rewritten only at exact column-identifier occurrences; substring replacement must not rename a different column or literal.\",\n  \"search\": [],\n  \"verdict\": \"COUNTEREXAMPLE\",\n  \"witness\": [\n    \"Run pgroll init against a fresh PostgreSQL database.\",\n    \"Create data: CREATE TABLE t (id int NOT NULL PRIMARY KEY, user_id int NOT NULL, CONSTRAINT chk CHECK (id > 0 AND user_id > 0)); INSERT INTO t VALUES (1, 1);\",\n    \"Precondition: the schema metadata lookup for t succeeds and reports columns id, user_id and check constraint chk.\",\n    \"Use migration: name: m; operations: [{alter_column: {table: t, column: id, type: bigint, up: 'id::bigint', down: 'id::int'}}].\",\n    \"Run pgroll start on that migration file.\",\n    \"Observe start fail while duplicating the column: ALTER TABLE t ADD CONSTRAINT _pgroll_dup_chk CHECK (((_pgroll_new_id > 0) AND (user__pgroll_new_id > 0))) NOT VALID; PostgreSQL reports column user__pgroll_new_id does not exist.\"\n  ]\n}",
+  "usage": {
+    "input_tokens": 170499,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 8943,
+    "output_tokens_details": {
+      "reasoning_tokens": 8491
+    },
+    "total_tokens": 179442
+  },
+  "finish_reason": "completed",
+  "elapsed_s": 136.0
+}

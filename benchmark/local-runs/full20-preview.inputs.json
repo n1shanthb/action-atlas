@@ -1,0 +1,292 @@
+{
+  "arm": "full",
+  "tier": 1,
+  "requested_ceiling_bytes": 66000,
+  "universe_source_bytes": 65823,
+  "prompt_bytes": 66743,
+  "prompt_sha256": "a400b0cbb13afd3d4569f1c36fb76796f5622b7f8c5963b6cc8233f9dc45a377",
+  "sources": [
+    {
+      "path": "cmd/start.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "20973a701786e2d8da365fb5f35b5e8dd2770a390e9667d5fa6c8d8dbd240dbe"
+    },
+    {
+      "path": "cmd/start.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "20973a701786e2d8da365fb5f35b5e8dd2770a390e9667d5fa6c8d8dbd240dbe"
+    },
+    {
+      "path": "cmd/start.go",
+      "start": 97,
+      "end": 103,
+      "sha256": "20973a701786e2d8da365fb5f35b5e8dd2770a390e9667d5fa6c8d8dbd240dbe"
+    },
+    {
+      "path": "pkg/backfill/backfill.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "41eb63a35aefbba51aeb76c99823650d7517c466cf1e71f3d1d9705cd7f5315d"
+    },
+    {
+      "path": "pkg/backfill/backfill.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "41eb63a35aefbba51aeb76c99823650d7517c466cf1e71f3d1d9705cd7f5315d"
+    },
+    {
+      "path": "pkg/backfill/backfill.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "41eb63a35aefbba51aeb76c99823650d7517c466cf1e71f3d1d9705cd7f5315d"
+    },
+    {
+      "path": "pkg/backfill/backfill.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "41eb63a35aefbba51aeb76c99823650d7517c466cf1e71f3d1d9705cd7f5315d"
+    },
+    {
+      "path": "pkg/backfill/backfill.go",
+      "start": 193,
+      "end": 222,
+      "sha256": "41eb63a35aefbba51aeb76c99823650d7517c466cf1e71f3d1d9705cd7f5315d"
+    },
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    },
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    },
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    },
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    },
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 193,
+      "end": 240,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    },
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    },
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 289,
+      "end": 336,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    },
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 337,
+      "end": 352,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    },
+    {
+      "path": "pkg/migrations/op_change_type.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "c444ea91e71c61f9ff248b49003fa0286919a3f6533bc26ea2e4fca55ba65f0c"
+    },
+    {
+      "path": "pkg/migrations/op_change_type.go",
+      "start": 49,
+      "end": 54,
+      "sha256": "c444ea91e71c61f9ff248b49003fa0286919a3f6533bc26ea2e4fca55ba65f0c"
+    },
+    {
+      "path": "pkg/roll/execute.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d"
+    },
+    {
+      "path": "pkg/roll/execute.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d"
+    },
+    {
+      "path": "pkg/roll/execute.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d"
+    },
+    {
+      "path": "pkg/roll/execute.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d"
+    },
+    {
+      "path": "pkg/roll/execute.go",
+      "start": 193,
+      "end": 240,
+      "sha256": "39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d"
+    },
+    {
+      "path": "pkg/roll/execute.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d"
+    },
+    {
+      "path": "pkg/roll/execute.go",
+      "start": 289,
+      "end": 336,
+      "sha256": "39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d"
+    },
+    {
+      "path": "pkg/roll/execute.go",
+      "start": 337,
+      "end": 357,
+      "sha256": "39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d"
+    },
+    {
+      "path": "pkg/roll/roll.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "2757f694a5acd3249cc12fae47a666da4b021b5735be31d6e6707810fb930eae"
+    },
+    {
+      "path": "pkg/roll/roll.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "2757f694a5acd3249cc12fae47a666da4b021b5735be31d6e6707810fb930eae"
+    },
+    {
+      "path": "pkg/roll/roll.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "2757f694a5acd3249cc12fae47a666da4b021b5735be31d6e6707810fb930eae"
+    },
+    {
+      "path": "pkg/roll/roll.go",
+      "start": 145,
+      "end": 159,
+      "sha256": "2757f694a5acd3249cc12fae47a666da4b021b5735be31d6e6707810fb930eae"
+    },
+    {
+      "path": "pkg/schema/schema.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "b6b1c2d3efd5782d962afc510b7d70823a294aa514a101ee547a731f36061c98"
+    },
+    {
+      "path": "pkg/schema/schema.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "b6b1c2d3efd5782d962afc510b7d70823a294aa514a101ee547a731f36061c98"
+    },
+    {
+      "path": "pkg/schema/schema.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "b6b1c2d3efd5782d962afc510b7d70823a294aa514a101ee547a731f36061c98"
+    },
+    {
+      "path": "pkg/schema/schema.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "b6b1c2d3efd5782d962afc510b7d70823a294aa514a101ee547a731f36061c98"
+    },
+    {
+      "path": "pkg/schema/schema.go",
+      "start": 193,
+      "end": 240,
+      "sha256": "b6b1c2d3efd5782d962afc510b7d70823a294aa514a101ee547a731f36061c98"
+    },
+    {
+      "path": "pkg/schema/schema.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "b6b1c2d3efd5782d962afc510b7d70823a294aa514a101ee547a731f36061c98"
+    },
+    {
+      "path": "pkg/schema/schema.go",
+      "start": 289,
+      "end": 336,
+      "sha256": "b6b1c2d3efd5782d962afc510b7d70823a294aa514a101ee547a731f36061c98"
+    },
+    {
+      "path": "pkg/schema/schema.go",
+      "start": 337,
+      "end": 368,
+      "sha256": "b6b1c2d3efd5782d962afc510b7d70823a294aa514a101ee547a731f36061c98"
+    },
+    {
+      "path": "cmd/analyze.go",
+      "start": 1,
+      "end": 46,
+      "sha256": "5ef1eae5b39f81c7f58b5e7252004b3d364ecfc9b2a0819af5bb3f12eb36bf4b"
+    },
+    {
+      "path": "cmd/complete.go",
+      "start": 1,
+      "end": 33,
+      "sha256": "8ccdfaa205815b7cf66e7742023af7336e0bf7e0231552550bccef6b062fc9d1"
+    },
+    {
+      "path": "cmd/convert.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "7ae68898e8ca8cd90149ac109fc64a4235007958b45e7b93e9c8f0a3caf92283"
+    },
+    {
+      "path": "cmd/convert.go",
+      "start": 49,
+      "end": 72,
+      "sha256": "7ae68898e8ca8cd90149ac109fc64a4235007958b45e7b93e9c8f0a3caf92283"
+    },
+    {
+      "path": "cmd/create.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "b4026bbde285f6dd21c8e45d5d4fc35ed65a51743913aa73062156b5e54935cc"
+    },
+    {
+      "path": "cmd/create.go",
+      "start": 49,
+      "end": 92,
+      "sha256": "b4026bbde285f6dd21c8e45d5d4fc35ed65a51743913aa73062156b5e54935cc"
+    },
+    {
+      "path": "cmd/errors.go",
+      "start": 1,
+      "end": 7,
+      "sha256": "b977df0e859924673ba56d37ca8e80874a45551a86f04f030c5469c5a0bebdde"
+    },
+    {
+      "path": "cmd/flags/flags.go",
+      "start": 1,
+      "end": 31,
+      "sha256": "19f8e7fb542ce7440b7f46e17ce31a8ce493b2aa743c68333c3cbd0256246453"
+    },
+    {
+      "path": "cmd/init.go",
+      "start": 1,
+      "end": 32,
+      "sha256": "852f68980cff9b74b57ed6d9c18d21002ed6ec710f848c82d8f02545c04bc9f1"
+    }
+  ]
+}

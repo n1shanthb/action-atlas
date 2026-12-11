@@ -1,0 +1,10 @@
+{
+  "label": "oracle-01",
+  "prompt_bytes": 5508,
+  "max_output_tokens": 30000,
+  "strict": true,
+  "status": "client_error",
+  "error_type": "URLError",
+  "error": "[Errno 11001] getaddrinfo failed",
+  "elapsed_s": 0.062
+}

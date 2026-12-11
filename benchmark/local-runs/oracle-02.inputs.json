@@ -1,0 +1,34 @@
+{
+  "arm": "oracle",
+  "tier": 1,
+  "requested_ceiling_bytes": 66000,
+  "universe_source_bytes": 65823,
+  "prompt_bytes": 5508,
+  "prompt_sha256": "47fbb1904eca3407041ff861a93bc9e23e5acf160addc242e4852eee2b60bbcc",
+  "sources": [
+    {
+      "path": "pkg/migrations/op_change_type.go",
+      "start": 16,
+      "end": 32,
+      "sha256": "c444ea91e71c61f9ff248b49003fa0286919a3f6533bc26ea2e4fca55ba65f0c"
+    },
+    {
+      "path": "pkg/roll/execute.go",
+      "start": 325,
+      "end": 347,
+      "sha256": "39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d"
+    },
+    {
+      "path": "pkg/backfill/backfill.go",
+      "start": 39,
+      "end": 72,
+      "sha256": "41eb63a35aefbba51aeb76c99823650d7517c466cf1e71f3d1d9705cd7f5315d"
+    },
+    {
+      "path": "pkg/backfill/backfill.go",
+      "start": 94,
+      "end": 134,
+      "sha256": "41eb63a35aefbba51aeb76c99823650d7517c466cf1e71f3d1d9705cd7f5315d"
+    }
+  ]
+}

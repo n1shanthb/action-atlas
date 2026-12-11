@@ -1,0 +1,9 @@
+{
+  "verdict_matches": true,
+  "all_citations_in_context": false,
+  "required_paths_found": true,
+  "required_ranges_covered": null,
+  "witness_exact": null,
+  "checked_citations": 4,
+  "behavioral_verifier": "Pending independent replay; structural match only."
+}

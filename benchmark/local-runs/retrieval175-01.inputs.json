@@ -1,0 +1,94 @@
+{
+  "arm": "retrieval",
+  "tier": 4,
+  "requested_ceiling_bytes": 825000,
+  "universe_source_bytes": 527672,
+  "prompt_bytes": 28494,
+  "prompt_sha256": "06fb12897d85ffcf2982d16d81c18776e9e3c00055e868f27a4dda9c00c3efff",
+  "sources": [
+    {
+      "path": "docs/concepts.md",
+      "start": 1,
+      "end": 25,
+      "sha256": "036618d961adba2ea390728b7b69e724d3d7e67009a9dd0415392ea0c40a2980"
+    },
+    {
+      "path": "docs/why-use-pgroll.md",
+      "start": 1,
+      "end": 15,
+      "sha256": "6645117c491ebaa3041b30c0afb3016ecdb65b7853e3916d3936b351205c5b94"
+    },
+    {
+      "path": "pkg/backfill/backfill.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "41eb63a35aefbba51aeb76c99823650d7517c466cf1e71f3d1d9705cd7f5315d"
+    },
+    {
+      "path": "pkg/backfill/backfill.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "41eb63a35aefbba51aeb76c99823650d7517c466cf1e71f3d1d9705cd7f5315d"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 97,
+      "end": 144,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 49,
+      "end": 96,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 145,
+      "end": 192,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/getting-started.md",
+      "start": 1,
+      "end": 36,
+      "sha256": "a96b20a40fff1bbcd40c43b7da201691f75cb81bca2dfbd6ce7fc079e31bec34"
+    },
+    {
+      "path": "pkg/migrations/migrations.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "62dcbe7f25f42b8d476be17b89902d30083a366ceaee81badf94a904696e2fd1"
+    },
+    {
+      "path": "pkg/migrations/migrations.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "62dcbe7f25f42b8d476be17b89902d30083a366ceaee81badf94a904696e2fd1"
+    },
+    {
+      "path": "pkg/state/init.sql",
+      "start": 1,
+      "end": 48,
+      "sha256": "eca57cb73861cbc954adb2f24c4808d4a6cd2396a40e9b9d84152be00e1f3d89"
+    },
+    {
+      "path": "pkg/migrations/op_drop_constraint.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "8b49a97371d4eed6fafb7f72952a6bda8f750cee319f0f6607055b330d49cab4"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 337,
+      "end": 384,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 385,
+      "end": 432,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    }
+  ]
+}

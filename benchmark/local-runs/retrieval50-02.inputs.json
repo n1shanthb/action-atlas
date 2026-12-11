@@ -1,0 +1,154 @@
+{
+  "arm": "retrieval",
+  "tier": 2,
+  "requested_ceiling_bytes": 165000,
+  "universe_source_bytes": 163403,
+  "prompt_bytes": 44439,
+  "prompt_sha256": "7435a8af0bb548df16541d7419e7e829c08497705569d165149a9167519108de",
+  "sources": [
+    {
+      "path": "pkg/backfill/backfill.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "41eb63a35aefbba51aeb76c99823650d7517c466cf1e71f3d1d9705cd7f5315d"
+    },
+    {
+      "path": "pkg/backfill/backfill.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "41eb63a35aefbba51aeb76c99823650d7517c466cf1e71f3d1d9705cd7f5315d"
+    },
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    },
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    },
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    },
+    {
+      "path": "docs/concepts.md",
+      "start": 1,
+      "end": 25,
+      "sha256": "036618d961adba2ea390728b7b69e724d3d7e67009a9dd0415392ea0c40a2980"
+    },
+    {
+      "path": "docs/getting-started.md",
+      "start": 1,
+      "end": 36,
+      "sha256": "a96b20a40fff1bbcd40c43b7da201691f75cb81bca2dfbd6ce7fc079e31bec34"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 49,
+      "end": 96,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 97,
+      "end": 144,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 145,
+      "end": 192,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 289,
+      "end": 336,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 337,
+      "end": 384,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 385,
+      "end": 432,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "docs/why-use-pgroll.md",
+      "start": 1,
+      "end": 15,
+      "sha256": "6645117c491ebaa3041b30c0afb3016ecdb65b7853e3916d3936b351205c5b94"
+    },
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    },
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 193,
+      "end": 240,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    },
+    {
+      "path": "pkg/backfill/backfill.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "41eb63a35aefbba51aeb76c99823650d7517c466cf1e71f3d1d9705cd7f5315d"
+    },
+    {
+      "path": "pkg/backfill/backfill.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "41eb63a35aefbba51aeb76c99823650d7517c466cf1e71f3d1d9705cd7f5315d"
+    },
+    {
+      "path": "pkg/backfill/backfill.go",
+      "start": 193,
+      "end": 222,
+      "sha256": "41eb63a35aefbba51aeb76c99823650d7517c466cf1e71f3d1d9705cd7f5315d"
+    },
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 289,
+      "end": 336,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "start": 193,
+      "end": 240,
+      "sha256": "1b9a0da026a06259dcef11a5f5081c93bc4efdee99d4231b3976d2a4852796bd"
+    },
+    {
+      "path": "cmd/start.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "20973a701786e2d8da365fb5f35b5e8dd2770a390e9667d5fa6c8d8dbd240dbe"
+    },
+    {
+      "path": "pkg/schema/schema.go",
+      "start": 289,
+      "end": 336,
+      "sha256": "b6b1c2d3efd5782d962afc510b7d70823a294aa514a101ee547a731f36061c98"
+    },
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 337,
+      "end": 352,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    }
+  ]
+}

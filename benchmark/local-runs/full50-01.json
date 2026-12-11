@@ -1,0 +1,29 @@
+{
+  "label": "full50-01",
+  "prompt_bytes": 164386,
+  "max_output_tokens": 30000,
+  "strict": true,
+  "status": "completed",
+  "http": 200,
+  "headers_s": 0.656,
+  "x_request_id": "req_proxy_mxiyywjm_iu2x47",
+  "first_event_s": 0.656,
+  "request_id": "resp_01a2651a540979548cb6b124e992a671",
+  "reasoning_started_s": 1.047,
+  "first_reasoning_token_s": 1.047,
+  "first_answer_token_s": 73.64,
+  "output": "{\n  \"verdict\": \"COUNTEREXAMPLE\",\n  \"invariant\": \"The backfill loop must make progress: every successful batch must either clear the rows it processed from the set needing backfill or advance a stable cursor, so the loop eventually observes sql.ErrNoRows.\",\n  \"evidence\": [\n    {\n      \"path\": \"pkg/backfill/backfill.go\",\n      \"start\": 58,\n      \"end\": 64\n    },\n    {\n      \"path\": \"pkg/backfill/backfill.go\",\n      \"start\": 72,\n      \"end\": 82\n    },\n    {\n      \"path\": \"pkg/backfill/backfill.go\",\n      \"start\": 204,\n      \"end\": 221\n    }\n  ],\n  \"witness\": [\n    \"Initialize pgroll against a Postgres database and use a schema where table t exists.\",\n    \"Execute SQL: CREATE TABLE t (val integer); INSERT INTO t VALUES (1), (2); Ensure t has no primary key and no unique NOT NULL column, and that _pgroll_needs_backfill is true for at least one row.\",\n    \"Start an alter_column migration for t.val with type: text and valid non-empty up/down conversions.\",\n    \"Observe the backfill chosen at pkg/backfill/backfill.go:58-64 is needsBackfillColumnBatcher.\",\n    \"Observe its batch statement at pkg/backfill/backfill.go:207-212 updates _pgroll_needs_backfill to true for rows selected by WHERE _pgroll_needs_backfill = true.\",\n    \"Observe pkg/backfill/backfill.go:217-218 returns sql.ErrNoRows only when RowsAffected is 0; because true is set to true, rows keep matching and RowsAffected stays non-zero.\",\n    \"Observe the loop at pkg/backfill/backfill.go:72-82 never reaches its ErrNoRows break, so pgroll start does not terminate in backfill.\"\n  ],\n  \"search\": [\n    \"Not needed: the supplied pkg/backfill/backfill.go ranges are sufficient to ground the non-termination.\"\n  ]\n}",
+  "usage": {
+    "input_tokens": 51855,
+    "input_tokens_details": {
+      "cached_tokens": 22400
+    },
+    "output_tokens": 4399,
+    "output_tokens_details": {
+      "reasoning_tokens": 3926
+    },
+    "total_tokens": 56254
+  },
+  "finish_reason": "completed",
+  "elapsed_s": 82.109
+}

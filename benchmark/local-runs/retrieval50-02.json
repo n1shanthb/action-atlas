@@ -1,0 +1,29 @@
+{
+  "label": "retrieval50-02",
+  "prompt_bytes": 44439,
+  "max_output_tokens": 30000,
+  "strict": true,
+  "status": "completed",
+  "http": 200,
+  "headers_s": 0.406,
+  "x_request_id": "req_proxy_mxiz1o2i_9vkjr4",
+  "first_event_s": 0.406,
+  "request_id": "resp_01a2651c4b3a72f7bac89bd645a43d4b",
+  "reasoning_started_s": 0.609,
+  "first_reasoning_token_s": 0.609,
+  "first_answer_token_s": 53.312,
+  "output": "{\n  \"verdict\": \"COUNTEREXAMPLE\",\n  \"invariant\": \"Table metadata resolution and backfill/row-count resolution must use the same schema-qualified relation; backfill must not depend on the session's current_schema/search_path once metadata lookup has succeeded.\",\n  \"evidence\": [\n    {\n      \"path\": \"pkg/migrations/op_alter_column.go\",\n      \"start\": 24,\n      \"end\": 31\n    },\n    {\n      \"path\": \"pkg/migrations/op_alter_column.go\",\n      \"start\": 220,\n      \"end\": 227\n    },\n    {\n      \"path\": \"pkg/backfill/backfill.go\",\n      \"start\": 66,\n      \"end\": 69\n    },\n    {\n      \"path\": \"pkg/backfill/backfill.go\",\n      \"start\": 97,\n      \"end\": 119\n    },\n    {\n      \"path\": \"pkg/backfill/backfill.go\",\n      \"start\": 124,\n      \"end\": 130\n    }\n  ],\n  \"witness\": [\n    \"Setup: create schema app; create table app.users(id int primary key, name text); insert at least one row.\",\n    \"Precondition: the migration targets app.users and schema metadata lookup succeeds, as in op_alter_column.go 24-31.\",\n    \"Precondition: the session search_path/current_schema() is not app, and there is no user table named users in the current schema.\",\n    \"Migration operation: start an alter_column migration on app.users.name with a type sub-operation, as in op_alter_column.go 220-227.\",\n    \"Failing observation: backfill.Start calls getRowCount with table.Name; getRowCount queries pg_stat_user_tables using current_schema() and tableName. The estimate query returns no row, ScanFirstValue errors, and Start fails at backfill.go 66-69 before any batch update.\"\n  ],\n  \"search\": [\n    \"pkg/backfill/backfill.go 97-130 for current_schema/unqualified row-count behavior\",\n    \"pkg/migrations/op_alter_column.go 24-31 for successful metadata lookup\",\n    \"pkg/migrations/op_alter_column.go 220-227 for type-change sub-operation dispatch\"\n  ]\n}",
+  "usage": {
+    "input_tokens": 13251,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 3804,
+    "output_tokens_details": {
+      "reasoning_tokens": 3302
+    },
+    "total_tokens": 17055
+  },
+  "finish_reason": "completed",
+  "elapsed_s": 61.25
+}

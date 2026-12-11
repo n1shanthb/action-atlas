@@ -1,0 +1,28 @@
+{
+  "label": "retrieval175-02",
+  "prompt_bytes": 43809,
+  "max_output_tokens": 30000,
+  "strict": true,
+  "status": "completed",
+  "http": 200,
+  "headers_s": 0.391,
+  "x_request_id": "req_proxy_mxiz562a_9qsb2n",
+  "first_event_s": 0.391,
+  "request_id": "resp_01a2651ec9097847b562ff246b95637b",
+  "reasoning_started_s": 1.297,
+  "first_answer_token_s": 126.344,
+  "output": "{\n  \"verdict\": \"COUNTEREXAMPLE\",\n  \"invariant\": \"An identifier obtained from successfully resolved schema metadata must be emitted as an exact quoted identifier in every generated SQL statement; it must not be re-parsed as an unquoted identifier.\",\n  \"evidence\": [\n    {\"path\": \"pkg/backfill/backfill.go\", \"start\": 66, \"end\": 69},\n    {\"path\": \"pkg/backfill/backfill.go\", \"start\": 110, \"end\": 122},\n    {\"path\": \"pkg/backfill/backfill.go\", \"start\": 124, \"end\": 127}\n  ],\n  \"witness\": [\n    \"Database setup: CREATE TABLE \\\"Users\\\" (id int PRIMARY KEY, name text); ANALYZE \\\"Users\\\";\",\n    \"Migration operation: alter_column on table Users, column name, type varchar(32).\",\n    \"Preconditions: schema metadata resolves Users.name; current_schema() is public; pg_stat_user_tables has relname='Users' with n_live_tup=0 for the empty analyzed table.\",\n    \"Failing observation: pgroll start enters backfill, getRowCount sees estimate 0, then executes SELECT count(*) from Users. PostgreSQL folds unquoted Users to users, so start fails with relation \\\"users\\\" does not exist.\"\n  ],\n  \"search\": []\n}",
+  "usage": {
+    "input_tokens": 12078,
+    "input_tokens_details": {
+      "cached_tokens": 1280
+    },
+    "output_tokens": 13703,
+    "output_tokens_details": {
+      "reasoning_tokens": 13402
+    },
+    "total_tokens": 25781
+  },
+  "finish_reason": "completed",
+  "elapsed_s": 128.047
+}

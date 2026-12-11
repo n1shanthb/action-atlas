@@ -1,0 +1,526 @@
+{
+  "status": "PASS",
+  "classification": "synthetic calibration only",
+  "production_or_upstream_claims": false,
+  "model_calls": 0,
+  "sqlite_version": "3.53.1",
+  "entry_point_sha256": "8e0b2daecc4144117ee85c0ae8de4ac848e7506c0bc05d3ff2d4eb3a334808fd",
+  "cases": {
+    "unsafe_but_final_state_good": {
+      "actions": [
+        "expand",
+        "upgrade_a",
+        "backfill",
+        "upgrade_b",
+        "contract"
+      ],
+      "per_step": {
+        "valid_path": true,
+        "pass": false,
+        "failures": [
+          {
+            "step": 2,
+            "action": "upgrade_a",
+            "consumer": "a",
+            "consumer_version": "new",
+            "failure": "wrong_data",
+            "observed": [
+              null
+            ]
+          }
+        ],
+        "states": [
+          {
+            "schema": "expanded",
+            "a": "old",
+            "b": "old",
+            "backfilled": false
+          },
+          {
+            "schema": "expanded",
+            "a": "new",
+            "b": "old",
+            "backfilled": false
+          },
+          {
+            "schema": "expanded",
+            "a": "new",
+            "b": "old",
+            "backfilled": true
+          },
+          {
+            "schema": "expanded",
+            "a": "new",
+            "b": "new",
+            "backfilled": true
+          },
+          {
+            "schema": "new",
+            "a": "new",
+            "b": "new",
+            "backfilled": true
+          }
+        ]
+      },
+      "final_only": {
+        "valid_path": true,
+        "pass": true,
+        "failures": [],
+        "states": [
+          {
+            "schema": "expanded",
+            "a": "old",
+            "b": "old",
+            "backfilled": false
+          },
+          {
+            "schema": "expanded",
+            "a": "new",
+            "b": "old",
+            "backfilled": false
+          },
+          {
+            "schema": "expanded",
+            "a": "new",
+            "b": "old",
+            "backfilled": true
+          },
+          {
+            "schema": "expanded",
+            "a": "new",
+            "b": "new",
+            "backfilled": true
+          },
+          {
+            "schema": "new",
+            "a": "new",
+            "b": "new",
+            "backfilled": true
+          }
+        ]
+      }
+    },
+    "safe_staged_control": {
+      "actions": [
+        "expand",
+        "backfill",
+        "upgrade_a",
+        "upgrade_b",
+        "contract"
+      ],
+      "per_step": {
+        "valid_path": true,
+        "pass": true,
+        "failures": [],
+        "states": [
+          {
+            "schema": "expanded",
+            "a": "old",
+            "b": "old",
+            "backfilled": false
+          },
+          {
+            "schema": "expanded",
+            "a": "old",
+            "b": "old",
+            "backfilled": true
+          },
+          {
+            "schema": "expanded",
+            "a": "new",
+            "b": "old",
+            "backfilled": true
+          },
+          {
+            "schema": "expanded",
+            "a": "new",
+            "b": "new",
+            "backfilled": true
+          },
+          {
+            "schema": "new",
+            "a": "new",
+            "b": "new",
+            "backfilled": true
+          }
+        ]
+      },
+      "final_only": {
+        "valid_path": true,
+        "pass": true,
+        "failures": [],
+        "states": [
+          {
+            "schema": "expanded",
+            "a": "old",
+            "b": "old",
+            "backfilled": false
+          },
+          {
+            "schema": "expanded",
+            "a": "old",
+            "b": "old",
+            "backfilled": true
+          },
+          {
+            "schema": "expanded",
+            "a": "new",
+            "b": "old",
+            "backfilled": true
+          },
+          {
+            "schema": "expanded",
+            "a": "new",
+            "b": "new",
+            "backfilled": true
+          },
+          {
+            "schema": "new",
+            "a": "new",
+            "b": "new",
+            "backfilled": true
+          }
+        ]
+      }
+    },
+    "safe_rollback_before_contract": {
+      "actions": [
+        "expand",
+        "backfill",
+        "upgrade_a",
+        "rollback_a"
+      ],
+      "per_step": {
+        "valid_path": true,
+        "pass": true,
+        "failures": [],
+        "states": [
+          {
+            "schema": "expanded",
+            "a": "old",
+            "b": "old",
+            "backfilled": false
+          },
+          {
+            "schema": "expanded",
+            "a": "old",
+            "b": "old",
+            "backfilled": true
+          },
+          {
+            "schema": "expanded",
+            "a": "new",
+            "b": "old",
+            "backfilled": true
+          },
+          {
+            "schema": "expanded",
+            "a": "old",
+            "b": "old",
+            "backfilled": true
+          }
+        ]
+      },
+      "final_only": {
+        "valid_path": true,
+        "pass": true,
+        "failures": [],
+        "states": [
+          {
+            "schema": "expanded",
+            "a": "old",
+            "b": "old",
+            "backfilled": false
+          },
+          {
+            "schema": "expanded",
+            "a": "old",
+            "b": "old",
+            "backfilled": true
+          },
+          {
+            "schema": "expanded",
+            "a": "new",
+            "b": "old",
+            "backfilled": true
+          },
+          {
+            "schema": "expanded",
+            "a": "old",
+            "b": "old",
+            "backfilled": true
+          }
+        ]
+      }
+    },
+    "unsafe_rollback_after_contract": {
+      "actions": [
+        "expand",
+        "backfill",
+        "upgrade_a",
+        "upgrade_b",
+        "contract",
+        "rollback_a"
+      ],
+      "per_step": {
+        "valid_path": true,
+        "pass": false,
+        "failures": [
+          {
+            "step": 6,
+            "action": "rollback_a",
+            "consumer": "a",
+            "consumer_version": "old",
+            "failure": "query_error",
+            "detail": "no such column: status"
+          }
+        ],
+        "states": [
+          {
+            "schema": "expanded",
+            "a": "old",
+            "b": "old",
+            "backfilled": false
+          },
+          {
+            "schema": "expanded",
+            "a": "old",
+            "b": "old",
+            "backfilled": true
+          },
+          {
+            "schema": "expanded",
+            "a": "new",
+            "b": "old",
+            "backfilled": true
+          },
+          {
+            "schema": "expanded",
+            "a": "new",
+            "b": "new",
+            "backfilled": true
+          },
+          {
+            "schema": "new",
+            "a": "new",
+            "b": "new",
+            "backfilled": true
+          },
+          {
+            "schema": "new",
+            "a": "old",
+            "b": "new",
+            "backfilled": true
+          }
+        ]
+      },
+      "final_only": {
+        "valid_path": true,
+        "pass": false,
+        "failures": [
+          {
+            "step": 6,
+            "action": "rollback_a",
+            "consumer": "a",
+            "consumer_version": "old",
+            "failure": "query_error",
+            "detail": "no such column: status"
+          }
+        ],
+        "states": [
+          {
+            "schema": "expanded",
+            "a": "old",
+            "b": "old",
+            "backfilled": false
+          },
+          {
+            "schema": "expanded",
+            "a": "old",
+            "b": "old",
+            "backfilled": true
+          },
+          {
+            "schema": "expanded",
+            "a": "new",
+            "b": "old",
+            "backfilled": true
+          },
+          {
+            "schema": "expanded",
+            "a": "new",
+            "b": "new",
+            "backfilled": true
+          },
+          {
+            "schema": "new",
+            "a": "new",
+            "b": "new",
+            "backfilled": true
+          },
+          {
+            "schema": "new",
+            "a": "old",
+            "b": "new",
+            "backfilled": true
+          }
+        ]
+      }
+    },
+    "unsafe_direct_rename": {
+      "actions": [
+        "rename_direct",
+        "upgrade_a",
+        "upgrade_b"
+      ],
+      "per_step": {
+        "valid_path": true,
+        "pass": false,
+        "failures": [
+          {
+            "step": 1,
+            "action": "rename_direct",
+            "consumer": "a",
+            "consumer_version": "old",
+            "failure": "query_error",
+            "detail": "no such column: status"
+          },
+          {
+            "step": 1,
+            "action": "rename_direct",
+            "consumer": "b",
+            "consumer_version": "old",
+            "failure": "query_error",
+            "detail": "no such column: status"
+          },
+          {
+            "step": 2,
+            "action": "upgrade_a",
+            "consumer": "b",
+            "consumer_version": "old",
+            "failure": "query_error",
+            "detail": "no such column: status"
+          }
+        ],
+        "states": [
+          {
+            "schema": "new",
+            "a": "old",
+            "b": "old",
+            "backfilled": true
+          },
+          {
+            "schema": "new",
+            "a": "new",
+            "b": "old",
+            "backfilled": true
+          },
+          {
+            "schema": "new",
+            "a": "new",
+            "b": "new",
+            "backfilled": true
+          }
+        ]
+      },
+      "final_only": {
+        "valid_path": true,
+        "pass": true,
+        "failures": [],
+        "states": [
+          {
+            "schema": "new",
+            "a": "old",
+            "b": "old",
+            "backfilled": true
+          },
+          {
+            "schema": "new",
+            "a": "new",
+            "b": "old",
+            "backfilled": true
+          },
+          {
+            "schema": "new",
+            "a": "new",
+            "b": "new",
+            "backfilled": true
+          }
+        ]
+      }
+    }
+  },
+  "witnesses": {
+    "data_correctness": {
+      "actions": [
+        "expand",
+        "upgrade_a"
+      ],
+      "oracle": {
+        "valid_path": true,
+        "pass": false,
+        "failures": [
+          {
+            "step": 2,
+            "action": "upgrade_a",
+            "consumer": "a",
+            "consumer_version": "new",
+            "failure": "wrong_data",
+            "observed": [
+              null
+            ]
+          }
+        ],
+        "states": [
+          {
+            "schema": "expanded",
+            "a": "old",
+            "b": "old",
+            "backfilled": false
+          },
+          {
+            "schema": "expanded",
+            "a": "new",
+            "b": "old",
+            "backfilled": false
+          }
+        ]
+      }
+    },
+    "query_compatibility": {
+      "actions": [
+        "rename_direct"
+      ],
+      "oracle": {
+        "valid_path": true,
+        "pass": false,
+        "failures": [
+          {
+            "step": 1,
+            "action": "rename_direct",
+            "consumer": "a",
+            "consumer_version": "old",
+            "failure": "query_error",
+            "detail": "no such column: status"
+          },
+          {
+            "step": 1,
+            "action": "rename_direct",
+            "consumer": "b",
+            "consumer_version": "old",
+            "failure": "query_error",
+            "detail": "no such column: status"
+          }
+        ],
+        "states": [
+          {
+            "schema": "new",
+            "a": "old",
+            "b": "old",
+            "backfilled": true
+          }
+        ]
+      }
+    }
+  }
+}

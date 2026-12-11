@@ -1,0 +1,28 @@
+{
+  "label": "oracle-02",
+  "prompt_bytes": 5508,
+  "max_output_tokens": 30000,
+  "strict": true,
+  "status": "completed",
+  "http": 200,
+  "headers_s": 0.485,
+  "x_request_id": "req_proxy_mxiytegi_y7wuuw",
+  "first_event_s": 0.485,
+  "request_id": "resp_01a26516687f71edaa6a8c68726e115f",
+  "reasoning_started_s": 1.047,
+  "first_answer_token_s": 21.282,
+  "output": "{\"verdict\":\"COUNTEREXAMPLE\",\"invariant\":\"Backfill must resolve the target table using the same schema identity as the migration metadata, or a schema-qualified table name, rather than the session's current_schema().\",\"evidence\":[],\"witness\":[] ,\"search\":[]}",
+  "usage": {
+    "input_tokens": 1841,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 2207,
+    "output_tokens_details": {
+      "reasoning_tokens": 2140
+    },
+    "total_tokens": 4048
+  },
+  "finish_reason": "completed",
+  "elapsed_s": 22.094
+}

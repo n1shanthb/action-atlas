@@ -1,0 +1,92 @@
+{
+  "verification": "executable calibrated; model context advantage not evaluated",
+  "authentic_upstream_regression": {
+    "pr": "https://github.com/xataio/pgroll/pull/831/files",
+    "test": "TestChangeColumnType/can_change_the_type_of_a_column_on_a_table_with_a_case-sensitive_name",
+    "identical_test_source_sha256": "7a37e4a68b23f20221a03806fd2c98386d191a389c54ab92488c6ff8ea6e90f7",
+    "negative": {
+      "pin": "c560500",
+      "test_result": "FAIL",
+      "exit": 1,
+      "observed": "Start failed during backfill of Users; PostgreSQL relation users does not exist.",
+      "log": "logs/red.log"
+    },
+    "positive": {
+      "pin": "5572955",
+      "test_result": "PASS",
+      "exit": 0,
+      "observed": "Identical upstream test passes start, rollback cleanup, and completion assertions.",
+      "log": "logs/green.log"
+    },
+    "test_harness_delta": "Same Go overlay for both revisions replaces Docker bootstrapping with private loopback Postgres; upstream oracle and application files unchanged.",
+    "scope": "Named pgroll migration regression only, not application-wide mixed-fleet coverage."
+  },
+  "executed_tutorial_fixture": {
+    "source": "https://github.com/xataio/pgroll/blob/5572955/docs/tutorial.md",
+    "classification": "public tutorial migrations executed exactly; hand-authored test schedule and independent psql assertions",
+    "migration_files": [
+      "fixtures/01_create_users_table.yaml",
+      "fixtures/02_user_description_set_nullable.yaml"
+    ],
+    "mixed_version_readback": {
+      "old": null,
+      "new": "description for Bob"
+    },
+    "positive_forward": "New client still read expected transformed value after completion.",
+    "positive_rollback": "Old client still read expected NULL after pre-completion rollback.",
+    "negative_schedule": "Intentional early completion removed the still-used old view; old query failed SQLSTATE 42P01 while new client still read expected value.",
+    "log_files": [
+      "logs/doc-good.log",
+      "logs/doc-early.log",
+      "logs/doc-old-client-after-early.log",
+      "logs/doc-rollback.log"
+    ],
+    "scope": "Reproducible mixed-client schedule control; not a second historical production regression."
+  },
+  "synthetic_sqlite_calibration": {
+    "json": "synthetic_calibration.json",
+    "classification": "synthetic; excluded from authentic count",
+    "shortest_data_witness": [
+      "expand",
+      "upgrade_a"
+    ],
+    "late_failure_can_pass_final_only": true
+  },
+  "pinned_input_hashes": [
+    {
+      "file": "downloads/red.tar.gz",
+      "source": "https://codeload.github.com/xataio/pgroll/tar.gz/c560500",
+      "sha256": "45e67f297a8d19eb50e4ccee257ef621214081972d9de9ddf62ede7857006259"
+    },
+    {
+      "file": "downloads/green.tar.gz",
+      "source": "https://codeload.github.com/xataio/pgroll/tar.gz/5572955",
+      "sha256": "f1dbe4ab6fe91c0881fbfeda78ca6dc38950248f5a6c4e5c8d7dd4d9c499d8f5"
+    },
+    {
+      "file": "downloads/go.tar.gz",
+      "source": "https://go.dev/dl/go1.24.4.linux-amd64.tar.gz",
+      "sha256": "77e5da33bb72aeaef1ba4418b6fe511bc4d041873cbf82e5aa6318740df98717"
+    },
+    {
+      "file": "downloads/pg.deb",
+      "source": "https://deb.debian.org/debian/pool/main/p/postgresql-17/postgresql-17_17.12-0+deb13u1_amd64.deb",
+      "sha256": "72443dcedfa0bdfa79dafdf414c18498b89929eeee1555e987c87154f3082fea"
+    },
+    {
+      "file": "downloads/pgclient.deb",
+      "source": "https://deb.debian.org/debian/pool/main/p/postgresql-17/postgresql-client-17_17.12-0+deb13u1_amd64.deb",
+      "sha256": "53466b127f3f6e95c7a30352db7fcdd7b83d2143a03efbdcd005032b5047aa83"
+    }
+  ],
+  "runtime": {
+    "go": "1.24.4",
+    "postgres": "17.12",
+    "local_only": true,
+    "model_calls_in_suite": 0
+  },
+  "savant_full_context_run": {
+    "status": "not run",
+    "reason": "Coordinator reported the first authorized free-provider smoke returned HTTP 429; no retry in this suite, no paid call."
+  }
+}

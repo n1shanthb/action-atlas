@@ -1,0 +1,29 @@
+{
+  "label": "retrieval175-01",
+  "prompt_bytes": 28494,
+  "max_output_tokens": 30000,
+  "strict": true,
+  "status": "completed",
+  "http": 200,
+  "headers_s": 0.406,
+  "x_request_id": "req_proxy_mxiz2seo_1cvr7i",
+  "first_event_s": 0.406,
+  "request_id": "resp_01a2651d17697d66bd72f0e59ac237d2",
+  "reasoning_started_s": 0.546,
+  "first_reasoning_token_s": 0.562,
+  "first_answer_token_s": 81.921,
+  "output": "{\"verdict\":\"NO_EVIDENCE\",\"invariant\":\"Backfill must have a stable row identity: either non-empty table identity columns for the primary-key batcher, or the internal _pgroll_needs_backfill marker for the fallback batcher.\",\"evidence\":[],\"witness\":[],\"search\":[\"getIdentityColumns implementation and its nil vs empty-slice contract\",\"needsBackfillColumnBatcher and pkBatcher SQL templates, including marker-column creation\",\"alter-column Start path that calls backfill for a column type change\",\"column duplication/trigger setup for type changes with existing NULLs or defaults\"]}",
+  "usage": {
+    "input_tokens": 7918,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 5285,
+    "output_tokens_details": {
+      "reasoning_tokens": 5153
+    },
+    "total_tokens": 13203
+  },
+  "finish_reason": "completed",
+  "elapsed_s": 84.125
+}

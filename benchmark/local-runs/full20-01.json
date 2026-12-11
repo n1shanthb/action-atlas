@@ -1,0 +1,29 @@
+{
+  "label": "full20-01",
+  "prompt_bytes": 66743,
+  "max_output_tokens": 30000,
+  "strict": true,
+  "status": "completed",
+  "http": 200,
+  "headers_s": 0.609,
+  "x_request_id": "req_proxy_mxiyuk47_hcy22r",
+  "first_event_s": 0.609,
+  "request_id": "resp_01a265173bb47183901925bb99a26a56",
+  "reasoning_started_s": 0.844,
+  "first_reasoning_token_s": 0.859,
+  "first_answer_token_s": 124.89,
+  "output": "{\n  \"verdict\": \"COUNTEREXAMPLE\",\n  \"invariant\": \"Dynamic SQL must address the same physical relation identified by schema metadata, and identifiers interpolated into SQL must be quoted or parameterized; the backfill row-count fallback must not use an unquoted physical table name.\",\n  \"evidence\": [\n    {\n      \"path\": \"pkg/backfill/backfill.go\",\n      \"start\": 97,\n      \"end\": 122\n    },\n    {\n      \"path\": \"pkg/backfill/backfill.go\",\n      \"start\": 124,\n      \"end\": 127\n    },\n    {\n      \"path\": \"pkg/migrations/op_alter_column.go\",\n      \"start\": 21,\n      \"end\": 39\n    },\n    {\n      \"path\": \"pkg/roll/execute.go\",\n      \"start\": 335,\n      \"end\": 347\n    }\n  ],\n  \"witness\": [\n    \"Create an empty table with a quoted/mixed-case name, e.g. \\\"Order\\\" (id integer primary key, val text), and no lowercase order table.\",\n    \"Initialize pgroll in the target database.\",\n    \"Run a standard column-type migration: alter_column table Order, column val, type integer, up val::integer, down val::text.\",\n    \"Schema metadata lookup succeeds: table \\\"Order\\\" and column val are found.\",\n    \"Start duplicates val and creates triggers (op_alter_column.go 21-39), then reaches performBackfills (execute.go 335-347).\",\n    \"Backfill.Start calls getRowCount. The table is empty, so pg_stat_user_tables.n_live_tup is 0 and the estimate path falls through (backfill.go 97-122).\",\n    \"The fallback executes SELECT count(*) from Order with the raw table name (backfill.go 124-127), so PostgreSQL folds Order to order or rejects a reserved word.\"\n  ],\n  \"search\" : []\n}",
+  "usage": {
+    "input_tokens": 22460,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 7078,
+    "output_tokens_details": {
+      "reasoning_tokens": 6651
+    },
+    "total_tokens": 29538
+  },
+  "finish_reason": "completed",
+  "elapsed_s": 132.64
+}

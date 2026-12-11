@@ -1,0 +1,28 @@
+{
+  "label": "retrieval50-01",
+  "prompt_bytes": 28210,
+  "max_output_tokens": 30000,
+  "strict": true,
+  "status": "completed",
+  "http": 200,
+  "headers_s": 0.39,
+  "x_request_id": "req_proxy_mxiyzcab_f0k9co",
+  "first_event_s": 0.39,
+  "request_id": "resp_01a2651aa2fb74b2b16e2f61afe42da4",
+  "reasoning_started_s": 0.718,
+  "first_answer_token_s": 69.109,
+  "output": "{\n  \"verdict\": \"NO_EVIDENCE\",\n  \"invariant\": \"During alter-column start, after the physical column is duplicated, the schema representation must keep the old logical column resolvable to the old physical column for the down trigger while exposing the temporary column to the new schema version. Separately, the backfill batcher chosen from identity-column metadata must have its required key or marker column present.\",\n  \"evidence\": [\n    {\n      \"path\": \"pkg/migrations/op_alter_column.go\",\n      \"start\": 62,\n      \"end\": 76\n    },\n    {\n      \"path\": \"pkg/backfill/backfill.go\",\n      \"start\": 49,\n      \"end\": 64\n    }\n  ],\n  \"witness\": [\n    \"Set up a users table with id serial primary key, name varchar(255) unique not null, description text nullable, and rows with NULL descriptions.\",\n    \"Start a standard column-type migration on users.description.\",\n    \"Observe that Start duplicates the column, adds the temporary column to the schema representation, then builds the down trigger using table.Columns but PhysicalColumn set to the old column name.\",\n    \"The supplied SOURCE blocks do not define AddColumn/Columns semantics, the trigger template, or the type sub-operation, so the exact start-time failure cannot be grounded without unseen files.\"\n  ],\n  \"search\": [\n    \"pkg/schema/table.go AddColumn GetColumn Columns\",\n    \"pkg/migrations NewCreateTriggerAction trigger template variable declarations\",\n    \"pkg/migrations op_alter_column.go subOperations type-change path\",\n    \"pkg/backfill batcher.go needsBackfillColumnBatcher updateBatch pkBatcher updateBatch\"\n  ]\n}",
+  "usage": {
+    "input_tokens": 8015,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 6323,
+    "output_tokens_details": {
+      "reasoning_tokens": 5952
+    },
+    "total_tokens": 14338
+  },
+  "finish_reason": "completed",
+  "elapsed_s": 73.046
+}
