@@ -1,0 +1,35 @@
+{
+  "description": "Held-out Stripe+PagerDuty+Twilio ground truth (16 positive relations + 4 negative traps + 2 workflows).",
+  "positive_relations": [
+    {"id": "st1", "pairs": [["STRIPE_GETCUSTOMERS", "STRIPE_POSTPAYMENTINTENTS"], ["STRIPE_POSTCUSTOMERS", "STRIPE_POSTPAYMENTINTENTS"]], "type": "data_dependency", "cross_toolkit": false},
+    {"id": "st2", "pairs": [["STRIPE_GETCUSTOMERS", "STRIPE_POSTSUBSCRIPTIONS"], ["STRIPE_POSTCUSTOMERS", "STRIPE_POSTSUBSCRIPTIONS"]], "type": "data_dependency", "cross_toolkit": false},
+    {"id": "st3", "pairs": [["STRIPE_GETCUSTOMERS", "STRIPE_POSTINVOICES"], ["STRIPE_POSTCUSTOMERS", "STRIPE_POSTINVOICES"]], "type": "data_dependency", "cross_toolkit": false},
+    {"id": "st4", "pairs": [["STRIPE_POSTPAYMENTINTENTS", "STRIPE_GETPAYMENTINTENT"]], "type": "verification", "cross_toolkit": false},
+    {"id": "st5", "pairs": [["STRIPE_POSTPAYMENTINTENTS", "STRIPE_POSTPAYMENTINTENTSINTENTCANCEL"]], "type": "compensation", "cross_toolkit": false},
+    {"id": "st6", "pairs": [["STRIPE_GETCHARGES", "STRIPE_POSTREFUNDS"], ["STRIPE_POSTPAYMENTINTENTS", "STRIPE_POSTREFUNDS"]], "type": "data_dependency", "cross_toolkit": false},
+    {"id": "st7", "pairs": [["STRIPE_POSTREFUNDS", "STRIPE_GETCHARGESCHARGE"]], "type": "verification", "cross_toolkit": false},
+
+    {"id": "pd1", "pairs": [["PAGERDUTY_LISTSERVICES", "PAGERDUTY_CREATEINCIDENT"]], "type": "data_dependency", "cross_toolkit": false},
+    {"id": "pd2", "pairs": [["PAGERDUTY_LISTESCALATIONPOLICIES", "PAGERDUTY_CREATEINCIDENT"]], "type": "data_dependency", "cross_toolkit": false},
+    {"id": "pd3", "pairs": [["PAGERDUTY_LISTINCIDENTS", "PAGERDUTY_UPDATEINCIDENT"], ["PAGERDUTY_CREATEINCIDENT", "PAGERDUTY_UPDATEINCIDENT"]], "type": "data_dependency", "cross_toolkit": false},
+    {"id": "pd4", "pairs": [["PAGERDUTY_CREATEINCIDENT", "PAGERDUTY_GETINCIDENT"]], "type": "verification", "cross_toolkit": false},
+    {"id": "pd5", "pairs": [["PAGERDUTY_LISTONCALLS", "PAGERDUTY_GETUSER"], ["PAGERDUTY_LISTUSERS", "PAGERDUTY_GETUSER"]], "type": "data_dependency", "cross_toolkit": false},
+
+    {"id": "tw1", "pairs": [["TWILIO_LISTINCOMINGPHONENUMBER", "TWILIO_CREATEMESSAGE"]], "type": "data_dependency", "cross_toolkit": false},
+    {"id": "tw2", "pairs": [["TWILIO_CREATEMESSAGE", "TWILIO_FETCHMESSAGE"]], "type": "verification", "cross_toolkit": false},
+    {"id": "tw3", "pairs": [["TWILIO_CREATEMESSAGE", "TWILIO_DELETEMESSAGE"]], "type": "compensation", "cross_toolkit": false},
+
+    {"id": "hx1", "pairs": [["STRIPE_GETCHARGES", "PAGERDUTY_CREATEINCIDENT"], ["STRIPE_GETPAYMENTINTENT", "PAGERDUTY_CREATEINCIDENT"]], "type": "cross_platform_workflow", "cross_toolkit": true},
+    {"id": "hx2", "pairs": [["PAGERDUTY_CREATEINCIDENT", "TWILIO_CREATEMESSAGE"], ["PAGERDUTY_LISTONCALLS", "TWILIO_CREATEMESSAGE"], ["PAGERDUTY_GETUSER", "TWILIO_CREATEMESSAGE"]], "type": "cross_platform_identity", "cross_toolkit": true}
+  ],
+  "negative_traps": [
+    {"from": "STRIPE_GETINVOICES", "to": "STRIPE_POSTREFUNDS", "reason": "Invoice.id != charge_id"},
+    {"from": "PAGERDUTY_LISTUSERS", "to": "PAGERDUTY_CREATEINCIDENT", "reason": "PagerDuty user.id != service.id"},
+    {"from": "TWILIO_LISTCALL", "to": "TWILIO_FETCHMESSAGE", "reason": "Call.sid != Message.sid"},
+    {"from": "STRIPE_GETCUSTOMERS", "to": "TWILIO_CREATEMESSAGE", "reason": "Stripe customer.id != phone number"}
+  ],
+  "workflows": [
+    {"id": "hwf1", "goal": "List Stripe charges, refund a failed charge, verify the charge status, list PagerDuty services to create an incident, and send an SMS alert via Twilio."},
+    {"id": "hwf2", "goal": "List Stripe customers, create a payment intent, verify the payment intent, and cancel it if verification fails."}
+  ]
+}
