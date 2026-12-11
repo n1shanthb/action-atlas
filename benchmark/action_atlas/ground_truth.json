@@ -1,0 +1,74 @@
+{
+  "description": "Independently annotated multi-service (Jira + Slack + GitHub) semantic dependency ground truth and false-edge traps.",
+  "positive_edges": [
+    {"from": "JIRA_LIST_ISSUES", "to": "JIRA_ADD_COMMENT", "type": "data_dependency", "field": "issue_key", "cross_toolkit": false},
+    {"from": "JIRA_CREATE_ISSUE", "to": "JIRA_ADD_COMMENT", "type": "alternative_path", "field": "issue_key", "cross_toolkit": false},
+    {"from": "JIRA_GET_TRANSITIONS", "to": "JIRA_TRANSITION_ISSUE", "type": "conditional_prerequisite", "field": "transition_id", "cross_toolkit": false},
+    {"from": "JIRA_LIST_USERS", "to": "JIRA_ASSIGN_ISSUE", "type": "data_dependency", "field": "account_id", "cross_toolkit": false},
+    {"from": "JIRA_TRANSITION_ISSUE", "to": "JIRA_GET_ISSUE", "type": "verification", "field": "issue_key", "cross_toolkit": false},
+    {"from": "JIRA_ADD_COMMENT", "to": "JIRA_DELETE_COMMENT", "type": "compensation", "field": "comment_id", "cross_toolkit": false},
+
+    {"from": "GITHUB_LIST_PULL_REQUESTS", "to": "GITHUB_MERGE_A_PULL_REQUEST", "type": "conditional_prerequisite", "field": "pull_number", "cross_toolkit": false},
+    {"from": "GITHUB_MERGE_A_PULL_REQUEST", "to": "GITHUB_GET_A_PULL_REQUEST", "type": "verification", "field": "pull_number", "cross_toolkit": false},
+    {"from": "GITHUB_CREATE_AN_ISSUE", "to": "GITHUB_CREATE_AN_ISSUE_COMMENT", "type": "data_dependency", "field": "issue_number", "cross_toolkit": false},
+    {"from": "GITHUB_CREATE_AN_ISSUE", "to": "GITHUB_UPDATE_AN_ISSUE", "type": "compensation", "field": "issue_number", "cross_toolkit": false},
+
+    {"from": "SLACK_CONVERSATIONS_LIST", "to": "SLACK_CHAT_POSTMESSAGE", "type": "data_dependency", "field": "channel", "cross_toolkit": false},
+    {"from": "SLACK_CONVERSATIONS_CREATE", "to": "SLACK_CHAT_POSTMESSAGE", "type": "semantic_id_mapping", "field": "channel.id->channel", "cross_toolkit": false},
+    {"from": "SLACK_CONVERSATIONS_JOIN", "to": "SLACK_CHAT_POSTMESSAGE", "type": "permission_state_prerequisite", "field": "channel_membership", "cross_toolkit": false},
+    {"from": "SLACK_CHAT_POSTMESSAGE", "to": "SLACK_CHAT_UPDATE", "type": "data_dependency", "field": "ts", "cross_toolkit": false},
+    {"from": "SLACK_CHAT_POSTMESSAGE", "to": "SLACK_CHAT_DELETE", "type": "compensation", "field": "ts", "cross_toolkit": false},
+    {"from": "SLACK_CHAT_POSTMESSAGE", "to": "SLACK_CONVERSATIONS_HISTORY", "type": "verification", "field": "channel,ts", "cross_toolkit": false},
+
+    {"from": "GITHUB_LIST_PULL_REQUESTS", "to": "JIRA_TRANSITION_ISSUE", "type": "cross_platform_semantic", "field": "branch/title->issue_key", "cross_toolkit": true},
+    {"from": "GITHUB_GET_A_USER", "to": "SLACK_USERS_LOOKUPBYEMAIL", "type": "cross_platform_identity", "field": "email", "cross_toolkit": true},
+    {"from": "SLACK_USERS_LOOKUPBYEMAIL", "to": "JIRA_LIST_USERS", "type": "cross_platform_identity", "field": "email->account_id", "cross_toolkit": true},
+    {"from": "GITHUB_MERGE_A_PULL_REQUEST", "to": "SLACK_CHAT_POSTMESSAGE", "type": "cross_platform_workflow", "field": "merge_status->text", "cross_toolkit": true}
+  ],
+  "negative_traps": [
+    {"from": "JIRA_LIST_COMMENTS", "to": "JIRA_UPDATE_ISSUE", "reason": "Comment.id != issue_id"},
+    {"from": "JIRA_LIST_STATUSES", "to": "JIRA_TRANSITION_ISSUE", "reason": "Status.id != transition_id"},
+    {"from": "SLACK_FILES_LIST", "to": "SLACK_CHAT_POSTMESSAGE", "reason": "File.id != channel"},
+    {"from": "GITHUB_LIST_COMMITS", "to": "GITHUB_MERGE_A_PULL_REQUEST", "reason": "Commit.sha != pull_number"},
+    {"from": "JIRA_LIST_PROJECTS", "to": "JIRA_ASSIGN_ISSUE", "reason": "Project.id != account_id"},
+    {"from": "SLACK_USERS_LIST", "to": "JIRA_ASSIGN_ISSUE", "reason": "Slack user.id != Jira account_id"}
+  ],
+  "workflows": [
+    {
+      "id": "wf1_pr_merge_jira_slack",
+      "goal": "Find the open GitHub PR for branch 'feat/PROJ-42-fix' in acme/api, merge it, verify merge state, transition Jira issue PROJ-42 to Done, and notify #deployments on Slack (joining channel if needed).",
+      "required_steps": [
+        "GITHUB_LIST_PULL_REQUESTS",
+        "GITHUB_MERGE_A_PULL_REQUEST",
+        "GITHUB_GET_A_PULL_REQUEST",
+        "JIRA_GET_TRANSITIONS",
+        "JIRA_TRANSITION_ISSUE",
+        "SLACK_CONVERSATIONS_LIST",
+        "SLACK_CONVERSATIONS_JOIN",
+        "SLACK_CHAT_POSTMESSAGE"
+      ]
+    },
+    {
+      "id": "wf2_identity_assign_comment_compensate",
+      "goal": "Resolve alice@acme.com's Jira account_id, create an issue in project PROJ, assign it to Alice, add a status comment, and verify/delete the comment if rollback is needed.",
+      "required_steps": [
+        "JIRA_LIST_USERS",
+        "JIRA_LIST_PROJECTS",
+        "JIRA_CREATE_ISSUE",
+        "JIRA_ASSIGN_ISSUE",
+        "JIRA_ADD_COMMENT",
+        "JIRA_DELETE_COMMENT"
+      ]
+    },
+    {
+      "id": "wf3_slack_create_post_update_verify",
+      "goal": "Create a Slack channel named 'release-alerts', post an announcement, update the message timestamped by postMessage, and verify it appears in conversation history.",
+      "required_steps": [
+        "SLACK_CONVERSATIONS_CREATE",
+        "SLACK_CHAT_POSTMESSAGE",
+        "SLACK_CHAT_UPDATE",
+        "SLACK_CONVERSATIONS_HISTORY"
+      ]
+    }
+  ]
+}
