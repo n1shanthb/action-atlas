@@ -1,0 +1,236 @@
+{
+  "routes": [
+    {
+      "title": "Getting started",
+      "href": "/getting-started",
+      "file": "docs/getting-started.md"
+    },
+    {
+      "title": "Why use pgroll",
+      "href": "/why-use-pgroll",
+      "file": "docs/why-use-pgroll.md"
+    },
+    {
+      "title": "Installation",
+      "href": "/installation",
+      "file": "docs/install-pgroll.md"
+    },
+    {
+      "title": "Concepts",
+      "href": "/concepts",
+      "file": "docs/concepts.md"
+    },
+    {
+      "title": "Tutorial",
+      "href": "/tutorial",
+      "file": "docs/tutorial.md"
+    },
+    {
+      "title": "Guides",
+      "href": "/guides",
+      "file": "docs/guides/README.md",
+      "noLink": true,
+      "items": [
+        {
+          "title": "Integrate pgroll into your project",
+          "href": "/guides/clientapps",
+          "file": "docs/guides/clientapps.mdx"
+        },
+        {
+          "title": "Use pgroll with ORMs",
+          "href": "/guides/orms",
+          "file": "docs/guides/orms.mdx"
+        },
+        {
+          "title": "Writing up and down migrations",
+          "href": "/guides/updown",
+          "file": "docs/guides/updown.mdx"
+        }
+      ]
+    },
+
+    {
+      "title": "Command-line interface",
+      "href": "/cli",
+      "file": "docs/cli/README.md",
+      "items": [
+        {
+          "title": "Init",
+          "href": "/cli/init",
+          "file": "docs/cli/init.mdx"
+        },
+        {
+          "title": "Start",
+          "href": "/cli/start",
+          "file": "docs/cli/start.mdx"
+        },
+        {
+          "title": "Complete",
+          "href": "/cli/complete",
+          "file": "docs/cli/complete.mdx"
+        },
+        {
+          "title": "Rollback",
+          "href": "/cli/rollback",
+          "file": "docs/cli/rollback.mdx"
+        },
+        {
+          "title": "Create",
+          "href": "/cli/create",
+          "file": "docs/cli/create.mdx"
+        },
+        {
+          "title": "Status",
+          "href": "/cli/status",
+          "file": "docs/cli/status.mdx"
+        },
+        {
+          "title": "Migrate",
+          "href": "/cli/migrate",
+          "file": "docs/cli/migrate.mdx"
+        },
+        {
+          "title": "Latest",
+          "href": "/cli/latest",
+          "file": "docs/cli/latest.mdx"
+        },
+        {
+          "title": "Pull",
+          "href": "/cli/pull",
+          "file": "docs/cli/pull.mdx"
+        },
+        {
+          "title": "Convert",
+          "href": "/cli/convert",
+          "file": "docs/cli/convert.mdx"
+        }
+      ]
+    },
+    {
+      "title": "Operations",
+      "href": "/operations",
+      "file": "docs/operations/README.md",
+      "noLink": true,
+      "items": [
+        {
+          "title": "Add column",
+          "href": "/operations/add_column",
+          "file": "docs/operations/add_column.mdx"
+        },
+        {
+          "title": "Alter column",
+          "href": "/operations/alter_column",
+          "file": "docs/operations/alter_column/README.md",
+          "noLink": true,
+          "items": [
+            {
+              "title": "Change type",
+              "href": "/operations/alter_column/change_type",
+              "file": "docs/operations/alter_column/change_type.mdx"
+            },
+            {
+              "title": "Change default",
+              "href": "/operations/alter_column/change_default",
+              "file": "docs/operations/alter_column/change_default.mdx"
+            },
+            {
+              "title": "Change comment",
+              "href": "/operations/alter_column/change_comment",
+              "file": "docs/operations/alter_column/change_comment.mdx"
+            },
+            {
+              "title": "Add check constraint",
+              "href": "/operations/alter_column/add_check_constraint",
+              "file": "docs/operations/alter_column/add_check_constraint.mdx"
+            },
+            {
+              "title": "Add foreign key",
+              "href": "/operations/alter_column/add_foreign_key",
+              "file": "docs/operations/alter_column/add_foreign_key.mdx"
+            },
+            {
+              "title": "Add not null constraint",
+              "href": "/operations/alter_column/add_not_null_constraint",
+              "file": "docs/operations/alter_column/add_not_null_constraint.mdx"
+            },
+            {
+              "title": "Drop not null constraint",
+              "href": "/operations/alter_column/drop_not_null_constraint",
+              "file": "docs/operations/alter_column/drop_not_null_constraint.mdx"
+            },
+            {
+              "title": "Add unique constraint",
+              "href": "/operations/alter_column/add_unique_constraint",
+              "file": "docs/operations/alter_column/add_unique_constraint.mdx"
+            }
+          ]
+        },
+        {
+          "title": "Create index",
+          "href": "/operations/create_index",
+          "file": "docs/operations/create_index.mdx"
+        },
+        {
+          "title": "Create table",
+          "href": "/operations/create_table",
+          "file": "docs/operations/create_table.mdx"
+        },
+        {
+          "title": "Create constraint",
+          "href": "/operations/create_constraint",
+          "file": "docs/operations/create_constraint.mdx"
+        },
+        {
+          "title": "Drop column",
+          "href": "/operations/drop_column",
+          "file": "docs/operations/drop_column.mdx"
+        },
+        {
+          "title": "Drop constraint (deprecated)",
+          "href": "/operations/drop_constraint",
+          "file": "docs/operations/drop_constraint.mdx"
+        },
+        {
+          "title": "Drop multi column constraint",
+          "href": "/operations/drop_multi_column_constraint",
+          "file": "docs/operations/drop_multi_column_constraint.mdx"
+        },
+        {
+          "title": "Drop index",
+          "href": "/operations/drop_index",
+          "file": "docs/operations/drop_index.mdx"
+        },
+        {
+          "title": "Drop table",
+          "href": "/operations/drop_table",
+          "file": "docs/operations/drop_table.mdx"
+        },
+        {
+          "title": "Raw SQL",
+          "href": "/operations/raw_sql",
+          "file": "docs/operations/raw_sql.mdx"
+        },
+        {
+          "title": "Rename table",
+          "href": "/operations/rename_table",
+          "file": "docs/operations/rename_table.mdx"
+        },
+        {
+          "title": "Rename column",
+          "href": "/operations/rename_column",
+          "file": "docs/operations/rename_column.mdx"
+        },
+        {
+          "title": "Rename constraint",
+          "href": "/operations/rename_constraint",
+          "file": "docs/operations/rename_constraint.mdx"
+        },
+        {
+          "title": "Set replica identity (deprecated)",
+          "href": "/operations/set_replica_identity",
+          "file": "docs/operations/set_replica_identity.mdx"
+        }
+      ]
+    }
+  ]
+}

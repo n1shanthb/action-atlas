@@ -1,0 +1,7 @@
+operations:
+  - add_column:
+      table: reviews
+      column:
+        name: rating
+        type: text
+        default: "0"

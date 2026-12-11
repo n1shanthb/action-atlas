@@ -1,0 +1,8 @@
+operations:
+  - add_column:
+      table: library
+      up: (random() * 1000)::int
+      column:
+        name: value
+        type: int
+        default: (random() * 1000)::int

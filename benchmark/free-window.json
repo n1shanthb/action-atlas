@@ -1,0 +1,1 @@
+{"source": "https://subq.ai/contextmax", "endpoint": "https://api.subq.ai/v1/chat/completions", "model": "subq-savant-1.4", "verified_at_utc": "2026-12-11T10:06:07.826927+00:00", "free_until_utc": "2026-12-11T10:21:07.826927+00:00", "confirmed_no_charge_for_account": true, "max_calls": 2}

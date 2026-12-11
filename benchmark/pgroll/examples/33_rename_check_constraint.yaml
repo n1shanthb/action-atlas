@@ -1,0 +1,5 @@
+operations:
+  - rename_constraint:
+      table: people
+      from: name_length
+      to: name_length_check

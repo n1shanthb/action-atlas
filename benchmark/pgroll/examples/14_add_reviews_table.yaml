@@ -1,0 +1,14 @@
+operations:
+  - create_table:
+      name: reviews
+      columns:
+        - name: id
+          type: serial
+          pk: true
+        - name: username
+          type: text
+        - name: product
+          type: text
+        - name: review
+          type: text
+          nullable: true

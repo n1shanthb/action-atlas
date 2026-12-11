@@ -1,0 +1,5 @@
+operations:
+  - drop_column:
+      table: fruits
+      column: price
+      down: "0"

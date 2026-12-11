@@ -1,0 +1,8 @@
+operations:
+  - create_index:
+      name: idx_fruits_name
+      table: fruits
+      columns:
+        name: {}
+      method: hash
+      storage_parameters: fillfactor = 70

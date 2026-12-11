@@ -1,0 +1,7 @@
+operations:
+  - alter_column:
+      table: fruits
+      column: name
+      nullable: true
+      up: SELECT CASE WHEN name IS NULL THEN 'unknown fruit' ELSE name END
+      down: name

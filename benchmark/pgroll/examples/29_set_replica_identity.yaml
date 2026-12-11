@@ -1,0 +1,6 @@
+operations:
+  - set_replica_identity:
+      table: fruits
+      identity:
+        type: index
+        index: fruits_pkey

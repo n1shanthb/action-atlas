@@ -1,0 +1,7 @@
+operations:
+  - alter_column:
+      table: reviews
+      column: rating
+      type: integer
+      up: CAST(rating AS integer)
+      down: CAST(rating AS text)

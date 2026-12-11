@@ -1,0 +1,3 @@
+operations:
+  - drop_index:
+      name: idx_fruits_name
