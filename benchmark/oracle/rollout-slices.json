@@ -1,0 +1,8 @@
+{
+  "note": "Selected evidence only; the live prompt sees spans, not this note, test source, fixed code, prior logs or expected verdict.",
+  "paths": {
+    "pkg/migrations/op_change_type.go": [[16,32]],
+    "pkg/roll/execute.go": [[325,347]],
+    "pkg/backfill/backfill.go": [[39,72],[94,134]]
+  }
+}

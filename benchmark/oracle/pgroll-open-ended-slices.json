@@ -1,0 +1,10 @@
+{
+  "note": "Curated end-to-end pre-fix oracle slices for the two independently verified pgroll start-time bugs (backfill unquoted table name + rewriteCheckExpression substring replacement). No test files or fix commits included.",
+  "paths": {
+    "pkg/migrations/op_alter_column.go": [[1, 90]],
+    "pkg/roll/execute.go": [[335, 347]],
+    "pkg/backfill/backfill.go": [[39, 134]],
+    "pkg/migrations/duplicate.go": [[120, 180], [247, 258]],
+    "pkg/migrations/op_set_check.go": [[108, 118]]
+  }
+}
