@@ -1,0 +1,192 @@
+{
+  "arm": "strong_retrieval",
+  "corpus": "/home/bench/atlas-src",
+  "tier_bytes": 750000,
+  "universe_source_bytes": 749294,
+  "selected_source_bytes": 59982,
+  "prompt_bytes": 60556,
+  "prompt_sha256": "98473be4c188706a9974cfedee11caf96e0bc9acd760ca086e4174eeb1652a10",
+  "num_blocks": 30,
+  "sources": [
+    {
+      "path": "cmd/atlas/internal/cmdapi/schema.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "4c896cc73643823b4d09404dd2a78486150f466d36c12a3af7bda186f89185f0"
+    },
+    {
+      "path": "cmd/atlas/internal/migrate/ent/revision_create.go",
+      "start": 193,
+      "end": 240,
+      "sha256": "7ad77b7c9dbc8cf26bbf8b6f9cf32b1262468f6d35613e86431bf2bc3c65dee3"
+    },
+    {
+      "path": "cmd/atlas/internal/migrate/ent/revision_update.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "663d462a0751acb7d3e314bbd8176e83990f924b0a0105a5610b6d4b4ae1f373"
+    },
+    {
+      "path": "cmd/atlas/internal/migrate/ent/revision_update.go",
+      "start": 529,
+      "end": 576,
+      "sha256": "663d462a0751acb7d3e314bbd8176e83990f924b0a0105a5610b6d4b4ae1f373"
+    },
+    {
+      "path": "cmd/atlas/internal/sqlparse/sqliteparse/lexer.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "d49f37654ab8a7e6c6a026cb5862529e4fdeb1c745d3af595bb9fcd4a815efa1"
+    },
+    {
+      "path": "cmd/atlas/internal/sqlparse/sqliteparse/lexer.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "d49f37654ab8a7e6c6a026cb5862529e4fdeb1c745d3af595bb9fcd4a815efa1"
+    },
+    {
+      "path": "cmd/atlas/internal/sqlparse/sqliteparse/lexer.go",
+      "start": 97,
+      "end": 144,
+      "sha256": "d49f37654ab8a7e6c6a026cb5862529e4fdeb1c745d3af595bb9fcd4a815efa1"
+    },
+    {
+      "path": "cmd/atlas/internal/sqlparse/sqliteparse/lexer.go",
+      "start": 145,
+      "end": 192,
+      "sha256": "d49f37654ab8a7e6c6a026cb5862529e4fdeb1c745d3af595bb9fcd4a815efa1"
+    },
+    {
+      "path": "cmd/atlas/internal/sqlparse/myparse/myparse.go",
+      "start": 1,
+      "end": 30,
+      "sha256": "ad76ea0dc3b59a0e0e4b313b9d986bb157be69d33772b6e3e54bc8735012bb45"
+    },
+    {
+      "path": "cmd/atlas/internal/sqlparse/pgparse/pgparse.go",
+      "start": 1,
+      "end": 26,
+      "sha256": "88ae63710145e731d8df1291f903b1d5e4027e87e2f515234aa0670af5bd8cb9"
+    },
+    {
+      "path": "cmd/atlas/internal/sqlparse/sqliteparse/parser_base_listener.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "3b970e651bf845feaa652b79a89aba66fb39c268922fcf745c367a41aee57c09"
+    },
+    {
+      "path": "cmd/atlas/internal/sqlparse/sqliteparse/parser_base_listener.go",
+      "start": 49,
+      "end": 96,
+      "sha256": "3b970e651bf845feaa652b79a89aba66fb39c268922fcf745c367a41aee57c09"
+    },
+    {
+      "path": "cmd/atlas/internal/cmdapi/migrate.go",
+      "start": 289,
+      "end": 336,
+      "sha256": "6eb5ed71aaca523511577245461f7873a20af9530387aea8a224ff3e8dd2512a"
+    },
+    {
+      "path": "cmd/atlas/internal/cmdapi/migrate.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "6eb5ed71aaca523511577245461f7873a20af9530387aea8a224ff3e8dd2512a"
+    },
+    {
+      "path": "cmd/atlas/internal/cmdapi/migrate.go",
+      "start": 337,
+      "end": 384,
+      "sha256": "6eb5ed71aaca523511577245461f7873a20af9530387aea8a224ff3e8dd2512a"
+    },
+    {
+      "path": "cmd/atlas/internal/sqlparse/sqliteparse/lexer.go",
+      "start": 961,
+      "end": 1008,
+      "sha256": "d49f37654ab8a7e6c6a026cb5862529e4fdeb1c745d3af595bb9fcd4a815efa1"
+    },
+    {
+      "path": "cmd/atlas/internal/migrate/ent/hook/hook.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "1317a2c40ed14b705a656c37d6399859ade154cdd524c20153c6e8a8689a8519"
+    },
+    {
+      "path": "cmd/atlas/internal/cmdapi/project.go",
+      "start": 433,
+      "end": 480,
+      "sha256": "ac0c36fd84f9d0d3a738962815e4429c259369927cc1873e6e17e100c7529c57"
+    },
+    {
+      "path": "cmd/atlas/internal/sqlparse/sqliteparse/parser_base_listener.go",
+      "start": 577,
+      "end": 624,
+      "sha256": "3b970e651bf845feaa652b79a89aba66fb39c268922fcf745c367a41aee57c09"
+    },
+    {
+      "path": "cmd/atlas/internal/migrate/ent/migrate/migrate.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "3f13fc921caa9bc3047776cb55ac5cc98414ee76862ae2f27f13f1355877d5b4"
+    },
+    {
+      "path": "cmd/atlas/internal/cmdapi/migrate.go",
+      "start": 1201,
+      "end": 1248,
+      "sha256": "6eb5ed71aaca523511577245461f7873a20af9530387aea8a224ff3e8dd2512a"
+    },
+    {
+      "path": "cmd/atlas/internal/migratelint/lint.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "7cf756ab0a16d79736298df8a94479aa5043812f77ad1e031ab03442498425a4"
+    },
+    {
+      "path": "cmd/atlas/internal/migrate/migrate.go",
+      "start": 289,
+      "end": 336,
+      "sha256": "a1e502ccdaee559a331cc32ba05f684f25abdfdcb3ba8fa6c3e161619f95a49b"
+    },
+    {
+      "path": "cmd/atlas/internal/migrate/ent/ent.go",
+      "start": 241,
+      "end": 288,
+      "sha256": "825232957791e2a24a3507817e841edcc60e7ab605f0137cb5e7ba3b3ee3628b"
+    },
+    {
+      "path": "cmd/atlas/internal/sqlparse/sqliteparse/lexer.go",
+      "start": 1057,
+      "end": 1104,
+      "sha256": "d49f37654ab8a7e6c6a026cb5862529e4fdeb1c745d3af595bb9fcd4a815efa1"
+    },
+    {
+      "path": "cmd/atlas/internal/cmdapi/schema.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "4c896cc73643823b4d09404dd2a78486150f466d36c12a3af7bda186f89185f0"
+    },
+    {
+      "path": "cmd/atlas/internal/migrate/migrate.go",
+      "start": 1,
+      "end": 48,
+      "sha256": "a1e502ccdaee559a331cc32ba05f684f25abdfdcb3ba8fa6c3e161619f95a49b"
+    },
+    {
+      "path": "cmd/atlas/internal/cmdapi/schema.go",
+      "start": 577,
+      "end": 588,
+      "sha256": "4c896cc73643823b4d09404dd2a78486150f466d36c12a3af7bda186f89185f0"
+    },
+    {
+      "path": "cmd/atlas/internal/migrate/ent/revision_create.go",
+      "start": 1153,
+      "end": 1157,
+      "sha256": "7ad77b7c9dbc8cf26bbf8b6f9cf32b1262468f6d35613e86431bf2bc3c65dee3"
+    },
+    {
+      "path": "cmd/atlas/internal/cmdapi/cmdapi.go",
+      "start": 1249,
+      "end": 1254,
+      "sha256": "a606cbdc4d54d0eefc67222a93c3a40c48b6e438a69ce557729166df91ed5a56"
+    }
+  ]
+}

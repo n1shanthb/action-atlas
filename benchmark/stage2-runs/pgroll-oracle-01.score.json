@@ -1,0 +1,127 @@
+{
+  "candidate_count": 17,
+  "total_spans": 17,
+  "in_context_spans": 17,
+  "per_candidate": [
+    {
+      "id": "alter-column-table-missing",
+      "title": "alter_column against a missing table",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "alter-column-column-missing",
+      "title": "alter_column against a missing column",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "alter-column-duplicate-failure",
+      "title": "column duplication DDL failure",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "alter-column-up-trigger-failure",
+      "title": "up-trigger creation failure",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "alter-column-down-trigger-failure",
+      "title": "down-trigger creation failure",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "alter-column-suboperation-failure",
+      "title": "sub-operation Start failure",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "backfill-current-schema-query-error",
+      "title": "backfill cannot query current_schema()",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "backfill-estimate-scan-error",
+      "title": "backfill row-count estimate scan fails",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "backfill-full-count-query-error",
+      "title": "backfill full count query fails after zero estimate",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "backfill-batch-update-error",
+      "title": "backfill batch update fails",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "backfill-context-cancel",
+      "title": "backfill observes context cancellation during batch delay",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "perform-backfills-error-rollback",
+      "title": "backfill failure triggers rollout rollback and joined errors",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "duplicate-check-constraint-exec-error",
+      "title": "duplicated check constraint DDL fails with non-ignored error",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "duplicate-unique-index-error",
+      "title": "concurrent unique index creation fails",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "duplicate-foreign-key-exec-error",
+      "title": "duplicated foreign key DDL fails with non-ignored error",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "duplicate-index-exec-error",
+      "title": "duplicated index DDL fails",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "rewrite-check-expression-substring-corruption",
+      "title": "naive check-expression rewrite corrupts substrings",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    }
+  ],
+  "behavioral_verifier": "Pending independent execution"
+}

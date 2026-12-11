@@ -1,0 +1,148 @@
+{
+  "candidate_count": 20,
+  "total_spans": 0,
+  "in_context_spans": 0,
+  "per_candidate": [
+    {
+      "id": "start-blocked-by-active-migration",
+      "title": "Starting a migration while another is active",
+      "citations_valid": 0,
+      "citations_total": 0,
+      "cross_file": false
+    },
+    {
+      "id": "migrate-active-migration-is-noop-success",
+      "title": "migrate exits successfully when a migration is already active",
+      "citations_valid": 0,
+      "citations_total": 0,
+      "cross_file": false
+    },
+    {
+      "id": "migrate-directory-is-file",
+      "title": "migrate path exists but is not a directory",
+      "citations_valid": 0,
+      "citations_total": 0,
+      "cross_file": false
+    },
+    {
+      "id": "migrate-local-remote-history-mismatch",
+      "title": "Local migration directory order does not match remote history",
+      "citations_valid": 0,
+      "citations_total": 0,
+      "cross_file": false
+    },
+    {
+      "id": "start-operation-runtime-failure-rolls-back",
+      "title": "Runtime failure during operation Start triggers rollback",
+      "citations_valid": 0,
+      "citations_total": 0,
+      "cross_file": false
+    },
+    {
+      "id": "complete-operation-failure-leaves-active-state",
+      "title": "Failure during operation Complete leaves the migration active",
+      "citations_valid": 0,
+      "citations_total": 0,
+      "cross_file": false
+    },
+    {
+      "id": "complete-or-rollback-without-active-migration",
+      "title": "complete or rollback with no active migration",
+      "citations_valid": 0,
+      "citations_total": 0,
+      "cross_file": false
+    },
+    {
+      "id": "raw-sql-on-complete-with-down",
+      "title": "Raw SQL with onComplete and down is rejected",
+      "citations_valid": 0,
+      "citations_total": 0,
+      "cross_file": false
+    },
+    {
+      "id": "isolated-raw-sql-combined-with-other-operations",
+      "title": "Isolated raw SQL combined with another operation",
+      "citations_valid": 0,
+      "citations_total": 0,
+      "cross_file": false
+    },
+    {
+      "id": "add-column-not-null-no-default-no-up",
+      "title": "add_column is non-nullable without default or up",
+      "citations_valid": 0,
+      "citations_total": 0,
+      "cross_file": false
+    },
+    {
+      "id": "add-column-volatile-default-up-mismatch",
+      "title": "Volatile default cannot be added because up differs from default",
+      "citations_valid": 0,
+      "citations_total": 0,
+      "cross_file": false
+    },
+    {
+      "id": "alter-column-with-no-suboperation",
+      "title": "alter_column has no sub-operations",
+      "citations_valid": 0,
+      "citations_total": 0,
+      "cross_file": false
+    },
+    {
+      "id": "unique-index-concurrently-retries-exhausted",
+      "title": "Concurrent unique index creation exhausts retries on duplicate values",
+      "citations_valid": 0,
+      "citations_total": 0,
+      "cross_file": false
+    },
+    {
+      "id": "latest-local-empty-directory",
+      "title": "latest --local on an empty directory",
+      "citations_valid": 0,
+      "citations_total": 0,
+      "cross_file": false
+    },
+    {
+      "id": "latest-remote-no-migrations-applied",
+      "title": "latest against a database with no applied migrations",
+      "citations_valid": 0,
+      "citations_total": 0,
+      "cross_file": false
+    },
+    {
+      "id": "migration-file-unknown-field",
+      "title": "Unknown field in a migration file",
+      "citations_valid": 0,
+      "citations_total": 0,
+      "cross_file": false
+    },
+    {
+      "id": "migration-file-missing-operations",
+      "title": "Migration has no operations field",
+      "citations_valid": 0,
+      "citations_total": 0,
+      "cross_file": false
+    },
+    {
+      "id": "operation-object-with-multiple-keys",
+      "title": "Operation object contains more than one operation key",
+      "citations_valid": 0,
+      "citations_total": 0,
+      "cross_file": false
+    },
+    {
+      "id": "unknown-operation-name",
+      "title": "Unknown operation type in migration",
+      "citations_valid": 0,
+      "citations_total": 0,
+      "cross_file": false
+    },
+    {
+      "id": "command-requires-initialized-state",
+      "title": "State-using command run before pgroll init",
+      "citations_valid": 0,
+      "citations_total": 0,
+      "cross_file": false
+    }
+  ],
+  "behavioral_verifier": "Pending independent execution"
+}

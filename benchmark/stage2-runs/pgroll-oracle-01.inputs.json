@@ -1,0 +1,48 @@
+{
+  "arm": "oracle",
+  "corpus": "/mnt/e/avent/benchmark/pgroll",
+  "tier_bytes": 0,
+  "universe_source_bytes": 527672,
+  "selected_source_bytes": 11562,
+  "prompt_bytes": 12112,
+  "prompt_sha256": "638b73c81df541a563e54e68be92eb2a2a692e713976fee717782e1564f003e2",
+  "num_blocks": 6,
+  "sources": [
+    {
+      "path": "pkg/migrations/op_alter_column.go",
+      "start": 1,
+      "end": 90,
+      "sha256": "6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c"
+    },
+    {
+      "path": "pkg/roll/execute.go",
+      "start": 335,
+      "end": 347,
+      "sha256": "39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d"
+    },
+    {
+      "path": "pkg/backfill/backfill.go",
+      "start": 39,
+      "end": 134,
+      "sha256": "41eb63a35aefbba51aeb76c99823650d7517c466cf1e71f3d1d9705cd7f5315d"
+    },
+    {
+      "path": "pkg/migrations/duplicate.go",
+      "start": 120,
+      "end": 180,
+      "sha256": "91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2"
+    },
+    {
+      "path": "pkg/migrations/duplicate.go",
+      "start": 247,
+      "end": 258,
+      "sha256": "91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2"
+    },
+    {
+      "path": "pkg/migrations/op_set_check.go",
+      "start": 108,
+      "end": 118,
+      "sha256": "95828e2a6a4f36ca573fd953ea6bbfdbd2b7a618dda010aeac53eae3ddd5b1fe"
+    }
+  ]
+}

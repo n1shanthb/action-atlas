@@ -1,0 +1,148 @@
+{
+  "candidate_count": 20,
+  "total_spans": 24,
+  "in_context_spans": 24,
+  "per_candidate": [
+    {
+      "id": "roll-start-active-migration",
+      "title": "Start is rejected while another migration is active",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "roll-validation-failure-swallows-rollback-error",
+      "title": "Invalid migration attempts state rollback, but rollback failure is only printed",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "roll-before-start-hook-failure",
+      "title": "BeforeStartDDL hook failure aborts start",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "roll-latest-version-read-failure",
+      "title": "Start fails when latest version cannot be read",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "roll-schema-reread-failure",
+      "title": "Start fails when schema is reread after validation",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "roll-op-start-failure-rollback-succeeds",
+      "title": "Operation Start failure with successful rollback",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": false
+    },
+    {
+      "id": "roll-op-start-failure-rollback-fails",
+      "title": "Operation Start failure with failed rollback joins both errors",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": false
+    },
+    {
+      "id": "roll-ensure-view-sql-failure",
+      "title": "View creation SQL failure is returned raw",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "roll-backfill-failure-triggers-rollback",
+      "title": "Backfill failure attempts migration rollback",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "rollback-active-migration-read-failure",
+      "title": "Rollback fails when active migration cannot be read",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "rollback-drop-version-schema-failure",
+      "title": "Rollback aborts if version schema drop fails",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "rollback-operation-failure",
+      "title": "Rollback aborts on first failing operation rollback",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "rollback-state-finalization-failure",
+      "title": "Rollback fails after operations when state rollback fails",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "drop-constraint-start-missing-table-or-column",
+      "title": "Drop constraint Start fails on missing table or constraint column",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "alter-column-rollback-passes-nil-schema",
+      "title": "Alter column rollback passes nil schema to sub-operations",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "drop-multicolumn-constraint-repeated-backfill-drop",
+      "title": "Multi-column constraint completion/rollback drops the backfill column once per column",
+      "citations_valid": 3,
+      "citations_total": 3,
+      "cross_file": false
+    },
+    {
+      "id": "drop-multicolumn-constraint-missing-down",
+      "title": "Multi-column constraint validation rejects missing per-column down migration",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "drop-column-rollback-nil-table-panic",
+      "title": "Drop column rollback can panic when table is absent from schema",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "add-generated-column-unsupported",
+      "title": "Adding a generated column to an existing table is rejected",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "duplicate-default-non-datatype-error",
+      "title": "Duplicated default returns errors other than data type mismatch",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    }
+  ],
+  "behavioral_verifier": "Pending independent execution"
+}

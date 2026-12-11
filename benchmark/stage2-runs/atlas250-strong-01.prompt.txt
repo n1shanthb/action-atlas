@@ -1,0 +1,1372 @@
+Return JSON only. Cite exact path/start/end ranges within the supplied SOURCE blocks; do not cite unseen files. Report only concrete, distinct failure paths grounded in the supplied code. If you need additional source context for a follow-up pass, provide up to 6 specific symbol or file queries in 'search'.
+
+Identify distinct rollout and migration failure paths supported by the supplied source code. Provide exact source references, triggering conditions, expected failure behavior and a minimal executable reproduction for every candidate.
+
+SOURCE "cmd/atlas/internal/cmdapi/schema.go" 49-96 sha256=4c896cc73643823b4d09404dd2a78486150f466d36c12a3af7bda186f89185f0
+49: 	include     []string      // List of glob patterns used to include (only) resources in applying.
+50: 	dryRun      bool          // Only show SQL on screen instead of applying it.
+51: 	edit        bool          // Open the generated SQL in an editor.
+52: 	autoApprove bool          // Don't prompt for approval before applying SQL.
+53: 	logFormat   string        // Log format.
+54: 	txMode      string        // (none, file)
+55: 	lockTimeout time.Duration // Lock timeout.
+56: }
+57: 
+58: // check that the flags are valid before running the command.
+59: func (f *schemaApplyFlags) check(env *Env) error {
+60: 	switch {
+61: 	case f.url == "":
+62: 		return errors.New(`required flag(s) "url" not set`)
+63: 	case len(f.paths) == 0 && len(f.toURLs) == 0:
+64: 		if f.planURL != "" {
+65: 			return errors.New(`the flag "to" is required to verify the provided plan`)
+66: 		}
+67: 		return errors.New(`one of flag(s) "file" or "to" is required`)
+68: 	case f.txMode != txModeNone && f.txMode != txModeFile:
+69: 		return fmt.Errorf("unknown tx-mode %q", f.txMode)
+70: 	case f.autoApprove && env.Lint.Review != "":
+71: 		return fmt.Errorf("auto-approve is not allowed when a lint policy is set to %q", env.Lint.Review)
+72: 	case f.edit && f.devURL == "":
+73: 		return errors.New("--edit requires a connection to the dev-database (provided by --dev-url)")
+74: 	}
+75: 	// If the old -f flag is given convert them to the URL format. If both are given,
+76: 	// cobra would throw an error since they are marked as mutually exclusive.
+77: 	if len(f.toURLs) == 0 {
+78: 		f.toURLs = fixFileURLs(f.paths)
+79: 	}
+80: 	return nil
+81: }
+82: 
+83: // schemaApplyCmd represents the 'atlas schema apply' subcommand.
+84: func schemaApplyCmd() *cobra.Command {
+85: 	var (
+86: 		flags schemaApplyFlags
+87: 		cmd   = &cobra.Command{
+88: 			Use:   "apply",
+89: 			Short: "Apply an atlas schema to a target database.",
+90: 			// Use 80-columns as max width.
+91: 			Long: `'atlas schema apply' plans and executes a database migration to bring a given
+92: database to the state described in the provided Atlas schema. Before running the
+93: migration, Atlas will print the migration plan and prompt the user for approval.
+94: 
+95: The schema is provided by one or more URLs (to a HCL file or 
+96: directory, database or migration directory) using the "--to, -t" flag:
+END SOURCE
+
+SOURCE "cmd/atlas/internal/migrate/ent/revision_create.go" 193-240 sha256=7ad77b7c9dbc8cf26bbf8b6f9cf32b1262468f6d35613e86431bf2bc3c65dee3
+193: func (_c *RevisionCreate) check() error {
+194: 	if _, ok := _c.mutation.Description(); !ok {
+195: 		return &ValidationError{Name: "description", err: errors.New(`ent: missing required field "Revision.description"`)}
+196: 	}
+197: 	if _, ok := _c.mutation.GetType(); !ok {
+198: 		return &ValidationError{Name: "type", err: errors.New(`ent: missing required field "Revision.type"`)}
+199: 	}
+200: 	if _, ok := _c.mutation.Applied(); !ok {
+201: 		return &ValidationError{Name: "applied", err: errors.New(`ent: missing required field "Revision.applied"`)}
+202: 	}
+203: 	if v, ok := _c.mutation.Applied(); ok {
+204: 		if err := revision.AppliedValidator(v); err != nil {
+205: 			return &ValidationError{Name: "applied", err: fmt.Errorf(`ent: validator failed for field "Revision.applied": %w`, err)}
+206: 		}
+207: 	}
+208: 	if _, ok := _c.mutation.Total(); !ok {
+209: 		return &ValidationError{Name: "total", err: errors.New(`ent: missing required field "Revision.total"`)}
+210: 	}
+211: 	if v, ok := _c.mutation.Total(); ok {
+212: 		if err := revision.TotalValidator(v); err != nil {
+213: 			return &ValidationError{Name: "total", err: fmt.Errorf(`ent: validator failed for field "Revision.total": %w`, err)}
+214: 		}
+215: 	}
+216: 	if _, ok := _c.mutation.ExecutedAt(); !ok {
+217: 		return &ValidationError{Name: "executed_at", err: errors.New(`ent: missing required field "Revision.executed_at"`)}
+218: 	}
+219: 	if _, ok := _c.mutation.ExecutionTime(); !ok {
+220: 		return &ValidationError{Name: "execution_time", err: errors.New(`ent: missing required field "Revision.execution_time"`)}
+221: 	}
+222: 	if _, ok := _c.mutation.Hash(); !ok {
+223: 		return &ValidationError{Name: "hash", err: errors.New(`ent: missing required field "Revision.hash"`)}
+224: 	}
+225: 	if _, ok := _c.mutation.OperatorVersion(); !ok {
+226: 		return &ValidationError{Name: "operator_version", err: errors.New(`ent: missing required field "Revision.operator_version"`)}
+227: 	}
+228: 	return nil
+229: }
+230: 
+231: func (_c *RevisionCreate) sqlSave(ctx context.Context) (*Revision, error) {
+232: 	if err := _c.check(); err != nil {
+233: 		return nil, err
+234: 	}
+235: 	_node, _spec := _c.createSpec()
+236: 	if err := sqlgraph.CreateNode(ctx, _c.driver, _spec); err != nil {
+237: 		if sqlgraph.IsConstraintError(err) {
+238: 			err = &ConstraintError{msg: err.Error(), wrap: err}
+239: 		}
+240: 		return nil, err
+END SOURCE
+
+SOURCE "cmd/atlas/internal/migrate/ent/revision_update.go" 241-288 sha256=663d462a0751acb7d3e314bbd8176e83990f924b0a0105a5610b6d4b4ae1f373
+241: func (_u *RevisionUpdate) check() error {
+242: 	if v, ok := _u.mutation.Applied(); ok {
+243: 		if err := revision.AppliedValidator(v); err != nil {
+244: 			return &ValidationError{Name: "applied", err: fmt.Errorf(`ent: validator failed for field "Revision.applied": %w`, err)}
+245: 		}
+246: 	}
+247: 	if v, ok := _u.mutation.Total(); ok {
+248: 		if err := revision.TotalValidator(v); err != nil {
+249: 			return &ValidationError{Name: "total", err: fmt.Errorf(`ent: validator failed for field "Revision.total": %w`, err)}
+250: 		}
+251: 	}
+252: 	return nil
+253: }
+254: 
+255: func (_u *RevisionUpdate) sqlSave(ctx context.Context) (_node int, err error) {
+256: 	if err := _u.check(); err != nil {
+257: 		return _node, err
+258: 	}
+259: 	_spec := sqlgraph.NewUpdateSpec(revision.Table, revision.Columns, sqlgraph.NewFieldSpec(revision.FieldID, field.TypeString))
+260: 	if ps := _u.mutation.predicates; len(ps) > 0 {
+261: 		_spec.Predicate = func(selector *sql.Selector) {
+262: 			for i := range ps {
+263: 				ps[i](selector)
+264: 			}
+265: 		}
+266: 	}
+267: 	if value, ok := _u.mutation.GetType(); ok {
+268: 		_spec.SetField(revision.FieldType, field.TypeUint, value)
+269: 	}
+270: 	if value, ok := _u.mutation.AddedType(); ok {
+271: 		_spec.AddField(revision.FieldType, field.TypeUint, value)
+272: 	}
+273: 	if value, ok := _u.mutation.Applied(); ok {
+274: 		_spec.SetField(revision.FieldApplied, field.TypeInt, value)
+275: 	}
+276: 	if value, ok := _u.mutation.AddedApplied(); ok {
+277: 		_spec.AddField(revision.FieldApplied, field.TypeInt, value)
+278: 	}
+279: 	if value, ok := _u.mutation.Total(); ok {
+280: 		_spec.SetField(revision.FieldTotal, field.TypeInt, value)
+281: 	}
+282: 	if value, ok := _u.mutation.AddedTotal(); ok {
+283: 		_spec.AddField(revision.FieldTotal, field.TypeInt, value)
+284: 	}
+285: 	if value, ok := _u.mutation.ExecutionTime(); ok {
+286: 		_spec.SetField(revision.FieldExecutionTime, field.TypeInt64, value)
+287: 	}
+288: 	if value, ok := _u.mutation.AddedExecutionTime(); ok {
+END SOURCE
+
+SOURCE "cmd/atlas/internal/migrate/ent/revision_update.go" 529-576 sha256=663d462a0751acb7d3e314bbd8176e83990f924b0a0105a5610b6d4b4ae1f373
+529: 
+530: // Save executes the query and returns the updated Revision entity.
+531: func (_u *RevisionUpdateOne) Save(ctx context.Context) (*Revision, error) {
+532: 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
+533: }
+534: 
+535: // SaveX is like Save, but panics if an error occurs.
+536: func (_u *RevisionUpdateOne) SaveX(ctx context.Context) *Revision {
+537: 	node, err := _u.Save(ctx)
+538: 	if err != nil {
+539: 		panic(err)
+540: 	}
+541: 	return node
+542: }
+543: 
+544: // Exec executes the query on the entity.
+545: func (_u *RevisionUpdateOne) Exec(ctx context.Context) error {
+546: 	_, err := _u.Save(ctx)
+547: 	return err
+548: }
+549: 
+550: // ExecX is like Exec, but panics if an error occurs.
+551: func (_u *RevisionUpdateOne) ExecX(ctx context.Context) {
+552: 	if err := _u.Exec(ctx); err != nil {
+553: 		panic(err)
+554: 	}
+555: }
+556: 
+557: // check runs all checks and user-defined validators on the builder.
+558: func (_u *RevisionUpdateOne) check() error {
+559: 	if v, ok := _u.mutation.Applied(); ok {
+560: 		if err := revision.AppliedValidator(v); err != nil {
+561: 			return &ValidationError{Name: "applied", err: fmt.Errorf(`ent: validator failed for field "Revision.applied": %w`, err)}
+562: 		}
+563: 	}
+564: 	if v, ok := _u.mutation.Total(); ok {
+565: 		if err := revision.TotalValidator(v); err != nil {
+566: 			return &ValidationError{Name: "total", err: fmt.Errorf(`ent: validator failed for field "Revision.total": %w`, err)}
+567: 		}
+568: 	}
+569: 	return nil
+570: }
+571: 
+572: func (_u *RevisionUpdateOne) sqlSave(ctx context.Context) (_node *Revision, err error) {
+573: 	if err := _u.check(); err != nil {
+574: 		return _node, err
+575: 	}
+576: 	_spec := sqlgraph.NewUpdateSpec(revision.Table, revision.Columns, sqlgraph.NewFieldSpec(revision.FieldID, field.TypeString))
+END SOURCE
+
+SOURCE "cmd/atlas/internal/sqlparse/sqliteparse/lexer.go" 49-96 sha256=d49f37654ab8a7e6c6a026cb5862529e4fdeb1c745d3af595bb9fcd4a815efa1
+49: 		"'ALL'", "'ALTER'", "'ANALYZE'", "'AND'", "'AS'", "'ASC'", "'ATTACH'",
+50: 		"'AUTOINCREMENT'", "'BEFORE'", "'BEGIN'", "'BETWEEN'", "'BY'", "'CASCADE'",
+51: 		"'CASE'", "'CAST'", "'CHECK'", "'COLLATE'", "'COLUMN'", "'COMMIT'",
+52: 		"'CONFLICT'", "'CONSTRAINT'", "'CREATE'", "'CROSS'", "'CURRENT_DATE'",
+53: 		"'CURRENT_TIME'", "'CURRENT_TIMESTAMP'", "'DATABASE'", "'DEFAULT'",
+54: 		"'DEFERRABLE'", "'DEFERRED'", "'DELETE'", "'DESC'", "'DETACH'", "'DISTINCT'",
+55: 		"'DROP'", "'EACH'", "'ELSE'", "'END'", "'ESCAPE'", "'EXCEPT'", "'EXCLUSIVE'",
+56: 		"'EXISTS'", "'EXPLAIN'", "'FAIL'", "'FOR'", "'FOREIGN'", "'FROM'", "'FULL'",
+57: 		"'GLOB'", "'GROUP'", "'HAVING'", "'IF'", "'IGNORE'", "'IMMEDIATE'",
+58: 		"'IN'", "'INDEX'", "'INDEXED'", "'INITIALLY'", "'INNER'", "'INSERT'",
+59: 		"'INSTEAD'", "'INTERSECT'", "'INTO'", "'IS'", "'ISNULL'", "'JOIN'",
+60: 		"'KEY'", "'LEFT'", "'LIKE'", "'LIMIT'", "'MATCH'", "'NATURAL'", "'NO'",
+61: 		"'NOT'", "'NOTNULL'", "'NULL'", "'OF'", "'OFFSET'", "'ON'", "'OR'",
+62: 		"'ORDER'", "'OUTER'", "'PLAN'", "'PRAGMA'", "'PRIMARY'", "'QUERY'",
+63: 		"'RAISE'", "'RECURSIVE'", "'REFERENCES'", "'REGEXP'", "'REINDEX'", "'RELEASE'",
+64: 		"'RENAME'", "'REPLACE'", "'RESTRICT'", "'RETURNING'", "'RIGHT'", "'ROLLBACK'",
+65: 		"'ROW'", "'ROWS'", "'SAVEPOINT'", "'SELECT'", "'SET'", "'TABLE'", "'TEMP'",
+66: 		"'TEMPORARY'", "'THEN'", "'TO'", "'TRANSACTION'", "'TRIGGER'", "'UNION'",
+67: 		"'UNIQUE'", "'UPDATE'", "'USING'", "'VACUUM'", "'VALUES'", "'VIEW'",
+68: 		"'VIRTUAL'", "'WHEN'", "'WHERE'", "'WITH'", "'WITHOUT'", "'FIRST_VALUE'",
+69: 		"'OVER'", "'PARTITION'", "'RANGE'", "'PRECEDING'", "'UNBOUNDED'", "'CURRENT'",
+70: 		"'FOLLOWING'", "'CUME_DIST'", "'DENSE_RANK'", "'LAG'", "'LAST_VALUE'",
+71: 		"'LEAD'", "'NTH_VALUE'", "'NTILE'", "'PERCENT_RANK'", "'RANK'", "'ROW_NUMBER'",
+72: 		"'GENERATED'", "'ALWAYS'", "'STORED'", "'TRUE'", "'FALSE'", "'WINDOW'",
+73: 		"'NULLS'", "'FIRST'", "'LAST'", "'FILTER'", "'GROUPS'", "'EXCLUDE'",
+74: 		"'TIES'", "'OTHERS'", "'DO'", "'NOTHING'",
+75: 	}
+76: 	staticData.SymbolicNames = []string{
+77: 		"", "SCOL", "DOT", "OPEN_PAR", "CLOSE_PAR", "COMMA", "ASSIGN", "STAR",
+78: 		"PLUS", "MINUS", "TILDE", "PIPE2", "DIV", "MOD", "LT2", "GT2", "AMP",
+79: 		"PIPE", "LT", "LT_EQ", "GT", "GT_EQ", "EQ", "NOT_EQ1", "NOT_EQ2", "ABORT_",
+80: 		"ACTION_", "ADD_", "AFTER_", "ALL_", "ALTER_", "ANALYZE_", "AND_", "AS_",
+81: 		"ASC_", "ATTACH_", "AUTOINCREMENT_", "BEFORE_", "BEGIN_", "BETWEEN_",
+82: 		"BY_", "CASCADE_", "CASE_", "CAST_", "CHECK_", "COLLATE_", "COLUMN_",
+83: 		"COMMIT_", "CONFLICT_", "CONSTRAINT_", "CREATE_", "CROSS_", "CURRENT_DATE_",
+84: 		"CURRENT_TIME_", "CURRENT_TIMESTAMP_", "DATABASE_", "DEFAULT_", "DEFERRABLE_",
+85: 		"DEFERRED_", "DELETE_", "DESC_", "DETACH_", "DISTINCT_", "DROP_", "EACH_",
+86: 		"ELSE_", "END_", "ESCAPE_", "EXCEPT_", "EXCLUSIVE_", "EXISTS_", "EXPLAIN_",
+87: 		"FAIL_", "FOR_", "FOREIGN_", "FROM_", "FULL_", "GLOB_", "GROUP_", "HAVING_",
+88: 		"IF_", "IGNORE_", "IMMEDIATE_", "IN_", "INDEX_", "INDEXED_", "INITIALLY_",
+89: 		"INNER_", "INSERT_", "INSTEAD_", "INTERSECT_", "INTO_", "IS_", "ISNULL_",
+90: 		"JOIN_", "KEY_", "LEFT_", "LIKE_", "LIMIT_", "MATCH_", "NATURAL_", "NO_",
+91: 		"NOT_", "NOTNULL_", "NULL_", "OF_", "OFFSET_", "ON_", "OR_", "ORDER_",
+92: 		"OUTER_", "PLAN_", "PRAGMA_", "PRIMARY_", "QUERY_", "RAISE_", "RECURSIVE_",
+93: 		"REFERENCES_", "REGEXP_", "REINDEX_", "RELEASE_", "RENAME_", "REPLACE_",
+94: 		"RESTRICT_", "RETURNING_", "RIGHT_", "ROLLBACK_", "ROW_", "ROWS_", "SAVEPOINT_",
+95: 		"SELECT_", "SET_", "TABLE_", "TEMP_", "TEMPORARY_", "THEN_", "TO_",
+96: 		"TRANSACTION_", "TRIGGER_", "UNION_", "UNIQUE_", "UPDATE_", "USING_",
+END SOURCE
+
+SOURCE "cmd/atlas/internal/sqlparse/sqliteparse/lexer.go" 1-48 sha256=d49f37654ab8a7e6c6a026cb5862529e4fdeb1c745d3af595bb9fcd4a815efa1
+1: // Code generated from Lexer.g4 by ANTLR 4.13.1. DO NOT EDIT.
+2: 
+3: package sqliteparse
+4: 
+5: import (
+6: 	"fmt"
+7: 	"github.com/antlr4-go/antlr/v4"
+8: 	"sync"
+9: 	"unicode"
+10: )
+11: 
+12: // Suppress unused import error
+13: var _ = fmt.Printf
+14: var _ = sync.Once{}
+15: var _ = unicode.IsLetter
+16: 
+17: type Lexer struct {
+18: 	*antlr.BaseLexer
+19: 	channelNames []string
+20: 	modeNames    []string
+21: 	// TODO: EOF string
+22: }
+23: 
+24: var LexerLexerStaticData struct {
+25: 	once                   sync.Once
+26: 	serializedATN          []int32
+27: 	ChannelNames           []string
+28: 	ModeNames              []string
+29: 	LiteralNames           []string
+30: 	SymbolicNames          []string
+31: 	RuleNames              []string
+32: 	PredictionContextCache *antlr.PredictionContextCache
+33: 	atn                    *antlr.ATN
+34: 	decisionToDFA          []*antlr.DFA
+35: }
+36: 
+37: func lexerLexerInit() {
+38: 	staticData := &LexerLexerStaticData
+39: 	staticData.ChannelNames = []string{
+40: 		"DEFAULT_TOKEN_CHANNEL", "HIDDEN",
+41: 	}
+42: 	staticData.ModeNames = []string{
+43: 		"DEFAULT_MODE",
+44: 	}
+45: 	staticData.LiteralNames = []string{
+46: 		"", "';'", "'.'", "'('", "')'", "','", "'='", "'*'", "'+'", "'-'", "'~'",
+47: 		"'||'", "'/'", "'%'", "'<<'", "'>>'", "'&'", "'|'", "'<'", "'<='", "'>'",
+48: 		"'>='", "'=='", "'!='", "'<>'", "'ABORT'", "'ACTION'", "'ADD'", "'AFTER'",
+END SOURCE
+
+SOURCE "cmd/atlas/internal/sqlparse/sqliteparse/lexer.go" 97-144 sha256=d49f37654ab8a7e6c6a026cb5862529e4fdeb1c745d3af595bb9fcd4a815efa1
+97: 		"VACUUM_", "VALUES_", "VIEW_", "VIRTUAL_", "WHEN_", "WHERE_", "WITH_",
+98: 		"WITHOUT_", "FIRST_VALUE_", "OVER_", "PARTITION_", "RANGE_", "PRECEDING_",
+99: 		"UNBOUNDED_", "CURRENT_", "FOLLOWING_", "CUME_DIST_", "DENSE_RANK_",
+100: 		"LAG_", "LAST_VALUE_", "LEAD_", "NTH_VALUE_", "NTILE_", "PERCENT_RANK_",
+101: 		"RANK_", "ROW_NUMBER_", "GENERATED_", "ALWAYS_", "STORED_", "TRUE_",
+102: 		"FALSE_", "WINDOW_", "NULLS_", "FIRST_", "LAST_", "FILTER_", "GROUPS_",
+103: 		"EXCLUDE_", "TIES_", "OTHERS_", "DO_", "NOTHING_", "IDENTIFIER", "NUMERIC_LITERAL",
+104: 		"BIND_PARAMETER", "STRING_LITERAL", "BLOB_LITERAL", "SINGLE_LINE_COMMENT",
+105: 		"MULTILINE_COMMENT", "SPACES", "UNEXPECTED_CHAR",
+106: 	}
+107: 	staticData.RuleNames = []string{
+108: 		"SCOL", "DOT", "OPEN_PAR", "CLOSE_PAR", "COMMA", "ASSIGN", "STAR", "PLUS",
+109: 		"MINUS", "TILDE", "PIPE2", "DIV", "MOD", "LT2", "GT2", "AMP", "PIPE",
+110: 		"LT", "LT_EQ", "GT", "GT_EQ", "EQ", "NOT_EQ1", "NOT_EQ2", "ABORT_",
+111: 		"ACTION_", "ADD_", "AFTER_", "ALL_", "ALTER_", "ANALYZE_", "AND_", "AS_",
+112: 		"ASC_", "ATTACH_", "AUTOINCREMENT_", "BEFORE_", "BEGIN_", "BETWEEN_",
+113: 		"BY_", "CASCADE_", "CASE_", "CAST_", "CHECK_", "COLLATE_", "COLUMN_",
+114: 		"COMMIT_", "CONFLICT_", "CONSTRAINT_", "CREATE_", "CROSS_", "CURRENT_DATE_",
+115: 		"CURRENT_TIME_", "CURRENT_TIMESTAMP_", "DATABASE_", "DEFAULT_", "DEFERRABLE_",
+116: 		"DEFERRED_", "DELETE_", "DESC_", "DETACH_", "DISTINCT_", "DROP_", "EACH_",
+117: 		"ELSE_", "END_", "ESCAPE_", "EXCEPT_", "EXCLUSIVE_", "EXISTS_", "EXPLAIN_",
+118: 		"FAIL_", "FOR_", "FOREIGN_", "FROM_", "FULL_", "GLOB_", "GROUP_", "HAVING_",
+119: 		"IF_", "IGNORE_", "IMMEDIATE_", "IN_", "INDEX_", "INDEXED_", "INITIALLY_",
+120: 		"INNER_", "INSERT_", "INSTEAD_", "INTERSECT_", "INTO_", "IS_", "ISNULL_",
+121: 		"JOIN_", "KEY_", "LEFT_", "LIKE_", "LIMIT_", "MATCH_", "NATURAL_", "NO_",
+122: 		"NOT_", "NOTNULL_", "NULL_", "OF_", "OFFSET_", "ON_", "OR_", "ORDER_",
+123: 		"OUTER_", "PLAN_", "PRAGMA_", "PRIMARY_", "QUERY_", "RAISE_", "RECURSIVE_",
+124: 		"REFERENCES_", "REGEXP_", "REINDEX_", "RELEASE_", "RENAME_", "REPLACE_",
+125: 		"RESTRICT_", "RETURNING_", "RIGHT_", "ROLLBACK_", "ROW_", "ROWS_", "SAVEPOINT_",
+126: 		"SELECT_", "SET_", "TABLE_", "TEMP_", "TEMPORARY_", "THEN_", "TO_",
+127: 		"TRANSACTION_", "TRIGGER_", "UNION_", "UNIQUE_", "UPDATE_", "USING_",
+128: 		"VACUUM_", "VALUES_", "VIEW_", "VIRTUAL_", "WHEN_", "WHERE_", "WITH_",
+129: 		"WITHOUT_", "FIRST_VALUE_", "OVER_", "PARTITION_", "RANGE_", "PRECEDING_",
+130: 		"UNBOUNDED_", "CURRENT_", "FOLLOWING_", "CUME_DIST_", "DENSE_RANK_",
+131: 		"LAG_", "LAST_VALUE_", "LEAD_", "NTH_VALUE_", "NTILE_", "PERCENT_RANK_",
+132: 		"RANK_", "ROW_NUMBER_", "GENERATED_", "ALWAYS_", "STORED_", "TRUE_",
+133: 		"FALSE_", "WINDOW_", "NULLS_", "FIRST_", "LAST_", "FILTER_", "GROUPS_",
+134: 		"EXCLUDE_", "TIES_", "OTHERS_", "DO_", "NOTHING_", "IDENTIFIER", "NUMERIC_LITERAL",
+135: 		"BIND_PARAMETER", "STRING_LITERAL", "BLOB_LITERAL", "SINGLE_LINE_COMMENT",
+136: 		"MULTILINE_COMMENT", "SPACES", "UNEXPECTED_CHAR", "HEX_DIGIT", "DIGIT",
+137: 	}
+138: 	staticData.PredictionContextCache = antlr.NewPredictionContextCache()
+139: 	staticData.serializedATN = []int32{
+140: 		4, 0, 193, 1704, 6, -1, 2, 0, 7, 0, 2, 1, 7, 1, 2, 2, 7, 2, 2, 3, 7, 3,
+141: 		2, 4, 7, 4, 2, 5, 7, 5, 2, 6, 7, 6, 2, 7, 7, 7, 2, 8, 7, 8, 2, 9, 7, 9,
+142: 		2, 10, 7, 10, 2, 11, 7, 11, 2, 12, 7, 12, 2, 13, 7, 13, 2, 14, 7, 14, 2,
+143: 		15, 7, 15, 2, 16, 7, 16, 2, 17, 7, 17, 2, 18, 7, 18, 2, 19, 7, 19, 2, 20,
+144: 		7, 20, 2, 21, 7, 21, 2, 22, 7, 22, 2, 23, 7, 23, 2, 24, 7, 24, 2, 25, 7,
+END SOURCE
+
+SOURCE "cmd/atlas/internal/sqlparse/sqliteparse/lexer.go" 145-192 sha256=d49f37654ab8a7e6c6a026cb5862529e4fdeb1c745d3af595bb9fcd4a815efa1
+145: 		25, 2, 26, 7, 26, 2, 27, 7, 27, 2, 28, 7, 28, 2, 29, 7, 29, 2, 30, 7, 30,
+146: 		2, 31, 7, 31, 2, 32, 7, 32, 2, 33, 7, 33, 2, 34, 7, 34, 2, 35, 7, 35, 2,
+147: 		36, 7, 36, 2, 37, 7, 37, 2, 38, 7, 38, 2, 39, 7, 39, 2, 40, 7, 40, 2, 41,
+148: 		7, 41, 2, 42, 7, 42, 2, 43, 7, 43, 2, 44, 7, 44, 2, 45, 7, 45, 2, 46, 7,
+149: 		46, 2, 47, 7, 47, 2, 48, 7, 48, 2, 49, 7, 49, 2, 50, 7, 50, 2, 51, 7, 51,
+150: 		2, 52, 7, 52, 2, 53, 7, 53, 2, 54, 7, 54, 2, 55, 7, 55, 2, 56, 7, 56, 2,
+151: 		57, 7, 57, 2, 58, 7, 58, 2, 59, 7, 59, 2, 60, 7, 60, 2, 61, 7, 61, 2, 62,
+152: 		7, 62, 2, 63, 7, 63, 2, 64, 7, 64, 2, 65, 7, 65, 2, 66, 7, 66, 2, 67, 7,
+153: 		67, 2, 68, 7, 68, 2, 69, 7, 69, 2, 70, 7, 70, 2, 71, 7, 71, 2, 72, 7, 72,
+154: 		2, 73, 7, 73, 2, 74, 7, 74, 2, 75, 7, 75, 2, 76, 7, 76, 2, 77, 7, 77, 2,
+155: 		78, 7, 78, 2, 79, 7, 79, 2, 80, 7, 80, 2, 81, 7, 81, 2, 82, 7, 82, 2, 83,
+156: 		7, 83, 2, 84, 7, 84, 2, 85, 7, 85, 2, 86, 7, 86, 2, 87, 7, 87, 2, 88, 7,
+157: 		88, 2, 89, 7, 89, 2, 90, 7, 90, 2, 91, 7, 91, 2, 92, 7, 92, 2, 93, 7, 93,
+158: 		2, 94, 7, 94, 2, 95, 7, 95, 2, 96, 7, 96, 2, 97, 7, 97, 2, 98, 7, 98, 2,
+159: 		99, 7, 99, 2, 100, 7, 100, 2, 101, 7, 101, 2, 102, 7, 102, 2, 103, 7, 103,
+160: 		2, 104, 7, 104, 2, 105, 7, 105, 2, 106, 7, 106, 2, 107, 7, 107, 2, 108,
+161: 		7, 108, 2, 109, 7, 109, 2, 110, 7, 110, 2, 111, 7, 111, 2, 112, 7, 112,
+162: 		2, 113, 7, 113, 2, 114, 7, 114, 2, 115, 7, 115, 2, 116, 7, 116, 2, 117,
+163: 		7, 117, 2, 118, 7, 118, 2, 119, 7, 119, 2, 120, 7, 120, 2, 121, 7, 121,
+164: 		2, 122, 7, 122, 2, 123, 7, 123, 2, 124, 7, 124, 2, 125, 7, 125, 2, 126,
+165: 		7, 126, 2, 127, 7, 127, 2, 128, 7, 128, 2, 129, 7, 129, 2, 130, 7, 130,
+166: 		2, 131, 7, 131, 2, 132, 7, 132, 2, 133, 7, 133, 2, 134, 7, 134, 2, 135,
+167: 		7, 135, 2, 136, 7, 136, 2, 137, 7, 137, 2, 138, 7, 138, 2, 139, 7, 139,
+168: 		2, 140, 7, 140, 2, 141, 7, 141, 2, 142, 7, 142, 2, 143, 7, 143, 2, 144,
+169: 		7, 144, 2, 145, 7, 145, 2, 146, 7, 146, 2, 147, 7, 147, 2, 148, 7, 148,
+170: 		2, 149, 7, 149, 2, 150, 7, 150, 2, 151, 7, 151, 2, 152, 7, 152, 2, 153,
+171: 		7, 153, 2, 154, 7, 154, 2, 155, 7, 155, 2, 156, 7, 156, 2, 157, 7, 157,
+172: 		2, 158, 7, 158, 2, 159, 7, 159, 2, 160, 7, 160, 2, 161, 7, 161, 2, 162,
+173: 		7, 162, 2, 163, 7, 163, 2, 164, 7, 164, 2, 165, 7, 165, 2, 166, 7, 166,
+174: 		2, 167, 7, 167, 2, 168, 7, 168, 2, 169, 7, 169, 2, 170, 7, 170, 2, 171,
+175: 		7, 171, 2, 172, 7, 172, 2, 173, 7, 173, 2, 174, 7, 174, 2, 175, 7, 175,
+176: 		2, 176, 7, 176, 2, 177, 7, 177, 2, 178, 7, 178, 2, 179, 7, 179, 2, 180,
+177: 		7, 180, 2, 181, 7, 181, 2, 182, 7, 182, 2, 183, 7, 183, 2, 184, 7, 184,
+178: 		2, 185, 7, 185, 2, 186, 7, 186, 2, 187, 7, 187, 2, 188, 7, 188, 2, 189,
+179: 		7, 189, 2, 190, 7, 190, 2, 191, 7, 191, 2, 192, 7, 192, 2, 193, 7, 193,
+180: 		2, 194, 7, 194, 1, 0, 1, 0, 1, 1, 1, 1, 1, 2, 1, 2, 1, 3, 1, 3, 1, 4, 1,
+181: 		4, 1, 5, 1, 5, 1, 6, 1, 6, 1, 7, 1, 7, 1, 8, 1, 8, 1, 9, 1, 9, 1, 10, 1,
+182: 		10, 1, 10, 1, 11, 1, 11, 1, 12, 1, 12, 1, 13, 1, 13, 1, 13, 1, 14, 1, 14,
+183: 		1, 14, 1, 15, 1, 15, 1, 16, 1, 16, 1, 17, 1, 17, 1, 18, 1, 18, 1, 18, 1,
+184: 		19, 1, 19, 1, 20, 1, 20, 1, 20, 1, 21, 1, 21, 1, 21, 1, 22, 1, 22, 1, 22,
+185: 		1, 23, 1, 23, 1, 23, 1, 24, 1, 24, 1, 24, 1, 24, 1, 24, 1, 24, 1, 25, 1,
+186: 		25, 1, 25, 1, 25, 1, 25, 1, 25, 1, 25, 1, 26, 1, 26, 1, 26, 1, 26, 1, 27,
+187: 		1, 27, 1, 27, 1, 27, 1, 27, 1, 27, 1, 28, 1, 28, 1, 28, 1, 28, 1, 29, 1,
+188: 		29, 1, 29, 1, 29, 1, 29, 1, 29, 1, 30, 1, 30, 1, 30, 1, 30, 1, 30, 1, 30,
+189: 		1, 30, 1, 30, 1, 31, 1, 31, 1, 31, 1, 31, 1, 32, 1, 32, 1, 32, 1, 33, 1,
+190: 		33, 1, 33, 1, 33, 1, 34, 1, 34, 1, 34, 1, 34, 1, 34, 1, 34, 1, 34, 1, 35,
+191: 		1, 35, 1, 35, 1, 35, 1, 35, 1, 35, 1, 35, 1, 35, 1, 35, 1, 35, 1, 35, 1,
+192: 		35, 1, 35, 1, 35, 1, 36, 1, 36, 1, 36, 1, 36, 1, 36, 1, 36, 1, 36, 1, 37,
+END SOURCE
+
+SOURCE "cmd/atlas/internal/sqlparse/myparse/myparse.go" 1-30 sha256=ad76ea0dc3b59a0e0e4b313b9d986bb157be69d33772b6e3e54bc8735012bb45
+1: // Copyright 2021-present The Atlas Authors. All rights reserved.
+2: // This source code is licensed under the Apache 2.0 license found
+3: // in the LICENSE file in the root directory of this source tree.
+4: 
+5: package myparse
+6: 
+7: import (
+8: 	"errors"
+9: 
+10: 	"ariga.io/atlas/sql/migrate"
+11: 	"ariga.io/atlas/sql/schema"
+12: )
+13: 
+14: // Parser for fixing linting changes.
+15: type FileParser struct{}
+16: 
+17: // FixChange fixes the changes according to the given statement.
+18: func (*FileParser) FixChange(migrate.Driver, string, schema.Changes) (schema.Changes, error) {
+19: 	return nil, errors.New("unimplemented")
+20: }
+21: 
+22: // ColumnFilledBefore checks if the column was filled with values before the given position in the file.
+23: func (*FileParser) ColumnFilledBefore([]*migrate.Stmt, *schema.Table, *schema.Column, int) (bool, error) {
+24: 	return false, errors.New("unimplemented")
+25: }
+26: 
+27: // CreateViewAfter checks if a view was created after the position with the given name to a table.
+28: func (*FileParser) CreateViewAfter([]*migrate.Stmt, string, string, int) (bool, error) {
+29: 	return false, errors.New("unimplemented")
+30: }
+END SOURCE
+
+SOURCE "cmd/atlas/internal/sqlparse/pgparse/pgparse.go" 1-26 sha256=88ae63710145e731d8df1291f903b1d5e4027e87e2f515234aa0670af5bd8cb9
+1: // Copyright 2021-present The Atlas Authors. All rights reserved.
+2: // This source code is licensed under the Apache 2.0 license found
+3: // in the LICENSE file in the root directory of this source tree.
+4: 
+5: package pgparse
+6: 
+7: import (
+8: 	"errors"
+9: 
+10: 	"ariga.io/atlas/sql/migrate"
+11: 	"ariga.io/atlas/sql/schema"
+12: )
+13: 
+14: type Parser struct{}
+15: 
+16: func (*Parser) ColumnFilledBefore([]*migrate.Stmt, *schema.Table, *schema.Column, int) (bool, error) {
+17: 	return false, errors.New("unimplemented")
+18: }
+19: 
+20: func (*Parser) CreateViewAfter([]*migrate.Stmt, string, string, int) (bool, error) {
+21: 	return false, errors.New("unimplemented")
+22: }
+23: 
+24: func (*Parser) FixChange(_ migrate.Driver, _ string, changes schema.Changes) (schema.Changes, error) {
+25: 	return changes, nil // Unimplemented.
+26: }
+END SOURCE
+
+SOURCE "cmd/atlas/internal/sqlparse/sqliteparse/parser_base_listener.go" 1-48 sha256=3b970e651bf845feaa652b79a89aba66fb39c268922fcf745c367a41aee57c09
+1: // Code generated from Parser.g4 by ANTLR 4.13.1. DO NOT EDIT.
+2: 
+3: package sqliteparse // Parser
+4: import "github.com/antlr4-go/antlr/v4"
+5: 
+6: // BaseParserListener is a complete listener for a parse tree produced by Parser.
+7: type BaseParserListener struct{}
+8: 
+9: var _ ParserListener = &BaseParserListener{}
+10: 
+11: // VisitTerminal is called when a terminal node is visited.
+12: func (s *BaseParserListener) VisitTerminal(node antlr.TerminalNode) {}
+13: 
+14: // VisitErrorNode is called when an error node is visited.
+15: func (s *BaseParserListener) VisitErrorNode(node antlr.ErrorNode) {}
+16: 
+17: // EnterEveryRule is called when any rule is entered.
+18: func (s *BaseParserListener) EnterEveryRule(ctx antlr.ParserRuleContext) {}
+19: 
+20: // ExitEveryRule is called when any rule is exited.
+21: func (s *BaseParserListener) ExitEveryRule(ctx antlr.ParserRuleContext) {}
+22: 
+23: // EnterParse is called when production parse is entered.
+24: func (s *BaseParserListener) EnterParse(ctx *ParseContext) {}
+25: 
+26: // ExitParse is called when production parse is exited.
+27: func (s *BaseParserListener) ExitParse(ctx *ParseContext) {}
+28: 
+29: // EnterSql_stmt_list is called when production sql_stmt_list is entered.
+30: func (s *BaseParserListener) EnterSql_stmt_list(ctx *Sql_stmt_listContext) {}
+31: 
+32: // ExitSql_stmt_list is called when production sql_stmt_list is exited.
+33: func (s *BaseParserListener) ExitSql_stmt_list(ctx *Sql_stmt_listContext) {}
+34: 
+35: // EnterSql_stmt is called when production sql_stmt is entered.
+36: func (s *BaseParserListener) EnterSql_stmt(ctx *Sql_stmtContext) {}
+37: 
+38: // ExitSql_stmt is called when production sql_stmt is exited.
+39: func (s *BaseParserListener) ExitSql_stmt(ctx *Sql_stmtContext) {}
+40: 
+41: // EnterAlter_table_stmt is called when production alter_table_stmt is entered.
+42: func (s *BaseParserListener) EnterAlter_table_stmt(ctx *Alter_table_stmtContext) {}
+43: 
+44: // ExitAlter_table_stmt is called when production alter_table_stmt is exited.
+45: func (s *BaseParserListener) ExitAlter_table_stmt(ctx *Alter_table_stmtContext) {}
+46: 
+47: // EnterAnalyze_stmt is called when production analyze_stmt is entered.
+48: func (s *BaseParserListener) EnterAnalyze_stmt(ctx *Analyze_stmtContext) {}
+END SOURCE
+
+SOURCE "cmd/atlas/internal/sqlparse/sqliteparse/parser_base_listener.go" 49-96 sha256=3b970e651bf845feaa652b79a89aba66fb39c268922fcf745c367a41aee57c09
+49: 
+50: // ExitAnalyze_stmt is called when production analyze_stmt is exited.
+51: func (s *BaseParserListener) ExitAnalyze_stmt(ctx *Analyze_stmtContext) {}
+52: 
+53: // EnterAttach_stmt is called when production attach_stmt is entered.
+54: func (s *BaseParserListener) EnterAttach_stmt(ctx *Attach_stmtContext) {}
+55: 
+56: // ExitAttach_stmt is called when production attach_stmt is exited.
+57: func (s *BaseParserListener) ExitAttach_stmt(ctx *Attach_stmtContext) {}
+58: 
+59: // EnterBegin_stmt is called when production begin_stmt is entered.
+60: func (s *BaseParserListener) EnterBegin_stmt(ctx *Begin_stmtContext) {}
+61: 
+62: // ExitBegin_stmt is called when production begin_stmt is exited.
+63: func (s *BaseParserListener) ExitBegin_stmt(ctx *Begin_stmtContext) {}
+64: 
+65: // EnterCommit_stmt is called when production commit_stmt is entered.
+66: func (s *BaseParserListener) EnterCommit_stmt(ctx *Commit_stmtContext) {}
+67: 
+68: // ExitCommit_stmt is called when production commit_stmt is exited.
+69: func (s *BaseParserListener) ExitCommit_stmt(ctx *Commit_stmtContext) {}
+70: 
+71: // EnterRollback_stmt is called when production rollback_stmt is entered.
+72: func (s *BaseParserListener) EnterRollback_stmt(ctx *Rollback_stmtContext) {}
+73: 
+74: // ExitRollback_stmt is called when production rollback_stmt is exited.
+75: func (s *BaseParserListener) ExitRollback_stmt(ctx *Rollback_stmtContext) {}
+76: 
+77: // EnterSavepoint_stmt is called when production savepoint_stmt is entered.
+78: func (s *BaseParserListener) EnterSavepoint_stmt(ctx *Savepoint_stmtContext) {}
+79: 
+80: // ExitSavepoint_stmt is called when production savepoint_stmt is exited.
+81: func (s *BaseParserListener) ExitSavepoint_stmt(ctx *Savepoint_stmtContext) {}
+82: 
+83: // EnterRelease_stmt is called when production release_stmt is entered.
+84: func (s *BaseParserListener) EnterRelease_stmt(ctx *Release_stmtContext) {}
+85: 
+86: // ExitRelease_stmt is called when production release_stmt is exited.
+87: func (s *BaseParserListener) ExitRelease_stmt(ctx *Release_stmtContext) {}
+88: 
+89: // EnterCreate_index_stmt is called when production create_index_stmt is entered.
+90: func (s *BaseParserListener) EnterCreate_index_stmt(ctx *Create_index_stmtContext) {}
+91: 
+92: // ExitCreate_index_stmt is called when production create_index_stmt is exited.
+93: func (s *BaseParserListener) ExitCreate_index_stmt(ctx *Create_index_stmtContext) {}
+94: 
+95: // EnterIndexed_column is called when production indexed_column is entered.
+96: func (s *BaseParserListener) EnterIndexed_column(ctx *Indexed_columnContext) {}
+END SOURCE
+
+SOURCE "cmd/atlas/internal/cmdapi/migrate.go" 289-336 sha256=6eb5ed71aaca523511577245461f7873a20af9530387aea8a224ff3e8dd2512a
+289: 	// Skip reporting if set is empty,
+290: 	// or there is no cloud connectivity.
+291: 	case s.Planned == 0, s.client == nil:
+292: 		return
+293: 	// Single migration that was completed.
+294: 	case s.Planned == 1 && len(s.Completed) == 1:
+295: 		s.Completed[0].Context = s.Context
+296: 		link, err = s.client.ReportMigration(cmd.Context(), s.Completed[0])
+297: 	// Single migration that failed to start.
+298: 	case s.Planned == 1 && len(s.Completed) == 0:
+299: 		s.EndTime = time.Now()
+300: 		link, err = s.client.ReportMigrationSet(cmd.Context(), s.ReportMigrationSetInput)
+301: 	// Multi environment migration (e.g., multi-tenancy).
+302: 	case s.Planned > 1:
+303: 		s.EndTime = time.Now()
+304: 		link, err = s.client.ReportMigrationSet(cmd.Context(), s.ReportMigrationSetInput)
+305: 	}
+306: 	switch {
+307: 	case err != nil:
+308: 		txt := fmt.Sprintf("Error: %s", strings.TrimRight(err.Error(), "\n"))
+309: 		// Ensure errors are printed in new lines.
+310: 		if cmd.Flags().Changed(flagFormat) {
+311: 			txt = "\n" + txt
+312: 		}
+313: 		cmd.PrintErrln(txt)
+314: 	// Unlike errors that are printed to stderr, links are printed to stdout.
+315: 	// We do it only if the format was not customized by the user (e.g., JSON).
+316: 	case link != "" && !cmd.Flags().Changed(flagFormat):
+317: 		cmd.Println(link)
+318: 	}
+319: }
+320: 
+321: // Init the report if the necessary dependencies.
+322: func (r *MigrateReport) Init(c *sqlclient.Client, l *cmdlog.MigrateApply, rrw cmdmigrate.RevisionReadWriter) {
+323: 	r.client, r.log, r.rrw = c, l, rrw
+324: }
+325: 
+326: // RecordTargetID asks the revisions-table to allow or provide
+327: // the target identifier if cloud reporting is enabled.
+328: func (r *MigrateReport) RecordTargetID(ctx context.Context) error {
+329: 	if r.CloudEnabled(ctx) {
+330: 		id, err := r.rrw.ID(ctx, operatorVersion())
+331: 		if err != nil {
+332: 			return err
+333: 		}
+334: 		r.id = id
+335: 	}
+336: 	return nil
+END SOURCE
+
+SOURCE "cmd/atlas/internal/cmdapi/migrate.go" 241-288 sha256=6eb5ed71aaca523511577245461f7873a20af9530387aea8a224ff3e8dd2512a
+241: // StepLogError logs a line to the current reporting step.
+242: func (s *MigrateReportSet) StepLogError(text string) {
+243: 	if !strings.HasPrefix(text, "Error") {
+244: 		text = "Error: " + text
+245: 	}
+246: 	s.StepLog(text)
+247: 	s.Error = &text
+248: 	s.Log[len(s.Log)-1].Error = true
+249: }
+250: 
+251: // ReportFor returns a new MigrateReport for the given environment.
+252: func (s *MigrateReportSet) ReportFor(flags migrateApplyFlags, e *Env) *MigrateReport {
+253: 	s.Step("Run migration: %d", s.done+1)
+254: 	s.StepLogf("Target URL: %s", s.RedactedURL(e.URL))
+255: 	s.StepLogf("Migration directory: %s", s.RedactedURL(flags.dirURL))
+256: 	return &MigrateReport{
+257: 		env: e,
+258: 		done: func(r *cloudapi.ReportMigrationInput) {
+259: 			s.done++
+260: 			r.DryRun = flags.dryRun
+261: 			s.Log[len(s.Log)-1].EndTime = time.Now()
+262: 			if r.Error != nil && *r.Error != "" {
+263: 				s.StepLogError(*r.Error)
+264: 			}
+265: 			s.Completed = append(s.Completed, *r)
+266: 		},
+267: 	}
+268: }
+269: 
+270: // Flush report the migration deployment to the cloud.
+271: // The current implementation is simplistic and sends each
+272: // report separately without marking them as part of a group.
+273: //
+274: // Note that reporting errors are logged, but not cause Atlas to fail.
+275: func (s *MigrateReportSet) Flush(cmd *cobra.Command, cmdErr error) {
+276: 	if cmdErr != nil && s.Error == nil {
+277: 		var uerr *url.Error
+278: 		if errors.As(cmdErr, &uerr) {
+279: 			uerr.URL = ""
+280: 			cmdErr = uerr
+281: 		}
+282: 		s.StepLogError(cmdErr.Error())
+283: 	}
+284: 	var (
+285: 		err  error
+286: 		link string
+287: 	)
+288: 	switch {
+END SOURCE
+
+SOURCE "cmd/atlas/internal/cmdapi/migrate.go" 337-384 sha256=6eb5ed71aaca523511577245461f7873a20af9530387aea8a224ff3e8dd2512a
+337: }
+338: 
+339: // RecordPlanError records any errors that occurred during the planning phase. i.e., when calling to ex.Pending.
+340: func (r *MigrateReport) RecordPlanError(cmd *cobra.Command, flags migrateApplyFlags, planerr string) {
+341: 	if !r.CloudEnabled(cmd.Context()) {
+342: 		return
+343: 	}
+344: 	var ver string
+345: 	if rev, err := r.rrw.CurrentRevision(cmd.Context()); err == nil {
+346: 		ver = rev.Version
+347: 	}
+348: 	r.done(&cloudapi.ReportMigrationInput{
+349: 		ProjectName:  r.env.config.cloud.Project,
+350: 		EnvName:      r.env.Name,
+351: 		DirName:      r.DirName(flags),
+352: 		AtlasVersion: operatorVersion(),
+353: 		Target: cloudapi.DeployedTargetInput{
+354: 			ID:     r.id,
+355: 			Schema: r.client.URL.Schema,
+356: 			URL:    r.client.URL.Redacted(),
+357: 		},
+358: 		StartTime:      r.log.Start,
+359: 		EndTime:        r.log.End,
+360: 		FromVersion:    r.log.Current,
+361: 		ToVersion:      r.log.Target,
+362: 		CurrentVersion: ver,
+363: 		Error:          &planerr,
+364: 		Log:            planerr,
+365: 	})
+366: }
+367: 
+368: // Done closes and flushes this report.
+369: func (r *MigrateReport) Done(cmd *cobra.Command, flags migrateApplyFlags) error {
+370: 	if !r.CloudEnabled(cmd.Context()) {
+371: 		return logApply(cmd, cmd.OutOrStdout(), flags, r.log)
+372: 	}
+373: 	var (
+374: 		ver  string
+375: 		clog bytes.Buffer
+376: 		err  = logApply(cmd, io.MultiWriter(cmd.OutOrStdout(), &clog), flags, r.log)
+377: 	)
+378: 	switch rev, err1 := r.rrw.CurrentRevision(cmd.Context()); {
+379: 	case errors.Is(err1, migrate.ErrRevisionNotExist):
+380: 	case err1 != nil:
+381: 		return errors.Join(err, err1)
+382: 	default:
+383: 		ver = rev.Version
+384: 	}
+END SOURCE
+
+SOURCE "cmd/atlas/internal/sqlparse/sqliteparse/lexer.go" 961-1008 sha256=d49f37654ab8a7e6c6a026cb5862529e4fdeb1c745d3af595bb9fcd4a815efa1
+961: 	LexerLT                  = 18
+962: 	LexerLT_EQ               = 19
+963: 	LexerGT                  = 20
+964: 	LexerGT_EQ               = 21
+965: 	LexerEQ                  = 22
+966: 	LexerNOT_EQ1             = 23
+967: 	LexerNOT_EQ2             = 24
+968: 	LexerABORT_              = 25
+969: 	LexerACTION_             = 26
+970: 	LexerADD_                = 27
+971: 	LexerAFTER_              = 28
+972: 	LexerALL_                = 29
+973: 	LexerALTER_              = 30
+974: 	LexerANALYZE_            = 31
+975: 	LexerAND_                = 32
+976: 	LexerAS_                 = 33
+977: 	LexerASC_                = 34
+978: 	LexerATTACH_             = 35
+979: 	LexerAUTOINCREMENT_      = 36
+980: 	LexerBEFORE_             = 37
+981: 	LexerBEGIN_              = 38
+982: 	LexerBETWEEN_            = 39
+983: 	LexerBY_                 = 40
+984: 	LexerCASCADE_            = 41
+985: 	LexerCASE_               = 42
+986: 	LexerCAST_               = 43
+987: 	LexerCHECK_              = 44
+988: 	LexerCOLLATE_            = 45
+989: 	LexerCOLUMN_             = 46
+990: 	LexerCOMMIT_             = 47
+991: 	LexerCONFLICT_           = 48
+992: 	LexerCONSTRAINT_         = 49
+993: 	LexerCREATE_             = 50
+994: 	LexerCROSS_              = 51
+995: 	LexerCURRENT_DATE_       = 52
+996: 	LexerCURRENT_TIME_       = 53
+997: 	LexerCURRENT_TIMESTAMP_  = 54
+998: 	LexerDATABASE_           = 55
+999: 	LexerDEFAULT_            = 56
+1000: 	LexerDEFERRABLE_         = 57
+1001: 	LexerDEFERRED_           = 58
+1002: 	LexerDELETE_             = 59
+1003: 	LexerDESC_               = 60
+1004: 	LexerDETACH_             = 61
+1005: 	LexerDISTINCT_           = 62
+1006: 	LexerDROP_               = 63
+1007: 	LexerEACH_               = 64
+1008: 	LexerELSE_               = 65
+END SOURCE
+
+SOURCE "cmd/atlas/internal/migrate/ent/hook/hook.go" 1-48 sha256=1317a2c40ed14b705a656c37d6399859ade154cdd524c20153c6e8a8689a8519
+1: // Copyright 2021-present The Atlas Authors. All rights reserved.
+2: // This source code is licensed under the Apache 2.0 license found
+3: // in the LICENSE file in the root directory of this source tree.
+4: 
+5: // Code generated by entc, DO NOT EDIT.
+6: 
+7: package hook
+8: 
+9: import (
+10: 	"context"
+11: 	"fmt"
+12: 
+13: 	"ariga.io/atlas/cmd/atlas/internal/migrate/ent"
+14: )
+15: 
+16: // The RevisionFunc type is an adapter to allow the use of ordinary
+17: // function as Revision mutator.
+18: type RevisionFunc func(context.Context, *ent.RevisionMutation) (ent.Value, error)
+19: 
+20: // Mutate calls f(ctx, m).
+21: func (f RevisionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+22: 	if mv, ok := m.(*ent.RevisionMutation); ok {
+23: 		return f(ctx, mv)
+24: 	}
+25: 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.RevisionMutation", m)
+26: }
+27: 
+28: // Condition is a hook condition function.
+29: type Condition func(context.Context, ent.Mutation) bool
+30: 
+31: // And groups conditions with the AND operator.
+32: func And(first, second Condition, rest ...Condition) Condition {
+33: 	return func(ctx context.Context, m ent.Mutation) bool {
+34: 		if !first(ctx, m) || !second(ctx, m) {
+35: 			return false
+36: 		}
+37: 		for _, cond := range rest {
+38: 			if !cond(ctx, m) {
+39: 				return false
+40: 			}
+41: 		}
+42: 		return true
+43: 	}
+44: }
+45: 
+46: // Or groups conditions with the OR operator.
+47: func Or(first, second Condition, rest ...Condition) Condition {
+48: 	return func(ctx context.Context, m ent.Mutation) bool {
+END SOURCE
+
+SOURCE "cmd/atlas/internal/cmdapi/project.go" 433-480 sha256=ac0c36fd84f9d0d3a738962815e4429c259369927cc1873e6e17e100c7529c57
+433: 		&schema.ModifyForeignKey{}, &schema.RenameConstraint{},
+434: 	} {
+435: 		if rt := reflect.TypeOf(c).Elem(); rv.FieldByName(rt.Name()).Bool() {
+436: 			changes = append(changes, c)
+437: 		}
+438: 	}
+439: 	if len(changes) > 0 {
+440: 		opts = append(opts, schema.DiffSkipChanges(changes...))
+441: 	}
+442: 	return opts
+443: }
+444: 
+445: // DiffOptions returns the diff options configured for the environment,
+446: // or nil if no environment or diff policy were set.
+447: func (e *Env) DiffOptions() []schema.DiffOption {
+448: 	if e == nil || e.Diff == nil {
+449: 		return nil
+450: 	}
+451: 	return e.Diff.Options()
+452: }
+453: 
+454: // Sources returns the paths containing the Atlas desired schema.
+455: // The "src" attribute predates the "schema" block. If the "schema"
+456: // is defined, it takes precedence over the "src" attribute.
+457: func (e *Env) Sources() ([]string, error) {
+458: 	var (
+459: 		ok   bool
+460: 		attr *schemahcl.Attr
+461: 	)
+462: 	if attr, ok = e.Attr("src"); !ok && e.Schema != nil {
+463: 		attr, ok = e.Schema.Attr("src")
+464: 	}
+465: 	if !ok {
+466: 		return nil, nil
+467: 	}
+468: 	switch attr.V.Type() {
+469: 	case cty.String:
+470: 		s, err := attr.String()
+471: 		if err != nil {
+472: 			return nil, err
+473: 		}
+474: 		return []string{s}, nil
+475: 	case cty.List(cty.String):
+476: 		return attr.Strings()
+477: 	default:
+478: 		return nil, fmt.Errorf("expected src to be either a string or strings, got: %s", attr.V.Type().FriendlyName())
+479: 	}
+480: }
+END SOURCE
+
+SOURCE "cmd/atlas/internal/sqlparse/sqliteparse/parser_base_listener.go" 577-624 sha256=3b970e651bf845feaa652b79a89aba66fb39c268922fcf745c367a41aee57c09
+577: func (s *BaseParserListener) ExitSchema_name(ctx *Schema_nameContext) {}
+578: 
+579: // EnterTable_name is called when production table_name is entered.
+580: func (s *BaseParserListener) EnterTable_name(ctx *Table_nameContext) {}
+581: 
+582: // ExitTable_name is called when production table_name is exited.
+583: func (s *BaseParserListener) ExitTable_name(ctx *Table_nameContext) {}
+584: 
+585: // EnterTable_or_index_name is called when production table_or_index_name is entered.
+586: func (s *BaseParserListener) EnterTable_or_index_name(ctx *Table_or_index_nameContext) {}
+587: 
+588: // ExitTable_or_index_name is called when production table_or_index_name is exited.
+589: func (s *BaseParserListener) ExitTable_or_index_name(ctx *Table_or_index_nameContext) {}
+590: 
+591: // EnterColumn_name is called when production column_name is entered.
+592: func (s *BaseParserListener) EnterColumn_name(ctx *Column_nameContext) {}
+593: 
+594: // ExitColumn_name is called when production column_name is exited.
+595: func (s *BaseParserListener) ExitColumn_name(ctx *Column_nameContext) {}
+596: 
+597: // EnterCollation_name is called when production collation_name is entered.
+598: func (s *BaseParserListener) EnterCollation_name(ctx *Collation_nameContext) {}
+599: 
+600: // ExitCollation_name is called when production collation_name is exited.
+601: func (s *BaseParserListener) ExitCollation_name(ctx *Collation_nameContext) {}
+602: 
+603: // EnterForeign_table is called when production foreign_table is entered.
+604: func (s *BaseParserListener) EnterForeign_table(ctx *Foreign_tableContext) {}
+605: 
+606: // ExitForeign_table is called when production foreign_table is exited.
+607: func (s *BaseParserListener) ExitForeign_table(ctx *Foreign_tableContext) {}
+608: 
+609: // EnterIndex_name is called when production index_name is entered.
+610: func (s *BaseParserListener) EnterIndex_name(ctx *Index_nameContext) {}
+611: 
+612: // ExitIndex_name is called when production index_name is exited.
+613: func (s *BaseParserListener) ExitIndex_name(ctx *Index_nameContext) {}
+614: 
+615: // EnterTrigger_name is called when production trigger_name is entered.
+616: func (s *BaseParserListener) EnterTrigger_name(ctx *Trigger_nameContext) {}
+617: 
+618: // ExitTrigger_name is called when production trigger_name is exited.
+619: func (s *BaseParserListener) ExitTrigger_name(ctx *Trigger_nameContext) {}
+620: 
+621: // EnterView_name is called when production view_name is entered.
+622: func (s *BaseParserListener) EnterView_name(ctx *View_nameContext) {}
+623: 
+624: // ExitView_name is called when production view_name is exited.
+END SOURCE
+
+SOURCE "cmd/atlas/internal/migrate/ent/migrate/migrate.go" 1-48 sha256=3f13fc921caa9bc3047776cb55ac5cc98414ee76862ae2f27f13f1355877d5b4
+1: // Copyright 2021-present The Atlas Authors. All rights reserved.
+2: // This source code is licensed under the Apache 2.0 license found
+3: // in the LICENSE file in the root directory of this source tree.
+4: 
+5: // Code generated by entc, DO NOT EDIT.
+6: 
+7: package migrate
+8: 
+9: import (
+10: 	"context"
+11: 	"fmt"
+12: 	"io"
+13: 
+14: 	"entgo.io/ent/dialect"
+15: 	"entgo.io/ent/dialect/sql/schema"
+16: )
+17: 
+18: var (
+19: 	// WithGlobalUniqueID sets the universal ids options to the migration.
+20: 	// If this option is enabled, ent migration will allocate a 1<<32 range
+21: 	// for the ids of each entity (table).
+22: 	// Note that this option cannot be applied on tables that already exist.
+23: 	WithGlobalUniqueID = schema.WithGlobalUniqueID
+24: 	// WithDropColumn sets the drop column option to the migration.
+25: 	// If this option is enabled, ent migration will drop old columns
+26: 	// that were used for both fields and edges. This defaults to false.
+27: 	WithDropColumn = schema.WithDropColumn
+28: 	// WithDropIndex sets the drop index option to the migration.
+29: 	// If this option is enabled, ent migration will drop old indexes
+30: 	// that were defined in the schema. This defaults to false.
+31: 	// Note that unique constraints are defined using `UNIQUE INDEX`,
+32: 	// and therefore, it's recommended to enable this option to get more
+33: 	// flexibility in the schema changes.
+34: 	WithDropIndex = schema.WithDropIndex
+35: 	// WithForeignKeys enables creating foreign-key in schema DDL. This defaults to true.
+36: 	WithForeignKeys = schema.WithForeignKeys
+37: )
+38: 
+39: // Schema is the API for creating, migrating and dropping a schema.
+40: type Schema struct {
+41: 	drv dialect.Driver
+42: }
+43: 
+44: // NewSchema creates a new schema client.
+45: func NewSchema(drv dialect.Driver) *Schema { return &Schema{drv: drv} }
+46: 
+47: // Create creates all schema resources.
+48: func (s *Schema) Create(ctx context.Context, opts ...schema.MigrateOption) error {
+END SOURCE
+
+SOURCE "cmd/atlas/internal/cmdapi/migrate.go" 1201-1248 sha256=6eb5ed71aaca523511577245461f7873a20af9530387aea8a224ff3e8dd2512a
+1201: 		// If there is no --dev-url given do not attempt to replay the migration directory.
+1202: 		return nil
+1203: 	}
+1204: 	// Open a client for the dev-db.
+1205: 	dev, err := sqlclient.Open(cmd.Context(), flags.devURL)
+1206: 	if err != nil {
+1207: 		return err
+1208: 	}
+1209: 	defer dev.Close()
+1210: 	// Currently, only our own migration file format is supported.
+1211: 	dir, err := cmdmigrate.Dir(cmd.Context(), flags.dirURL, false)
+1212: 	if err != nil {
+1213: 		return err
+1214: 	}
+1215: 	ex, err := migrate.NewExecutor(dev.Driver, dir, migrate.NopRevisionReadWriter{})
+1216: 	if err != nil {
+1217: 		return err
+1218: 	}
+1219: 	if _, err := ex.Replay(cmd.Context(), func() migrate.StateReader {
+1220: 		if dev.URL.Schema != "" {
+1221: 			return migrate.SchemaConn(dev, "", nil)
+1222: 		}
+1223: 		return migrate.RealmConn(dev, nil)
+1224: 	}()); err != nil && !errors.Is(err, migrate.ErrNoPendingFiles) {
+1225: 		return fmt.Errorf("replaying the migration directory: %w", err)
+1226: 	}
+1227: 	return nil
+1228: }
+1229: 
+1230: const applyLockValue = "atlas_migrate_execute"
+1231: 
+1232: func checkRevisionSchemaClarity(cmd *cobra.Command, c *sqlclient.Client, revisionSchemaFlag string) error {
+1233: 	// The "old" default  behavior for the revision schema location was to store the revision table in its own schema.
+1234: 	// Now, the table is saved in the connected schema, if any. To keep the backwards compatability, we now require
+1235: 	// for schema bound connections to have the schema-revision flag present if there is no revision table in the schema
+1236: 	// but the old default schema does have one.
+1237: 	if c.URL.Schema != "" && revisionSchemaFlag == "" {
+1238: 		// If the schema does not contain a revision table, but we can find a table in the previous default schema,
+1239: 		// abort and tell the user to specify the intention.
+1240: 		opts := &schema.InspectOptions{Tables: []string{revision.Table}, Mode: schema.InspectTables}
+1241: 		s, err := c.InspectSchema(cmd.Context(), "", opts)
+1242: 		var ok bool
+1243: 		switch {
+1244: 		case schema.IsNotExistError(err):
+1245: 			// If the schema does not exist, the table does not as well.
+1246: 		case err != nil:
+1247: 			return err
+1248: 		default:
+END SOURCE
+
+SOURCE "cmd/atlas/internal/migratelint/lint.go" 1-48 sha256=7cf756ab0a16d79736298df8a94479aa5043812f77ad1e031ab03442498425a4
+1: // Copyright 2021-present The Atlas Authors. All rights reserved.
+2: // This source code is licensed under the Apache 2.0 license found
+3: // in the LICENSE file in the root directory of this source tree.
+4: 
+5: package migratelint
+6: 
+7: import (
+8: 	"context"
+9: 	"encoding/json"
+10: 	"errors"
+11: 	"fmt"
+12: 	"io"
+13: 	"io/fs"
+14: 	"os/exec"
+15: 	"path/filepath"
+16: 	"slices"
+17: 	"strings"
+18: 	"text/template"
+19: 	"time"
+20: 
+21: 	"ariga.io/atlas/cmd/atlas/internal/sqlparse"
+22: 	"ariga.io/atlas/sql/migrate"
+23: 	"ariga.io/atlas/sql/schema"
+24: 	"ariga.io/atlas/sql/sqlcheck"
+25: 	"ariga.io/atlas/sql/sqlclient"
+26: 
+27: 	"github.com/fatih/color"
+28: )
+29: 
+30: type (
+31: 	// A ChangeDetector takes a migration directory and splits it into the "base" files (already merged) and new ones.
+32: 	ChangeDetector interface {
+33: 		// DetectChanges splits the files of a migration directory into the "base" files (already merged) and new ones.
+34: 		DetectChanges(context.Context) ([]migrate.File, []migrate.File, error)
+35: 	}
+36: 
+37: 	// A ChangeLoader takes a set of migration files and will create multiple schema.Changes out of it.
+38: 	ChangeLoader interface {
+39: 		// LoadChanges converts each of the given migration files into one Changes.
+40: 		LoadChanges(context.Context, []migrate.File) (*Changes, error)
+41: 	}
+42: 
+43: 	// Changes holds schema changes information returned by the loader.
+44: 	Changes struct {
+45: 		From, To *schema.Realm    // Current and desired schema.
+46: 		Files    []*sqlcheck.File // Files for moving from current to desired state.
+47: 	}
+48: )
+END SOURCE
+
+SOURCE "cmd/atlas/internal/migrate/migrate.go" 289-336 sha256=a1e502ccdaee559a331cc32ba05f684f25abdfdcb3ba8fa6c3e161619f95a49b
+289: // maySetSchemaQualifier sets the schema on the atlas_schema_revisions table
+290: // for cases the migration should use qualified identifiers due to some limitation
+291: // in PostgreSQL services that use "connection pooler" and do not support the "search_path"
+292: // parameter. See: https://github.com/ariga/atlas/issues/2509.
+293: func (r *EntRevisions) maySetSchemaQualifier(t *schema.Table) {
+294: 	if r.Dialect() != dialect.Postgres || r.schema == "" || t.Schema != nil {
+295: 		return // Not PG, or schema-scope (e.g., public).
+296: 	}
+297: 	if knownServices := []string{"neon.tech", "supabase.co", "supabase.com"}; slices.ContainsFunc(knownServices, func(s string) bool {
+298: 		return strings.HasSuffix(r.ac.URL.Host, s)
+299: 	}) {
+300: 		t.SetSchema(schema.New(r.schema))
+301: 	}
+302: }
+303: 
+304: // revisionID holds the column "id" ("version") of the revision that holds the identifier of the
+305: // connected revisions table. The "." prefix ensures the is it lower than any other revisions.
+306: const revisionID = ".atlas_cloud_identifier"
+307: 
+308: // ID returns the identifier of the connected revisions table.
+309: func (r *EntRevisions) ID(ctx context.Context, operatorV string) (string, error) {
+310: 	err := r.ec.Revision.Create().
+311: 		SetID(revisionID).                // identifier key
+312: 		SetDescription(uuid.NewString()). // actual revision identifier
+313: 		SetOperatorVersion(operatorV).    // operator version
+314: 		SetExecutedAt(time.Now()).        // when it was set
+315: 		SetExecutionTime(0).              // dummy values
+316: 		SetHash("").
+317: 		OnConflict(sql.ConflictColumns(revision.FieldID)).
+318: 		Ignore().
+319: 		Exec(ctx)
+320: 	if err != nil {
+321: 		return "", fmt.Errorf("upsert revision-table id: %w", err)
+322: 	}
+323: 	rev, err := r.ec.Revision.Get(ctx, revisionID)
+324: 	if err != nil {
+325: 		return "", fmt.Errorf("read revision-table id: %w", err)
+326: 	}
+327: 	id, err := uuid.Parse(rev.Description)
+328: 	if err != nil {
+329: 		return "", fmt.Errorf("parse revision-table id: %w", err)
+330: 	}
+331: 	return id.String(), nil
+332: }
+333: 
+334: var _ migrate.RevisionReadWriter = (*EntRevisions)(nil)
+335: 
+336: // List of supported formats.
+END SOURCE
+
+SOURCE "cmd/atlas/internal/migrate/ent/ent.go" 241-288 sha256=825232957791e2a24a3507817e841edcc60e7ab605f0137cb5e7ba3b3ee3628b
+241: 	}
+242: 	var e *NotSingularError
+243: 	return errors.As(err, &e)
+244: }
+245: 
+246: // NotLoadedError returns when trying to get a node that was not loaded by the query.
+247: type NotLoadedError struct {
+248: 	edge string
+249: }
+250: 
+251: // Error implements the error interface.
+252: func (e *NotLoadedError) Error() string {
+253: 	return "ent: " + e.edge + " edge was not loaded"
+254: }
+255: 
+256: // IsNotLoaded returns a boolean indicating whether the error is a not loaded error.
+257: func IsNotLoaded(err error) bool {
+258: 	if err == nil {
+259: 		return false
+260: 	}
+261: 	var e *NotLoadedError
+262: 	return errors.As(err, &e)
+263: }
+264: 
+265: // ConstraintError returns when trying to create/update one or more entities and
+266: // one or more of their constraints failed. For example, violation of edge or
+267: // field uniqueness.
+268: type ConstraintError struct {
+269: 	msg  string
+270: 	wrap error
+271: }
+272: 
+273: // Error implements the error interface.
+274: func (e ConstraintError) Error() string {
+275: 	return "ent: constraint failed: " + e.msg
+276: }
+277: 
+278: // Unwrap implements the errors.Wrapper interface.
+279: func (e *ConstraintError) Unwrap() error {
+280: 	return e.wrap
+281: }
+282: 
+283: // IsConstraintError returns a boolean indicating whether the error is a constraint failure.
+284: func IsConstraintError(err error) bool {
+285: 	if err == nil {
+286: 		return false
+287: 	}
+288: 	var e *ConstraintError
+END SOURCE
+
+SOURCE "cmd/atlas/internal/sqlparse/sqliteparse/lexer.go" 1057-1104 sha256=d49f37654ab8a7e6c6a026cb5862529e4fdeb1c745d3af595bb9fcd4a815efa1
+1057: 	LexerQUERY_              = 114
+1058: 	LexerRAISE_              = 115
+1059: 	LexerRECURSIVE_          = 116
+1060: 	LexerREFERENCES_         = 117
+1061: 	LexerREGEXP_             = 118
+1062: 	LexerREINDEX_            = 119
+1063: 	LexerRELEASE_            = 120
+1064: 	LexerRENAME_             = 121
+1065: 	LexerREPLACE_            = 122
+1066: 	LexerRESTRICT_           = 123
+1067: 	LexerRETURNING_          = 124
+1068: 	LexerRIGHT_              = 125
+1069: 	LexerROLLBACK_           = 126
+1070: 	LexerROW_                = 127
+1071: 	LexerROWS_               = 128
+1072: 	LexerSAVEPOINT_          = 129
+1073: 	LexerSELECT_             = 130
+1074: 	LexerSET_                = 131
+1075: 	LexerTABLE_              = 132
+1076: 	LexerTEMP_               = 133
+1077: 	LexerTEMPORARY_          = 134
+1078: 	LexerTHEN_               = 135
+1079: 	LexerTO_                 = 136
+1080: 	LexerTRANSACTION_        = 137
+1081: 	LexerTRIGGER_            = 138
+1082: 	LexerUNION_              = 139
+1083: 	LexerUNIQUE_             = 140
+1084: 	LexerUPDATE_             = 141
+1085: 	LexerUSING_              = 142
+1086: 	LexerVACUUM_             = 143
+1087: 	LexerVALUES_             = 144
+1088: 	LexerVIEW_               = 145
+1089: 	LexerVIRTUAL_            = 146
+1090: 	LexerWHEN_               = 147
+1091: 	LexerWHERE_              = 148
+1092: 	LexerWITH_               = 149
+1093: 	LexerWITHOUT_            = 150
+1094: 	LexerFIRST_VALUE_        = 151
+1095: 	LexerOVER_               = 152
+1096: 	LexerPARTITION_          = 153
+1097: 	LexerRANGE_              = 154
+1098: 	LexerPRECEDING_          = 155
+1099: 	LexerUNBOUNDED_          = 156
+1100: 	LexerCURRENT_            = 157
+1101: 	LexerFOLLOWING_          = 158
+1102: 	LexerCUME_DIST_          = 159
+1103: 	LexerDENSE_RANK_         = 160
+1104: 	LexerLAG_                = 161
+END SOURCE
+
+SOURCE "cmd/atlas/internal/cmdapi/schema.go" 1-48 sha256=4c896cc73643823b4d09404dd2a78486150f466d36c12a3af7bda186f89185f0
+1: // Copyright 2021-present The Atlas Authors. All rights reserved.
+2: // This source code is licensed under the Apache 2.0 license found
+3: // in the LICENSE file in the root directory of this source tree.
+4: 
+5: package cmdapi
+6: 
+7: import (
+8: 	"bytes"
+9: 	"context"
+10: 	"errors"
+11: 	"fmt"
+12: 	"io"
+13: 	"io/fs"
+14: 	"os"
+15: 	"path/filepath"
+16: 	"strings"
+17: 	"time"
+18: 
+19: 	"ariga.io/atlas/cmd/atlas/internal/cmdext"
+20: 	"ariga.io/atlas/sql/migrate"
+21: 	"ariga.io/atlas/sql/schema"
+22: 	"ariga.io/atlas/sql/sqlclient"
+23: 
+24: 	"github.com/1lann/promptui"
+25: 	"github.com/chzyer/readline"
+26: 	"github.com/hashicorp/hcl/v2/hclwrite"
+27: 	"github.com/spf13/cobra"
+28: )
+29: 
+30: // schemaCmd represents the subcommand 'atlas schema'.
+31: func schemaCmd() *cobra.Command {
+32: 	cmd := &cobra.Command{
+33: 		Use:   "schema",
+34: 		Short: "Work with atlas schemas.",
+35: 		Long:  "The `atlas schema` command groups subcommands working with declarative Atlas schemas.",
+36: 	}
+37: 	addGlobalFlags(cmd.PersistentFlags())
+38: 	return cmd
+39: }
+40: 
+41: type schemaApplyFlags struct {
+42: 	url         string        // URL of database to apply the changes on.
+43: 	devURL      string        // URL of the dev database.
+44: 	paths       []string      // Paths to HCL files.
+45: 	toURLs      []string      // URLs of the desired state.
+46: 	planURL     string        // URL to a pre-planned migration.
+47: 	schemas     []string      // Schemas to take into account when diffing.
+48: 	exclude     []string      // List of glob patterns used to filter resources from applying (see schema.InspectOptions).
+END SOURCE
+
+SOURCE "cmd/atlas/internal/migrate/migrate.go" 1-48 sha256=a1e502ccdaee559a331cc32ba05f684f25abdfdcb3ba8fa6c3e161619f95a49b
+1: // Copyright 2021-present The Atlas Authors. All rights reserved.
+2: // This source code is licensed under the Apache 2.0 license found
+3: // in the LICENSE file in the root directory of this source tree.
+4: 
+5: package migrate
+6: 
+7: import (
+8: 	"context"
+9: 	"errors"
+10: 	"fmt"
+11: 	"io/fs"
+12: 	"net/url"
+13: 	"os"
+14: 	"path"
+15: 	"path/filepath"
+16: 	"slices"
+17: 	"strings"
+18: 	"time"
+19: 
+20: 	"ariga.io/atlas/cmd/atlas/internal/migrate/ent"
+21: 	"ariga.io/atlas/cmd/atlas/internal/migrate/ent/revision"
+22: 	"ariga.io/atlas/sql/migrate"
+23: 	"ariga.io/atlas/sql/mysql"
+24: 	"ariga.io/atlas/sql/schema"
+25: 	"ariga.io/atlas/sql/sqlclient"
+26: 	"ariga.io/atlas/sql/sqlite"
+27: 	"ariga.io/atlas/sql/sqltool"
+28: 
+29: 	"entgo.io/ent/dialect"
+30: 	"entgo.io/ent/dialect/sql"
+31: 	entschema "entgo.io/ent/dialect/sql/schema"
+32: 	"github.com/google/uuid"
+33: )
+34: 
+35: type (
+36: 	// RevisionReadWriter is a revision read-writer with migration capabilities.
+37: 	RevisionReadWriter interface {
+38: 		migrate.RevisionReadWriter
+39: 		// CurrentRevision returns the current revision in the revisions table.
+40: 		CurrentRevision(context.Context) (*migrate.Revision, error)
+41: 		// Migrate applies the migration of the revisions table.
+42: 		Migrate(context.Context) error
+43: 		// ID returns the current target identifier.
+44: 		ID(context.Context, string) (string, error)
+45: 	}
+46: 	// EntRevisions provides implementation for the migrate.RevisionReadWriter interface.
+47: 	EntRevisions struct {
+48: 		ac     *sqlclient.Client // underlying Atlas client
+END SOURCE
+
+SOURCE "cmd/atlas/internal/cmdapi/schema.go" 577-588 sha256=4c896cc73643823b4d09404dd2a78486150f466d36c12a3af7bda186f89185f0
+577: }
+578: 
+579: // fixFileURLs converts all file paths to a URL format, if not already.
+580: // For example, "schema.hcl" to "file://schema.hcl".
+581: func fixFileURLs(src []string) []string {
+582: 	for i, s := range src {
+583: 		if !isURL(s) {
+584: 			src[i] = "file://" + s
+585: 		}
+586: 	}
+587: 	return src
+588: }
+END SOURCE
+
+SOURCE "cmd/atlas/internal/migrate/ent/revision_create.go" 1153-1157 sha256=7ad77b7c9dbc8cf26bbf8b6f9cf32b1262468f6d35613e86431bf2bc3c65dee3
+1153: func (u *RevisionUpsertBulk) ExecX(ctx context.Context) {
+1154: 	if err := u.create.Exec(ctx); err != nil {
+1155: 		panic(err)
+1156: 	}
+1157: }
+END SOURCE
+
+SOURCE "cmd/atlas/internal/cmdapi/cmdapi.go" 1249-1254 sha256=a606cbdc4d54d0eefc67222a93c3a40c48b6e438a69ce557729166df91ed5a56
+1249: 	}
+1250: 	maySuggestUpgrade(cmd)
+1251: 	i := cmdlog.NewSchemaInspect(ctx, client, s)
+1252: 	i.URL = flags.url
+1253: 	return format.Execute(cmd.OutOrStdout(), i)
+1254: }
+END SOURCE

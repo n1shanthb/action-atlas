@@ -1,0 +1,106 @@
+{
+  "candidate_count": 14,
+  "total_spans": 14,
+  "in_context_spans": 14,
+  "per_candidate": [
+    {
+      "id": "schema-apply-missing-url",
+      "title": "schema apply rejects missing --url",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "schema-apply-missing-file-or-to",
+      "title": "schema apply rejects missing both --file and --to",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "schema-apply-plan-without-to",
+      "title": "schema apply plan verification requires --to",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "schema-apply-invalid-tx-mode",
+      "title": "schema apply rejects unknown transaction mode",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "schema-apply-auto-approve-with-lint-review",
+      "title": "auto-approve is blocked when lint review is configured",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "schema-apply-edit-without-dev-url",
+      "title": "edit mode requires a dev database",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "postgres-column-serial-not-null",
+      "title": "Postgres serial column must be NOT NULL",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "postgres-column-identity-and-generated",
+      "title": "Postgres column cannot be both identity and generated",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "mysql-column-charset-unsupported-type",
+      "title": "MySQL rejects CHARSET on types that do not support it",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "sqlx-unquote-malformed-double-quote",
+      "title": "Unquote fails on malformed double-quoted input",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "sqlx-singlequote-malformed-double-quote",
+      "title": "SingleQuote fails when converting malformed double-quoted input",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "migrate-reverse-stmts-unexpected-type",
+      "title": "ReverseStmts rejects unsupported Reverse payloads",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "sqlx-applychanges-plan-error",
+      "title": "ApplyChanges aborts when planning fails",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "ent-revision-create-missing-description",
+      "title": "Revision create rejects missing required description",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    }
+  ],
+  "behavioral_verifier": "Pending independent execution"
+}

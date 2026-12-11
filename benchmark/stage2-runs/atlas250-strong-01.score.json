@@ -1,0 +1,120 @@
+{
+  "candidate_count": 16,
+  "total_spans": 18,
+  "in_context_spans": 18,
+  "per_candidate": [
+    {
+      "id": "schema-apply-missing-url",
+      "title": "Schema apply without a target URL",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "schema-apply-missing-file-or-to",
+      "title": "Schema apply without a desired-state source",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "schema-apply-unknown-tx-mode",
+      "title": "Schema apply with an unsupported transaction mode",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "schema-apply-auto-approve-with-lint",
+      "title": "Auto-approve combined with a lint review policy",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "schema-apply-edit-without-dev-url",
+      "title": "Edit mode without a dev database",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "revision-create-missing-required-fields",
+      "title": "Creating a revision row without required fields",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "revision-create-constraint-error",
+      "title": "Revision insert violating a database constraint",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "revision-update-validator-error",
+      "title": "Updating a revision with an invalid applied/total value",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": false
+    },
+    {
+      "id": "revision-updateone-savex-panic",
+      "title": "SaveX/ExecX panics on revision update errors",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": false
+    },
+    {
+      "id": "revision-upsert-bulk-execx-panic",
+      "title": "Bulk revision upsert panics through ExecX",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "ent-revisions-id-errors",
+      "title": "EntRevisions.ID failures during upsert, read, or UUID parse",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "mysql-parser-unimplemented",
+      "title": "MySQL file parser methods return unimplemented",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "postgres-parser-unimplemented",
+      "title": "PostgreSQL parser methods unimplemented or silently no-op",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "env-sources-invalid-type",
+      "title": "Environment src attribute of unsupported type",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "hook-unexpected-mutation-type",
+      "title": "RevisionFunc hook receives a non-revision mutation",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "migrate-replay-error",
+      "title": "Replaying a migration directory against the dev database fails",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    }
+  ],
+  "behavioral_verifier": "Pending independent execution"
+}

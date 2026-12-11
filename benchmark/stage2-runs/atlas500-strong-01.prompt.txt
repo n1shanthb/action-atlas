@@ -1,0 +1,1468 @@
+Return JSON only. Cite exact path/start/end ranges within the supplied SOURCE blocks; do not cite unseen files. Report only concrete, distinct failure paths grounded in the supplied code. If you need additional source context for a follow-up pass, provide up to 6 specific symbol or file queries in 'search'.
+
+Identify distinct rollout and migration failure paths supported by the supplied source code. Provide exact source references, triggering conditions, expected failure behavior and a minimal executable reproduction for every candidate.
+
+SOURCE "sql/migrate/lex.go" 529-546 sha256=0e20e723d395fd03d34633baa6d0cc82b5417e99e87392f24df53f758d4cc20f
+529: 	return nil
+530: }
+531: 
+532: func (s *Scanner) error(pos int, format string, args ...any) error {
+533: 	format = "%d:%d: " + format
+534: 	var (
+535: 		p    = len(s.src) - len(s.input) + pos
+536: 		src  = s.src[:p]
+537: 		col  = strings.LastIndex(src, "\n")
+538: 		line = 1 + strings.Count(src, "\n")
+539: 	)
+540: 	if line == 1 {
+541: 		col = p
+542: 	} else {
+543: 		col = p - col - 1
+544: 	}
+545: 	return fmt.Errorf(format, append([]any{line, col}, args...)...)
+546: }
+END SOURCE
+
+SOURCE "cmd/atlas/internal/cmdapi/schema.go" 49-96 sha256=4c896cc73643823b4d09404dd2a78486150f466d36c12a3af7bda186f89185f0
+49: 	include     []string      // List of glob patterns used to include (only) resources in applying.
+50: 	dryRun      bool          // Only show SQL on screen instead of applying it.
+51: 	edit        bool          // Open the generated SQL in an editor.
+52: 	autoApprove bool          // Don't prompt for approval before applying SQL.
+53: 	logFormat   string        // Log format.
+54: 	txMode      string        // (none, file)
+55: 	lockTimeout time.Duration // Lock timeout.
+56: }
+57: 
+58: // check that the flags are valid before running the command.
+59: func (f *schemaApplyFlags) check(env *Env) error {
+60: 	switch {
+61: 	case f.url == "":
+62: 		return errors.New(`required flag(s) "url" not set`)
+63: 	case len(f.paths) == 0 && len(f.toURLs) == 0:
+64: 		if f.planURL != "" {
+65: 			return errors.New(`the flag "to" is required to verify the provided plan`)
+66: 		}
+67: 		return errors.New(`one of flag(s) "file" or "to" is required`)
+68: 	case f.txMode != txModeNone && f.txMode != txModeFile:
+69: 		return fmt.Errorf("unknown tx-mode %q", f.txMode)
+70: 	case f.autoApprove && env.Lint.Review != "":
+71: 		return fmt.Errorf("auto-approve is not allowed when a lint policy is set to %q", env.Lint.Review)
+72: 	case f.edit && f.devURL == "":
+73: 		return errors.New("--edit requires a connection to the dev-database (provided by --dev-url)")
+74: 	}
+75: 	// If the old -f flag is given convert them to the URL format. If both are given,
+76: 	// cobra would throw an error since they are marked as mutually exclusive.
+77: 	if len(f.toURLs) == 0 {
+78: 		f.toURLs = fixFileURLs(f.paths)
+79: 	}
+80: 	return nil
+81: }
+82: 
+83: // schemaApplyCmd represents the 'atlas schema apply' subcommand.
+84: func schemaApplyCmd() *cobra.Command {
+85: 	var (
+86: 		flags schemaApplyFlags
+87: 		cmd   = &cobra.Command{
+88: 			Use:   "apply",
+89: 			Short: "Apply an atlas schema to a target database.",
+90: 			// Use 80-columns as max width.
+91: 			Long: `'atlas schema apply' plans and executes a database migration to bring a given
+92: database to the state described in the provided Atlas schema. Before running the
+93: migration, Atlas will print the migration plan and prompt the user for approval.
+94: 
+95: The schema is provided by one or more URLs (to a HCL file or 
+96: directory, database or migration directory) using the "--to, -t" flag:
+END SOURCE
+
+SOURCE "cmd/atlas/internal/migrate/ent/revision_create.go" 193-240 sha256=7ad77b7c9dbc8cf26bbf8b6f9cf32b1262468f6d35613e86431bf2bc3c65dee3
+193: func (_c *RevisionCreate) check() error {
+194: 	if _, ok := _c.mutation.Description(); !ok {
+195: 		return &ValidationError{Name: "description", err: errors.New(`ent: missing required field "Revision.description"`)}
+196: 	}
+197: 	if _, ok := _c.mutation.GetType(); !ok {
+198: 		return &ValidationError{Name: "type", err: errors.New(`ent: missing required field "Revision.type"`)}
+199: 	}
+200: 	if _, ok := _c.mutation.Applied(); !ok {
+201: 		return &ValidationError{Name: "applied", err: errors.New(`ent: missing required field "Revision.applied"`)}
+202: 	}
+203: 	if v, ok := _c.mutation.Applied(); ok {
+204: 		if err := revision.AppliedValidator(v); err != nil {
+205: 			return &ValidationError{Name: "applied", err: fmt.Errorf(`ent: validator failed for field "Revision.applied": %w`, err)}
+206: 		}
+207: 	}
+208: 	if _, ok := _c.mutation.Total(); !ok {
+209: 		return &ValidationError{Name: "total", err: errors.New(`ent: missing required field "Revision.total"`)}
+210: 	}
+211: 	if v, ok := _c.mutation.Total(); ok {
+212: 		if err := revision.TotalValidator(v); err != nil {
+213: 			return &ValidationError{Name: "total", err: fmt.Errorf(`ent: validator failed for field "Revision.total": %w`, err)}
+214: 		}
+215: 	}
+216: 	if _, ok := _c.mutation.ExecutedAt(); !ok {
+217: 		return &ValidationError{Name: "executed_at", err: errors.New(`ent: missing required field "Revision.executed_at"`)}
+218: 	}
+219: 	if _, ok := _c.mutation.ExecutionTime(); !ok {
+220: 		return &ValidationError{Name: "execution_time", err: errors.New(`ent: missing required field "Revision.execution_time"`)}
+221: 	}
+222: 	if _, ok := _c.mutation.Hash(); !ok {
+223: 		return &ValidationError{Name: "hash", err: errors.New(`ent: missing required field "Revision.hash"`)}
+224: 	}
+225: 	if _, ok := _c.mutation.OperatorVersion(); !ok {
+226: 		return &ValidationError{Name: "operator_version", err: errors.New(`ent: missing required field "Revision.operator_version"`)}
+227: 	}
+228: 	return nil
+229: }
+230: 
+231: func (_c *RevisionCreate) sqlSave(ctx context.Context) (*Revision, error) {
+232: 	if err := _c.check(); err != nil {
+233: 		return nil, err
+234: 	}
+235: 	_node, _spec := _c.createSpec()
+236: 	if err := sqlgraph.CreateNode(ctx, _c.driver, _spec); err != nil {
+237: 		if sqlgraph.IsConstraintError(err) {
+238: 			err = &ConstraintError{msg: err.Error(), wrap: err}
+239: 		}
+240: 		return nil, err
+END SOURCE
+
+SOURCE "cmd/atlas/internal/migrate/ent/revision_update.go" 241-288 sha256=663d462a0751acb7d3e314bbd8176e83990f924b0a0105a5610b6d4b4ae1f373
+241: func (_u *RevisionUpdate) check() error {
+242: 	if v, ok := _u.mutation.Applied(); ok {
+243: 		if err := revision.AppliedValidator(v); err != nil {
+244: 			return &ValidationError{Name: "applied", err: fmt.Errorf(`ent: validator failed for field "Revision.applied": %w`, err)}
+245: 		}
+246: 	}
+247: 	if v, ok := _u.mutation.Total(); ok {
+248: 		if err := revision.TotalValidator(v); err != nil {
+249: 			return &ValidationError{Name: "total", err: fmt.Errorf(`ent: validator failed for field "Revision.total": %w`, err)}
+250: 		}
+251: 	}
+252: 	return nil
+253: }
+254: 
+255: func (_u *RevisionUpdate) sqlSave(ctx context.Context) (_node int, err error) {
+256: 	if err := _u.check(); err != nil {
+257: 		return _node, err
+258: 	}
+259: 	_spec := sqlgraph.NewUpdateSpec(revision.Table, revision.Columns, sqlgraph.NewFieldSpec(revision.FieldID, field.TypeString))
+260: 	if ps := _u.mutation.predicates; len(ps) > 0 {
+261: 		_spec.Predicate = func(selector *sql.Selector) {
+262: 			for i := range ps {
+263: 				ps[i](selector)
+264: 			}
+265: 		}
+266: 	}
+267: 	if value, ok := _u.mutation.GetType(); ok {
+268: 		_spec.SetField(revision.FieldType, field.TypeUint, value)
+269: 	}
+270: 	if value, ok := _u.mutation.AddedType(); ok {
+271: 		_spec.AddField(revision.FieldType, field.TypeUint, value)
+272: 	}
+273: 	if value, ok := _u.mutation.Applied(); ok {
+274: 		_spec.SetField(revision.FieldApplied, field.TypeInt, value)
+275: 	}
+276: 	if value, ok := _u.mutation.AddedApplied(); ok {
+277: 		_spec.AddField(revision.FieldApplied, field.TypeInt, value)
+278: 	}
+279: 	if value, ok := _u.mutation.Total(); ok {
+280: 		_spec.SetField(revision.FieldTotal, field.TypeInt, value)
+281: 	}
+282: 	if value, ok := _u.mutation.AddedTotal(); ok {
+283: 		_spec.AddField(revision.FieldTotal, field.TypeInt, value)
+284: 	}
+285: 	if value, ok := _u.mutation.ExecutionTime(); ok {
+286: 		_spec.SetField(revision.FieldExecutionTime, field.TypeInt64, value)
+287: 	}
+288: 	if value, ok := _u.mutation.AddedExecutionTime(); ok {
+END SOURCE
+
+SOURCE "cmd/atlas/internal/migrate/ent/revision_update.go" 529-576 sha256=663d462a0751acb7d3e314bbd8176e83990f924b0a0105a5610b6d4b4ae1f373
+529: 
+530: // Save executes the query and returns the updated Revision entity.
+531: func (_u *RevisionUpdateOne) Save(ctx context.Context) (*Revision, error) {
+532: 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
+533: }
+534: 
+535: // SaveX is like Save, but panics if an error occurs.
+536: func (_u *RevisionUpdateOne) SaveX(ctx context.Context) *Revision {
+537: 	node, err := _u.Save(ctx)
+538: 	if err != nil {
+539: 		panic(err)
+540: 	}
+541: 	return node
+542: }
+543: 
+544: // Exec executes the query on the entity.
+545: func (_u *RevisionUpdateOne) Exec(ctx context.Context) error {
+546: 	_, err := _u.Save(ctx)
+547: 	return err
+548: }
+549: 
+550: // ExecX is like Exec, but panics if an error occurs.
+551: func (_u *RevisionUpdateOne) ExecX(ctx context.Context) {
+552: 	if err := _u.Exec(ctx); err != nil {
+553: 		panic(err)
+554: 	}
+555: }
+556: 
+557: // check runs all checks and user-defined validators on the builder.
+558: func (_u *RevisionUpdateOne) check() error {
+559: 	if v, ok := _u.mutation.Applied(); ok {
+560: 		if err := revision.AppliedValidator(v); err != nil {
+561: 			return &ValidationError{Name: "applied", err: fmt.Errorf(`ent: validator failed for field "Revision.applied": %w`, err)}
+562: 		}
+563: 	}
+564: 	if v, ok := _u.mutation.Total(); ok {
+565: 		if err := revision.TotalValidator(v); err != nil {
+566: 			return &ValidationError{Name: "total", err: fmt.Errorf(`ent: validator failed for field "Revision.total": %w`, err)}
+567: 		}
+568: 	}
+569: 	return nil
+570: }
+571: 
+572: func (_u *RevisionUpdateOne) sqlSave(ctx context.Context) (_node *Revision, err error) {
+573: 	if err := _u.check(); err != nil {
+574: 		return _node, err
+575: 	}
+576: 	_spec := sqlgraph.NewUpdateSpec(revision.Table, revision.Columns, sqlgraph.NewFieldSpec(revision.FieldID, field.TypeString))
+END SOURCE
+
+SOURCE "sql/mysql/migrate.go" 769-816 sha256=ea88e8b7c178af46ed82ac1367e7f28d53d601e456fecb1286da2bba77041dfc
+769: 			dropC[c.C.Name] = true
+770: 		}
+771: 	}
+772: 	for i, c := range changes {
+773: 		// Simple case for skipping key dropping, if its columns are dropped.
+774: 		// https://dev.mysql.com/doc/refman/8.0/en/alter-table.html#alter-table-add-drop-column
+775: 		c, ok := c.(*schema.DropIndex)
+776: 		if !ok {
+777: 			planned = append(planned, changes[i])
+778: 			continue
+779: 		}
+780: 		for _, p := range c.I.Parts {
+781: 			if p.C == nil || !dropC[p.C.Name] {
+782: 				planned = append(planned, c)
+783: 				break
+784: 			}
+785: 		}
+786: 	}
+787: 	return planned
+788: }
+789: 
+790: // checks writes the CHECK constraint to the builder.
+791: func (s *state) check(b *sqlx.Builder, c *schema.Check) {
+792: 	if c.Name != "" {
+793: 		b.P("CONSTRAINT").Ident(c.Name)
+794: 	}
+795: 	b.P("CHECK", sqlx.MayWrap(c.Expr))
+796: 	if s.SupportsEnforceCheck() && sqlx.Has(c.Attrs, &Enforced{}) {
+797: 		b.P("ENFORCED")
+798: 	}
+799: }
+800: 
+801: // supportsCharset reports if the given type supports the CHARSET and COLLATE
+802: // clauses. See: https://dev.mysql.com/doc/refman/8.0/en/charset-column.html
+803: func supportsCharset(t schema.Type) bool {
+804: 	switch t.(type) {
+805: 	case *schema.StringType, *schema.EnumType, *SetType:
+806: 		return true
+807: 	default:
+808: 		return false
+809: 	}
+810: }
+811: 
+812: // checkChangeGenerated checks if the change of a generated column is valid.
+813: func checkChangeGenerated(from, to *schema.Column) error {
+814: 	var fromX, toX schema.GeneratedExpr
+815: 	switch fromHas, toHas := sqlx.Has(from.Attrs, &fromX), sqlx.Has(to.Attrs, &toX); {
+816: 	case !fromHas && toHas && storedOrVirtual(toX.Type) == virtual:
+END SOURCE
+
+SOURCE "sql/postgres/migrate.go" 1249-1296 sha256=adda25af02f5ea4958889e3f5764cd6eeaeae468c339a864176479eb4c3b7032
+1249: 	case *schema.ModifyAttr:
+1250: 		fromC, ok1 := c.From.(*schema.Comment)
+1251: 		toC, ok2 := c.To.(*schema.Comment)
+1252: 		if ok1 && ok2 {
+1253: 			from, to = fromC.Text, toC.Text
+1254: 			return
+1255: 		}
+1256: 		err = fmt.Errorf("unsupported ModifyAttr(%T, %T) change", c.From, c.To)
+1257: 	default:
+1258: 		err = fmt.Errorf("unexpected change %T", c)
+1259: 	}
+1260: 	return
+1261: }
+1262: 
+1263: // checks writes the CHECK constraint to the builder.
+1264: func check(b *sqlx.Builder, c *schema.Check) {
+1265: 	if c.Name != "" {
+1266: 		b.P("CONSTRAINT").Ident(c.Name)
+1267: 	}
+1268: 	b.P("CHECK", sqlx.MayWrap(c.Expr))
+1269: 	if sqlx.Has(c.Attrs, &NoInherit{}) {
+1270: 		b.P("NO INHERIT")
+1271: 	}
+1272: }
+1273: 
+1274: func quote(s string) string {
+1275: 	if sqlx.IsQuoted(s, '\'') {
+1276: 		return s
+1277: 	}
+1278: 	return "'" + strings.ReplaceAll(s, "'", "''") + "'"
+1279: }
+1280: 
+1281: func (s *state) createDropEnum(e *schema.EnumType) (string, string) {
+1282: 	name := s.enumIdent(e)
+1283: 	return s.Build("CREATE TYPE").
+1284: 			P(name, "AS ENUM").
+1285: 			Wrap(func(b *sqlx.Builder) {
+1286: 				b.MapComma(e.Values, func(i int, b *sqlx.Builder) {
+1287: 					b.WriteString(quote(e.Values[i]))
+1288: 				})
+1289: 			}).
+1290: 			String(),
+1291: 		s.Build("DROP TYPE").P(name).String()
+1292: }
+1293: 
+1294: func (s *state) enumIdent(e *schema.EnumType) string {
+1295: 	return s.typeIdent(e.Schema, e.T)
+1296: }
+END SOURCE
+
+SOURCE "sql/mysql/migrate.go" 481-528 sha256=ea88e8b7c178af46ed82ac1367e7f28d53d601e456fecb1286da2bba77041dfc
+481: 		})
+482: 		if err != nil {
+483: 			return "", err
+484: 		}
+485: 		return b.String(), nil
+486: 	}
+487: 	cmd, err := build(changes)
+488: 	if err != nil {
+489: 		return fmt.Errorf("alter table %q: %v", t.Name, err)
+490: 	}
+491: 	change := &migrate.Change{
+492: 		Cmd: cmd,
+493: 		Source: &schema.ModifyTable{
+494: 			T:       t,
+495: 			Changes: changes,
+496: 		},
+497: 		Comment: fmt.Sprintf("modify %q table", t.Name),
+498: 	}
+499: 	if reversible {
+500: 		// Changes should be reverted in
+501: 		// a reversed order they were created.
+502: 		sqlx.ReverseChanges(reverse)
+503: 		if change.Reverse, err = build(reverse); err != nil {
+504: 			return fmt.Errorf("reversed alter table %q: %v", t.Name, err)
+505: 		}
+506: 	}
+507: 	s.append(change)
+508: 	return nil
+509: }
+510: 
+511: func (s *state) renameTable(c *schema.RenameTable) {
+512: 	s.append(&migrate.Change{
+513: 		Source:  c,
+514: 		Comment: fmt.Sprintf("rename a table from %q to %q", c.From.Name, c.To.Name),
+515: 		Cmd:     s.Build("RENAME TABLE").Table(c.From).P("TO").Table(c.To).String(),
+516: 		Reverse: s.Build("RENAME TABLE").Table(c.To).P("TO").Table(c.From).String(),
+517: 	})
+518: }
+519: 
+520: func (s *state) column(b *sqlx.Builder, t *schema.Table, c *schema.Column) error {
+521: 	typ, err := FormatType(c.Type.Type)
+522: 	if err != nil {
+523: 		return fmt.Errorf("format type for column %q: %w", c.Name, err)
+524: 	}
+525: 	b.Ident(c.Name).P(typ)
+526: 	if cs := (schema.Charset{}); sqlx.Has(c.Attrs, &cs) {
+527: 		if !supportsCharset(c.Type.Type) {
+528: 			return fmt.Errorf("column %q of type %T does not support the CHARSET attribute", c.Name, c.Type.Type)
+END SOURCE
+
+SOURCE "sql/postgres/migrate.go" 961-1008 sha256=adda25af02f5ea4958889e3f5764cd6eeaeae468c339a864176479eb4c3b7032
+961: 	return nil
+962: }
+963: 
+964: func (s *state) column(b *sqlx.Builder, c *schema.Column) error {
+965: 	f, err := s.formatType(c.Type.Type)
+966: 	if err != nil {
+967: 		return err
+968: 	}
+969: 	b.Ident(c.Name).P(f)
+970: 	if !c.Type.Null {
+971: 		b.P("NOT")
+972: 	} else if t, ok := c.Type.Type.(*SerialType); ok {
+973: 		return fmt.Errorf("NOT NULL constraint is required for %s column %q", t.T, c.Name)
+974: 	}
+975: 	b.P("NULL")
+976: 	s.columnDefault(b, c)
+977: 	if collate := (schema.Collation{}); sqlx.Has(c.Attrs, &collate) {
+978: 		b.P("COLLATE").Ident(collate.V)
+979: 	}
+980: 	switch hasI, hasX := sqlx.Has(c.Attrs, &Identity{}), sqlx.Has(c.Attrs, &schema.GeneratedExpr{}); {
+981: 	case hasI && hasX:
+982: 		return fmt.Errorf("both identity and generation expression specified for column %q", c.Name)
+983: 	case hasI:
+984: 		id, _ := identity(c.Attrs)
+985: 		b.P("GENERATED", id.Generation, "AS IDENTITY")
+986: 		if id.Sequence.Start != defaultSeqStart || id.Sequence.Increment != defaultSeqIncrement {
+987: 			b.Wrap(func(b *sqlx.Builder) {
+988: 				if id.Sequence.Start != defaultSeqStart {
+989: 					b.P("START WITH", strconv.FormatInt(id.Sequence.Start, 10))
+990: 				}
+991: 				if id.Sequence.Increment != defaultSeqIncrement {
+992: 					b.P("INCREMENT BY", strconv.FormatInt(id.Sequence.Increment, 10))
+993: 				}
+994: 			})
+995: 		}
+996: 	case hasX:
+997: 		x := &schema.GeneratedExpr{}
+998: 		sqlx.Has(c.Attrs, x)
+999: 		b.P("GENERATED ALWAYS AS", sqlx.MayWrap(x.Expr), "STORED")
+1000: 	}
+1001: 	return nil
+1002: }
+1003: 
+1004: // columnDefault writes the default value of column to the builder.
+1005: func (s *state) columnDefault(b *sqlx.Builder, c *schema.Column) {
+1006: 	if c.Default != nil {
+1007: 		s.formatDefault(b, c.Type.Type, c.Default)
+1008: 	}
+END SOURCE
+
+SOURCE "sql/postgres/migrate.go" 1105-1152 sha256=adda25af02f5ea4958889e3f5764cd6eeaeae468c339a864176479eb4c3b7032
+1105: 	}
+1106: 	if p, ok := indexStorageParams(idx.Attrs); ok {
+1107: 		b.P("WITH")
+1108: 		b.Wrap(func(b *sqlx.Builder) {
+1109: 			var parts []string
+1110: 			if p.AutoSummarize {
+1111: 				parts = append(parts, "autosummarize = true")
+1112: 			}
+1113: 			if p.PagesPerRange != 0 && p.PagesPerRange != defaultPagesPerRange {
+1114: 				parts = append(parts, fmt.Sprintf("pages_per_range = %d", p.PagesPerRange))
+1115: 			}
+1116: 			b.WriteString(strings.Join(parts, ", "))
+1117: 		})
+1118: 	}
+1119: 	if p := (IndexPredicate{}); sqlx.Has(idx.Attrs, &p) {
+1120: 		b.P("WHERE").P(p.P)
+1121: 	}
+1122: 	return nil
+1123: }
+1124: 
+1125: func (s *state) fks(b *sqlx.Builder, fks ...*schema.ForeignKey) {
+1126: 	b.MapIndent(fks, func(i int, b *sqlx.Builder) {
+1127: 		fk := fks[i]
+1128: 		if fk.Symbol != "" {
+1129: 			b.P("CONSTRAINT").Ident(fk.Symbol)
+1130: 		}
+1131: 		b.P("FOREIGN KEY")
+1132: 		b.Wrap(func(b *sqlx.Builder) {
+1133: 			b.MapComma(fk.Columns, func(i int, b *sqlx.Builder) {
+1134: 				b.Ident(fk.Columns[i].Name)
+1135: 			})
+1136: 		})
+1137: 		b.P("REFERENCES").Table(fk.RefTable)
+1138: 		b.Wrap(func(b *sqlx.Builder) {
+1139: 			b.MapComma(fk.RefColumns, func(i int, b *sqlx.Builder) {
+1140: 				b.Ident(fk.RefColumns[i].Name)
+1141: 			})
+1142: 		})
+1143: 		if fk.OnUpdate != "" {
+1144: 			b.P("ON UPDATE", string(fk.OnUpdate))
+1145: 		}
+1146: 		if fk.OnDelete != "" {
+1147: 			b.P("ON DELETE", string(fk.OnDelete))
+1148: 		}
+1149: 	})
+1150: }
+1151: 
+1152: func (s *state) constraint(b *sqlx.Builder, idx *schema.Index) error {
+END SOURCE
+
+SOURCE "cmd/atlas/internal/sqlparse/sqliteparse/lexer.go" 49-96 sha256=d49f37654ab8a7e6c6a026cb5862529e4fdeb1c745d3af595bb9fcd4a815efa1
+49: 		"'ALL'", "'ALTER'", "'ANALYZE'", "'AND'", "'AS'", "'ASC'", "'ATTACH'",
+50: 		"'AUTOINCREMENT'", "'BEFORE'", "'BEGIN'", "'BETWEEN'", "'BY'", "'CASCADE'",
+51: 		"'CASE'", "'CAST'", "'CHECK'", "'COLLATE'", "'COLUMN'", "'COMMIT'",
+52: 		"'CONFLICT'", "'CONSTRAINT'", "'CREATE'", "'CROSS'", "'CURRENT_DATE'",
+53: 		"'CURRENT_TIME'", "'CURRENT_TIMESTAMP'", "'DATABASE'", "'DEFAULT'",
+54: 		"'DEFERRABLE'", "'DEFERRED'", "'DELETE'", "'DESC'", "'DETACH'", "'DISTINCT'",
+55: 		"'DROP'", "'EACH'", "'ELSE'", "'END'", "'ESCAPE'", "'EXCEPT'", "'EXCLUSIVE'",
+56: 		"'EXISTS'", "'EXPLAIN'", "'FAIL'", "'FOR'", "'FOREIGN'", "'FROM'", "'FULL'",
+57: 		"'GLOB'", "'GROUP'", "'HAVING'", "'IF'", "'IGNORE'", "'IMMEDIATE'",
+58: 		"'IN'", "'INDEX'", "'INDEXED'", "'INITIALLY'", "'INNER'", "'INSERT'",
+59: 		"'INSTEAD'", "'INTERSECT'", "'INTO'", "'IS'", "'ISNULL'", "'JOIN'",
+60: 		"'KEY'", "'LEFT'", "'LIKE'", "'LIMIT'", "'MATCH'", "'NATURAL'", "'NO'",
+61: 		"'NOT'", "'NOTNULL'", "'NULL'", "'OF'", "'OFFSET'", "'ON'", "'OR'",
+62: 		"'ORDER'", "'OUTER'", "'PLAN'", "'PRAGMA'", "'PRIMARY'", "'QUERY'",
+63: 		"'RAISE'", "'RECURSIVE'", "'REFERENCES'", "'REGEXP'", "'REINDEX'", "'RELEASE'",
+64: 		"'RENAME'", "'REPLACE'", "'RESTRICT'", "'RETURNING'", "'RIGHT'", "'ROLLBACK'",
+65: 		"'ROW'", "'ROWS'", "'SAVEPOINT'", "'SELECT'", "'SET'", "'TABLE'", "'TEMP'",
+66: 		"'TEMPORARY'", "'THEN'", "'TO'", "'TRANSACTION'", "'TRIGGER'", "'UNION'",
+67: 		"'UNIQUE'", "'UPDATE'", "'USING'", "'VACUUM'", "'VALUES'", "'VIEW'",
+68: 		"'VIRTUAL'", "'WHEN'", "'WHERE'", "'WITH'", "'WITHOUT'", "'FIRST_VALUE'",
+69: 		"'OVER'", "'PARTITION'", "'RANGE'", "'PRECEDING'", "'UNBOUNDED'", "'CURRENT'",
+70: 		"'FOLLOWING'", "'CUME_DIST'", "'DENSE_RANK'", "'LAG'", "'LAST_VALUE'",
+71: 		"'LEAD'", "'NTH_VALUE'", "'NTILE'", "'PERCENT_RANK'", "'RANK'", "'ROW_NUMBER'",
+72: 		"'GENERATED'", "'ALWAYS'", "'STORED'", "'TRUE'", "'FALSE'", "'WINDOW'",
+73: 		"'NULLS'", "'FIRST'", "'LAST'", "'FILTER'", "'GROUPS'", "'EXCLUDE'",
+74: 		"'TIES'", "'OTHERS'", "'DO'", "'NOTHING'",
+75: 	}
+76: 	staticData.SymbolicNames = []string{
+77: 		"", "SCOL", "DOT", "OPEN_PAR", "CLOSE_PAR", "COMMA", "ASSIGN", "STAR",
+78: 		"PLUS", "MINUS", "TILDE", "PIPE2", "DIV", "MOD", "LT2", "GT2", "AMP",
+79: 		"PIPE", "LT", "LT_EQ", "GT", "GT_EQ", "EQ", "NOT_EQ1", "NOT_EQ2", "ABORT_",
+80: 		"ACTION_", "ADD_", "AFTER_", "ALL_", "ALTER_", "ANALYZE_", "AND_", "AS_",
+81: 		"ASC_", "ATTACH_", "AUTOINCREMENT_", "BEFORE_", "BEGIN_", "BETWEEN_",
+82: 		"BY_", "CASCADE_", "CASE_", "CAST_", "CHECK_", "COLLATE_", "COLUMN_",
+83: 		"COMMIT_", "CONFLICT_", "CONSTRAINT_", "CREATE_", "CROSS_", "CURRENT_DATE_",
+84: 		"CURRENT_TIME_", "CURRENT_TIMESTAMP_", "DATABASE_", "DEFAULT_", "DEFERRABLE_",
+85: 		"DEFERRED_", "DELETE_", "DESC_", "DETACH_", "DISTINCT_", "DROP_", "EACH_",
+86: 		"ELSE_", "END_", "ESCAPE_", "EXCEPT_", "EXCLUSIVE_", "EXISTS_", "EXPLAIN_",
+87: 		"FAIL_", "FOR_", "FOREIGN_", "FROM_", "FULL_", "GLOB_", "GROUP_", "HAVING_",
+88: 		"IF_", "IGNORE_", "IMMEDIATE_", "IN_", "INDEX_", "INDEXED_", "INITIALLY_",
+89: 		"INNER_", "INSERT_", "INSTEAD_", "INTERSECT_", "INTO_", "IS_", "ISNULL_",
+90: 		"JOIN_", "KEY_", "LEFT_", "LIKE_", "LIMIT_", "MATCH_", "NATURAL_", "NO_",
+91: 		"NOT_", "NOTNULL_", "NULL_", "OF_", "OFFSET_", "ON_", "OR_", "ORDER_",
+92: 		"OUTER_", "PLAN_", "PRAGMA_", "PRIMARY_", "QUERY_", "RAISE_", "RECURSIVE_",
+93: 		"REFERENCES_", "REGEXP_", "REINDEX_", "RELEASE_", "RENAME_", "REPLACE_",
+94: 		"RESTRICT_", "RETURNING_", "RIGHT_", "ROLLBACK_", "ROW_", "ROWS_", "SAVEPOINT_",
+95: 		"SELECT_", "SET_", "TABLE_", "TEMP_", "TEMPORARY_", "THEN_", "TO_",
+96: 		"TRANSACTION_", "TRIGGER_", "UNION_", "UNIQUE_", "UPDATE_", "USING_",
+END SOURCE
+
+SOURCE "cmd/atlas/internal/sqlparse/sqliteparse/lexer.go" 1-48 sha256=d49f37654ab8a7e6c6a026cb5862529e4fdeb1c745d3af595bb9fcd4a815efa1
+1: // Code generated from Lexer.g4 by ANTLR 4.13.1. DO NOT EDIT.
+2: 
+3: package sqliteparse
+4: 
+5: import (
+6: 	"fmt"
+7: 	"github.com/antlr4-go/antlr/v4"
+8: 	"sync"
+9: 	"unicode"
+10: )
+11: 
+12: // Suppress unused import error
+13: var _ = fmt.Printf
+14: var _ = sync.Once{}
+15: var _ = unicode.IsLetter
+16: 
+17: type Lexer struct {
+18: 	*antlr.BaseLexer
+19: 	channelNames []string
+20: 	modeNames    []string
+21: 	// TODO: EOF string
+22: }
+23: 
+24: var LexerLexerStaticData struct {
+25: 	once                   sync.Once
+26: 	serializedATN          []int32
+27: 	ChannelNames           []string
+28: 	ModeNames              []string
+29: 	LiteralNames           []string
+30: 	SymbolicNames          []string
+31: 	RuleNames              []string
+32: 	PredictionContextCache *antlr.PredictionContextCache
+33: 	atn                    *antlr.ATN
+34: 	decisionToDFA          []*antlr.DFA
+35: }
+36: 
+37: func lexerLexerInit() {
+38: 	staticData := &LexerLexerStaticData
+39: 	staticData.ChannelNames = []string{
+40: 		"DEFAULT_TOKEN_CHANNEL", "HIDDEN",
+41: 	}
+42: 	staticData.ModeNames = []string{
+43: 		"DEFAULT_MODE",
+44: 	}
+45: 	staticData.LiteralNames = []string{
+46: 		"", "';'", "'.'", "'('", "')'", "','", "'='", "'*'", "'+'", "'-'", "'~'",
+47: 		"'||'", "'/'", "'%'", "'<<'", "'>>'", "'&'", "'|'", "'<'", "'<='", "'>'",
+48: 		"'>='", "'=='", "'!='", "'<>'", "'ABORT'", "'ACTION'", "'ADD'", "'AFTER'",
+END SOURCE
+
+SOURCE "cmd/atlas/internal/sqlparse/sqliteparse/lexer.go" 97-144 sha256=d49f37654ab8a7e6c6a026cb5862529e4fdeb1c745d3af595bb9fcd4a815efa1
+97: 		"VACUUM_", "VALUES_", "VIEW_", "VIRTUAL_", "WHEN_", "WHERE_", "WITH_",
+98: 		"WITHOUT_", "FIRST_VALUE_", "OVER_", "PARTITION_", "RANGE_", "PRECEDING_",
+99: 		"UNBOUNDED_", "CURRENT_", "FOLLOWING_", "CUME_DIST_", "DENSE_RANK_",
+100: 		"LAG_", "LAST_VALUE_", "LEAD_", "NTH_VALUE_", "NTILE_", "PERCENT_RANK_",
+101: 		"RANK_", "ROW_NUMBER_", "GENERATED_", "ALWAYS_", "STORED_", "TRUE_",
+102: 		"FALSE_", "WINDOW_", "NULLS_", "FIRST_", "LAST_", "FILTER_", "GROUPS_",
+103: 		"EXCLUDE_", "TIES_", "OTHERS_", "DO_", "NOTHING_", "IDENTIFIER", "NUMERIC_LITERAL",
+104: 		"BIND_PARAMETER", "STRING_LITERAL", "BLOB_LITERAL", "SINGLE_LINE_COMMENT",
+105: 		"MULTILINE_COMMENT", "SPACES", "UNEXPECTED_CHAR",
+106: 	}
+107: 	staticData.RuleNames = []string{
+108: 		"SCOL", "DOT", "OPEN_PAR", "CLOSE_PAR", "COMMA", "ASSIGN", "STAR", "PLUS",
+109: 		"MINUS", "TILDE", "PIPE2", "DIV", "MOD", "LT2", "GT2", "AMP", "PIPE",
+110: 		"LT", "LT_EQ", "GT", "GT_EQ", "EQ", "NOT_EQ1", "NOT_EQ2", "ABORT_",
+111: 		"ACTION_", "ADD_", "AFTER_", "ALL_", "ALTER_", "ANALYZE_", "AND_", "AS_",
+112: 		"ASC_", "ATTACH_", "AUTOINCREMENT_", "BEFORE_", "BEGIN_", "BETWEEN_",
+113: 		"BY_", "CASCADE_", "CASE_", "CAST_", "CHECK_", "COLLATE_", "COLUMN_",
+114: 		"COMMIT_", "CONFLICT_", "CONSTRAINT_", "CREATE_", "CROSS_", "CURRENT_DATE_",
+115: 		"CURRENT_TIME_", "CURRENT_TIMESTAMP_", "DATABASE_", "DEFAULT_", "DEFERRABLE_",
+116: 		"DEFERRED_", "DELETE_", "DESC_", "DETACH_", "DISTINCT_", "DROP_", "EACH_",
+117: 		"ELSE_", "END_", "ESCAPE_", "EXCEPT_", "EXCLUSIVE_", "EXISTS_", "EXPLAIN_",
+118: 		"FAIL_", "FOR_", "FOREIGN_", "FROM_", "FULL_", "GLOB_", "GROUP_", "HAVING_",
+119: 		"IF_", "IGNORE_", "IMMEDIATE_", "IN_", "INDEX_", "INDEXED_", "INITIALLY_",
+120: 		"INNER_", "INSERT_", "INSTEAD_", "INTERSECT_", "INTO_", "IS_", "ISNULL_",
+121: 		"JOIN_", "KEY_", "LEFT_", "LIKE_", "LIMIT_", "MATCH_", "NATURAL_", "NO_",
+122: 		"NOT_", "NOTNULL_", "NULL_", "OF_", "OFFSET_", "ON_", "OR_", "ORDER_",
+123: 		"OUTER_", "PLAN_", "PRAGMA_", "PRIMARY_", "QUERY_", "RAISE_", "RECURSIVE_",
+124: 		"REFERENCES_", "REGEXP_", "REINDEX_", "RELEASE_", "RENAME_", "REPLACE_",
+125: 		"RESTRICT_", "RETURNING_", "RIGHT_", "ROLLBACK_", "ROW_", "ROWS_", "SAVEPOINT_",
+126: 		"SELECT_", "SET_", "TABLE_", "TEMP_", "TEMPORARY_", "THEN_", "TO_",
+127: 		"TRANSACTION_", "TRIGGER_", "UNION_", "UNIQUE_", "UPDATE_", "USING_",
+128: 		"VACUUM_", "VALUES_", "VIEW_", "VIRTUAL_", "WHEN_", "WHERE_", "WITH_",
+129: 		"WITHOUT_", "FIRST_VALUE_", "OVER_", "PARTITION_", "RANGE_", "PRECEDING_",
+130: 		"UNBOUNDED_", "CURRENT_", "FOLLOWING_", "CUME_DIST_", "DENSE_RANK_",
+131: 		"LAG_", "LAST_VALUE_", "LEAD_", "NTH_VALUE_", "NTILE_", "PERCENT_RANK_",
+132: 		"RANK_", "ROW_NUMBER_", "GENERATED_", "ALWAYS_", "STORED_", "TRUE_",
+133: 		"FALSE_", "WINDOW_", "NULLS_", "FIRST_", "LAST_", "FILTER_", "GROUPS_",
+134: 		"EXCLUDE_", "TIES_", "OTHERS_", "DO_", "NOTHING_", "IDENTIFIER", "NUMERIC_LITERAL",
+135: 		"BIND_PARAMETER", "STRING_LITERAL", "BLOB_LITERAL", "SINGLE_LINE_COMMENT",
+136: 		"MULTILINE_COMMENT", "SPACES", "UNEXPECTED_CHAR", "HEX_DIGIT", "DIGIT",
+137: 	}
+138: 	staticData.PredictionContextCache = antlr.NewPredictionContextCache()
+139: 	staticData.serializedATN = []int32{
+140: 		4, 0, 193, 1704, 6, -1, 2, 0, 7, 0, 2, 1, 7, 1, 2, 2, 7, 2, 2, 3, 7, 3,
+141: 		2, 4, 7, 4, 2, 5, 7, 5, 2, 6, 7, 6, 2, 7, 7, 7, 2, 8, 7, 8, 2, 9, 7, 9,
+142: 		2, 10, 7, 10, 2, 11, 7, 11, 2, 12, 7, 12, 2, 13, 7, 13, 2, 14, 7, 14, 2,
+143: 		15, 7, 15, 2, 16, 7, 16, 2, 17, 7, 17, 2, 18, 7, 18, 2, 19, 7, 19, 2, 20,
+144: 		7, 20, 2, 21, 7, 21, 2, 22, 7, 22, 2, 23, 7, 23, 2, 24, 7, 24, 2, 25, 7,
+END SOURCE
+
+SOURCE "sql/postgres/migrate.go" 1345-1380 sha256=adda25af02f5ea4958889e3f5764cd6eeaeae468c339a864176479eb4c3b7032
+1345: 			return s.enumIdent(t) + "[]", nil
+1346: 		case *DomainType:
+1347: 			return s.domainIdent(t) + "[]", nil
+1348: 		case *CompositeType:
+1349: 			return s.compositeIdent(t) + "[]", nil
+1350: 		}
+1351: 	}
+1352: 	return FormatType(t)
+1353: }
+1354: 
+1355: func pkName(t *schema.Table, pk *schema.Index) string {
+1356: 	if pk.Name != "" {
+1357: 		return pk.Name
+1358: 	}
+1359: 	// The default naming for primary-key constraints is <Table>_pkey.
+1360: 	// See: the ChooseIndexName function in PostgreSQL for more reference.
+1361: 	return t.Name + "_pkey"
+1362: }
+1363: 
+1364: // dropConst indicates if the given change is a constraint drop.
+1365: func dropConst(c schema.Change) bool {
+1366: 	switch c.(type) {
+1367: 	case *schema.DropIndex, *schema.DropPrimaryKey, *schema.DropCheck, *schema.DropForeignKey:
+1368: 		return true
+1369: 	default:
+1370: 		return false
+1371: 	}
+1372: }
+1373: 
+1374: // nullsNotDistinct handles the NULLS [NOT] DISTINCT clause for indexes.
+1375: func nullsNotDistinct(b *sqlx.Builder, idx *schema.Index) {
+1376: 	// Avoid appending the default behavior, which NULL values are distinct.
+1377: 	if n := (IndexNullsDistinct{}); sqlx.Has(idx.Attrs, &n) && !n.V {
+1378: 		b.P("NULLS NOT DISTINCT")
+1379: 	}
+1380: }
+END SOURCE
+
+SOURCE "sql/postgres/migrate.go" 1297-1344 sha256=adda25af02f5ea4958889e3f5764cd6eeaeae468c339a864176479eb4c3b7032
+1297: 
+1298: func (s *state) domainIdent(d *DomainType) string {
+1299: 	return s.typeIdent(d.Schema, d.T)
+1300: }
+1301: 
+1302: func (s *state) compositeIdent(c *CompositeType) string {
+1303: 	return s.typeIdent(c.Schema, c.T)
+1304: }
+1305: 
+1306: func (s *state) typeIdent(ns *schema.Schema, name string) string {
+1307: 	switch {
+1308: 	// In case the plan uses a specific schema qualifier.
+1309: 	case s.SchemaQualifier != nil:
+1310: 		if *s.SchemaQualifier != "" {
+1311: 			return fmt.Sprintf("%q.%q", *s.SchemaQualifier, name)
+1312: 		}
+1313: 	case ns != nil && ns.Name != "":
+1314: 		return fmt.Sprintf("%q.%q", ns.Name, name)
+1315: 	}
+1316: 	return strconv.Quote(name)
+1317: }
+1318: 
+1319: // schemaPrefix returns the schema prefix based on the planner config.
+1320: func (s *state) schemaPrefix(ns *schema.Schema) string {
+1321: 	switch {
+1322: 	case s.SchemaQualifier != nil:
+1323: 		// In case the qualifier is empty, ignore.
+1324: 		if *s.SchemaQualifier != "" {
+1325: 			return fmt.Sprintf("%q.", *s.SchemaQualifier)
+1326: 		}
+1327: 	case ns != nil && ns.Name != "":
+1328: 		return fmt.Sprintf("%q.", ns.Name)
+1329: 	}
+1330: 	return ""
+1331: }
+1332: 
+1333: // formatType formats the type but takes into account the qualifier.
+1334: func (s *state) formatType(t schema.Type) (string, error) {
+1335: 	switch t := t.(type) {
+1336: 	case *schema.EnumType:
+1337: 		return s.enumIdent(t), nil
+1338: 	case *DomainType:
+1339: 		return s.domainIdent(t), nil
+1340: 	case *CompositeType:
+1341: 		return s.compositeIdent(t), nil
+1342: 	case *ArrayType:
+1343: 		switch t := t.Type.(type) {
+1344: 		case *schema.EnumType:
+END SOURCE
+
+SOURCE "cmd/atlas/internal/sqlparse/sqliteparse/lexer.go" 145-192 sha256=d49f37654ab8a7e6c6a026cb5862529e4fdeb1c745d3af595bb9fcd4a815efa1
+145: 		25, 2, 26, 7, 26, 2, 27, 7, 27, 2, 28, 7, 28, 2, 29, 7, 29, 2, 30, 7, 30,
+146: 		2, 31, 7, 31, 2, 32, 7, 32, 2, 33, 7, 33, 2, 34, 7, 34, 2, 35, 7, 35, 2,
+147: 		36, 7, 36, 2, 37, 7, 37, 2, 38, 7, 38, 2, 39, 7, 39, 2, 40, 7, 40, 2, 41,
+148: 		7, 41, 2, 42, 7, 42, 2, 43, 7, 43, 2, 44, 7, 44, 2, 45, 7, 45, 2, 46, 7,
+149: 		46, 2, 47, 7, 47, 2, 48, 7, 48, 2, 49, 7, 49, 2, 50, 7, 50, 2, 51, 7, 51,
+150: 		2, 52, 7, 52, 2, 53, 7, 53, 2, 54, 7, 54, 2, 55, 7, 55, 2, 56, 7, 56, 2,
+151: 		57, 7, 57, 2, 58, 7, 58, 2, 59, 7, 59, 2, 60, 7, 60, 2, 61, 7, 61, 2, 62,
+152: 		7, 62, 2, 63, 7, 63, 2, 64, 7, 64, 2, 65, 7, 65, 2, 66, 7, 66, 2, 67, 7,
+153: 		67, 2, 68, 7, 68, 2, 69, 7, 69, 2, 70, 7, 70, 2, 71, 7, 71, 2, 72, 7, 72,
+154: 		2, 73, 7, 73, 2, 74, 7, 74, 2, 75, 7, 75, 2, 76, 7, 76, 2, 77, 7, 77, 2,
+155: 		78, 7, 78, 2, 79, 7, 79, 2, 80, 7, 80, 2, 81, 7, 81, 2, 82, 7, 82, 2, 83,
+156: 		7, 83, 2, 84, 7, 84, 2, 85, 7, 85, 2, 86, 7, 86, 2, 87, 7, 87, 2, 88, 7,
+157: 		88, 2, 89, 7, 89, 2, 90, 7, 90, 2, 91, 7, 91, 2, 92, 7, 92, 2, 93, 7, 93,
+158: 		2, 94, 7, 94, 2, 95, 7, 95, 2, 96, 7, 96, 2, 97, 7, 97, 2, 98, 7, 98, 2,
+159: 		99, 7, 99, 2, 100, 7, 100, 2, 101, 7, 101, 2, 102, 7, 102, 2, 103, 7, 103,
+160: 		2, 104, 7, 104, 2, 105, 7, 105, 2, 106, 7, 106, 2, 107, 7, 107, 2, 108,
+161: 		7, 108, 2, 109, 7, 109, 2, 110, 7, 110, 2, 111, 7, 111, 2, 112, 7, 112,
+162: 		2, 113, 7, 113, 2, 114, 7, 114, 2, 115, 7, 115, 2, 116, 7, 116, 2, 117,
+163: 		7, 117, 2, 118, 7, 118, 2, 119, 7, 119, 2, 120, 7, 120, 2, 121, 7, 121,
+164: 		2, 122, 7, 122, 2, 123, 7, 123, 2, 124, 7, 124, 2, 125, 7, 125, 2, 126,
+165: 		7, 126, 2, 127, 7, 127, 2, 128, 7, 128, 2, 129, 7, 129, 2, 130, 7, 130,
+166: 		2, 131, 7, 131, 2, 132, 7, 132, 2, 133, 7, 133, 2, 134, 7, 134, 2, 135,
+167: 		7, 135, 2, 136, 7, 136, 2, 137, 7, 137, 2, 138, 7, 138, 2, 139, 7, 139,
+168: 		2, 140, 7, 140, 2, 141, 7, 141, 2, 142, 7, 142, 2, 143, 7, 143, 2, 144,
+169: 		7, 144, 2, 145, 7, 145, 2, 146, 7, 146, 2, 147, 7, 147, 2, 148, 7, 148,
+170: 		2, 149, 7, 149, 2, 150, 7, 150, 2, 151, 7, 151, 2, 152, 7, 152, 2, 153,
+171: 		7, 153, 2, 154, 7, 154, 2, 155, 7, 155, 2, 156, 7, 156, 2, 157, 7, 157,
+172: 		2, 158, 7, 158, 2, 159, 7, 159, 2, 160, 7, 160, 2, 161, 7, 161, 2, 162,
+173: 		7, 162, 2, 163, 7, 163, 2, 164, 7, 164, 2, 165, 7, 165, 2, 166, 7, 166,
+174: 		2, 167, 7, 167, 2, 168, 7, 168, 2, 169, 7, 169, 2, 170, 7, 170, 2, 171,
+175: 		7, 171, 2, 172, 7, 172, 2, 173, 7, 173, 2, 174, 7, 174, 2, 175, 7, 175,
+176: 		2, 176, 7, 176, 2, 177, 7, 177, 2, 178, 7, 178, 2, 179, 7, 179, 2, 180,
+177: 		7, 180, 2, 181, 7, 181, 2, 182, 7, 182, 2, 183, 7, 183, 2, 184, 7, 184,
+178: 		2, 185, 7, 185, 2, 186, 7, 186, 2, 187, 7, 187, 2, 188, 7, 188, 2, 189,
+179: 		7, 189, 2, 190, 7, 190, 2, 191, 7, 191, 2, 192, 7, 192, 2, 193, 7, 193,
+180: 		2, 194, 7, 194, 1, 0, 1, 0, 1, 1, 1, 1, 1, 2, 1, 2, 1, 3, 1, 3, 1, 4, 1,
+181: 		4, 1, 5, 1, 5, 1, 6, 1, 6, 1, 7, 1, 7, 1, 8, 1, 8, 1, 9, 1, 9, 1, 10, 1,
+182: 		10, 1, 10, 1, 11, 1, 11, 1, 12, 1, 12, 1, 13, 1, 13, 1, 13, 1, 14, 1, 14,
+183: 		1, 14, 1, 15, 1, 15, 1, 16, 1, 16, 1, 17, 1, 17, 1, 18, 1, 18, 1, 18, 1,
+184: 		19, 1, 19, 1, 20, 1, 20, 1, 20, 1, 21, 1, 21, 1, 21, 1, 22, 1, 22, 1, 22,
+185: 		1, 23, 1, 23, 1, 23, 1, 24, 1, 24, 1, 24, 1, 24, 1, 24, 1, 24, 1, 25, 1,
+186: 		25, 1, 25, 1, 25, 1, 25, 1, 25, 1, 25, 1, 26, 1, 26, 1, 26, 1, 26, 1, 27,
+187: 		1, 27, 1, 27, 1, 27, 1, 27, 1, 27, 1, 28, 1, 28, 1, 28, 1, 28, 1, 29, 1,
+188: 		29, 1, 29, 1, 29, 1, 29, 1, 29, 1, 30, 1, 30, 1, 30, 1, 30, 1, 30, 1, 30,
+189: 		1, 30, 1, 30, 1, 31, 1, 31, 1, 31, 1, 31, 1, 32, 1, 32, 1, 32, 1, 33, 1,
+190: 		33, 1, 33, 1, 33, 1, 34, 1, 34, 1, 34, 1, 34, 1, 34, 1, 34, 1, 34, 1, 35,
+191: 		1, 35, 1, 35, 1, 35, 1, 35, 1, 35, 1, 35, 1, 35, 1, 35, 1, 35, 1, 35, 1,
+192: 		35, 1, 35, 1, 35, 1, 36, 1, 36, 1, 36, 1, 36, 1, 36, 1, 36, 1, 36, 1, 37,
+END SOURCE
+
+SOURCE "sql/postgres/migrate.go" 625-672 sha256=adda25af02f5ea4958889e3f5764cd6eeaeae468c339a864176479eb4c3b7032
+625: 		if cmd.main.Reverse, err = build(&changeGroup{}, reverse); err != nil {
+626: 			return fmt.Errorf("reverse alter table %q: %v", t.Name, err)
+627: 		}
+628: 	}
+629: 	cmd.append(s)
+630: 	return nil
+631: }
+632: 
+633: // changeGroup describes an alter table migrate.Change where its main command
+634: // can be supported by additional statements before and after it is executed.
+635: type changeGroup struct {
+636: 	main          *migrate.Change
+637: 	before, after []*migrate.Change
+638: }
+639: 
+640: func (a *changeGroup) append(s *state) {
+641: 	s.append(a.before...)
+642: 	s.append(a.main)
+643: 	s.append(a.after...)
+644: }
+645: 
+646: func (s *state) alterColumn(b *sqlx.Builder, alter *changeGroup, t *schema.Table, c *schema.ModifyColumn) error {
+647: 	for k := c.Change; !k.Is(schema.NoChange); {
+648: 		b.P("ALTER COLUMN").Ident(c.To.Name)
+649: 		switch {
+650: 		case k.Is(schema.ChangeType):
+651: 			if err := s.alterType(b, alter, t, c); err != nil {
+652: 				return err
+653: 			}
+654: 			k &= ^schema.ChangeType
+655: 		case k.Is(schema.ChangeNull) && c.To.Type.Null:
+656: 			if t, ok := c.To.Type.Type.(*SerialType); ok {
+657: 				return fmt.Errorf("NOT NULL constraint is required for %s column %q", t.T, c.To.Name)
+658: 			}
+659: 			b.P("DROP NOT NULL")
+660: 			k &= ^schema.ChangeNull
+661: 		case k.Is(schema.ChangeNull) && !c.To.Type.Null:
+662: 			b.P("SET NOT NULL")
+663: 			k &= ^schema.ChangeNull
+664: 		case k.Is(schema.ChangeDefault) && c.To.Default == nil:
+665: 			b.P("DROP DEFAULT")
+666: 			k &= ^schema.ChangeDefault
+667: 		case k.Is(schema.ChangeDefault) && c.To.Default != nil:
+668: 			s.columnDefault(b.P("SET"), c.To)
+669: 			k &= ^schema.ChangeDefault
+670: 		case k.Is(schema.ChangeAttr):
+671: 			toI, ok := identity(c.To.Attrs)
+672: 			if !ok {
+END SOURCE
+
+SOURCE "sql/postgres/migrate.go" 577-624 sha256=adda25af02f5ea4958889e3f5764cd6eeaeae468c339a864176479eb4c3b7032
+577: 				switch {
+578: 				case change.From.Name == "":
+579: 					return errors.New("cannot modify unnamed check constraint")
+580: 				case change.From.Name != change.To.Name:
+581: 					return fmt.Errorf("mismatch check constraint names: %q != %q", change.From.Name, change.To.Name)
+582: 				case change.From.Expr != change.To.Expr,
+583: 					sqlx.Has(change.From.Attrs, &NoInherit{}) && !sqlx.Has(change.To.Attrs, &NoInherit{}),
+584: 					!sqlx.Has(change.From.Attrs, &NoInherit{}) && sqlx.Has(change.To.Attrs, &NoInherit{}):
+585: 					b.P("DROP CONSTRAINT").Ident(change.From.Name).Comma().P("ADD")
+586: 					check(b, change.To)
+587: 				default:
+588: 					return errors.New("unknown check constraint change")
+589: 				}
+590: 				reverse = append(reverse, &schema.ModifyCheck{
+591: 					From: change.To,
+592: 					To:   change.From,
+593: 				})
+594: 			case *schema.ModifyAttr:
+595: 				s.alterTableAttr(b, change)
+596: 				reverse = append(reverse, &schema.ModifyAttr{
+597: 					From: change.To,
+598: 					To:   change.From,
+599: 				})
+600: 			}
+601: 			return nil
+602: 		})
+603: 		if err != nil {
+604: 			return "", err
+605: 		}
+606: 		return b.String(), nil
+607: 	}
+608: 	cmd := &changeGroup{}
+609: 	stmt, err := build(cmd, changes)
+610: 	if err != nil {
+611: 		return fmt.Errorf("alter table %q: %v", t.Name, err)
+612: 	}
+613: 	cmd.main = &migrate.Change{
+614: 		Cmd: stmt,
+615: 		Source: &schema.ModifyTable{
+616: 			T:       t,
+617: 			Changes: changes,
+618: 		},
+619: 		Comment: fmt.Sprintf("modify %q table", t.Name),
+620: 	}
+621: 	if reversible {
+622: 		// Changes should be reverted in
+623: 		// a reversed order they were created.
+624: 		sqlx.ReverseChanges(reverse)
+END SOURCE
+
+SOURCE "sql/postgres/migrate.go" 673-720 sha256=adda25af02f5ea4958889e3f5764cd6eeaeae468c339a864176479eb4c3b7032
+673: 				return fmt.Errorf("unexpected attribute change (expect IDENTITY): %v", c.To.Attrs)
+674: 			}
+675: 			// The syntax for altering identity columns is identical to sequence_options.
+676: 			// https://www.postgresql.org/docs/current/sql-altersequence.html
+677: 			b.P("SET GENERATED", toI.Generation, "SET START WITH", strconv.FormatInt(toI.Sequence.Start, 10), "SET INCREMENT BY", strconv.FormatInt(toI.Sequence.Increment, 10))
+678: 			// Skip SEQUENCE RESTART in case the "start value" is less than the "current value" in one
+679: 			// of the states (inspected and desired), because this function is used for both UP and DOWN.
+680: 			if fromI, ok := identity(c.From.Attrs); (!ok || fromI.Sequence.Last < toI.Sequence.Start) && toI.Sequence.Last < toI.Sequence.Start {
+681: 				b.P("RESTART")
+682: 			}
+683: 			k &= ^schema.ChangeAttr
+684: 		case k.Is(schema.ChangeGenerated):
+685: 			if sqlx.Has(c.To.Attrs, &schema.GeneratedExpr{}) {
+686: 				return fmt.Errorf("unexpected generation expression change (expect DROP EXPRESSION): %v", c.To.Attrs)
+687: 			}
+688: 			b.P("DROP EXPRESSION")
+689: 			k &= ^schema.ChangeGenerated
+690: 		default: // e.g. schema.ChangeComment.
+691: 			return fmt.Errorf("unexpected column change: %d", k)
+692: 		}
+693: 		if !k.Is(schema.NoChange) {
+694: 			b.Comma()
+695: 		}
+696: 	}
+697: 	return nil
+698: }
+699: 
+700: // alterType appends the clause(s) to alter the column type and assuming the
+701: // "ALTER COLUMN <Name>" was called before by the alterColumn function.
+702: func (s *state) alterType(b *sqlx.Builder, alter *changeGroup, t *schema.Table, c *schema.ModifyColumn) error {
+703: 	// Commands for creating and dropping serial sequences.
+704: 	createDropSeq := func(st *SerialType) (string, string, string) {
+705: 		seq := fmt.Sprintf(`%s%q`, s.schemaPrefix(t.Schema), st.sequence(t, c.To))
+706: 		drop := s.Build("DROP SEQUENCE IF EXISTS").P(seq).String()
+707: 		create := s.Build("CREATE SEQUENCE IF NOT EXISTS").P(seq, "OWNED BY").
+708: 			P(fmt.Sprintf(`%s%q.%q`, s.schemaPrefix(t.Schema), t.Name, c.To.Name)).
+709: 			String()
+710: 		return create, drop, seq
+711: 	}
+712: 	toS, toHas := c.To.Type.Type.(*SerialType)
+713: 	fromS, fromHas := c.From.Type.Type.(*SerialType)
+714: 	switch {
+715: 	// Sequence was dropped.
+716: 	case fromHas && !toHas:
+717: 		b.P("DROP DEFAULT")
+718: 		create, drop, _ := createDropSeq(fromS)
+719: 		// Sequence should be deleted after it was dropped
+720: 		// from the DEFAULT value.
+END SOURCE
+
+SOURCE "cmd/atlas/internal/sqlparse/sqlparse.go" 1-48 sha256=c5c1e57bf893ecd61de7efae9c236ce2743e02d2908b5a46037ae43ded07081e
+1: // Copyright 2021-present The Atlas Authors. All rights reserved.
+2: // This source code is licensed under the Apache 2.0 license found
+3: // in the LICENSE file in the root directory of this source tree.
+4: 
+5: package sqlparse
+6: 
+7: import (
+8: 	"sync"
+9: 
+10: 	"ariga.io/atlas/cmd/atlas/internal/sqlparse/myparse"
+11: 	"ariga.io/atlas/cmd/atlas/internal/sqlparse/pgparse"
+12: 	"ariga.io/atlas/cmd/atlas/internal/sqlparse/sqliteparse"
+13: 	"ariga.io/atlas/sql/migrate"
+14: 	"ariga.io/atlas/sql/mysql"
+15: 	"ariga.io/atlas/sql/postgres"
+16: 	"ariga.io/atlas/sql/schema"
+17: 	"ariga.io/atlas/sql/sqlite"
+18: )
+19: 
+20: // A Parser represents an SQL file parser used to fix, search and enrich schema.Changes.
+21: type Parser interface {
+22: 	// FixChange fixes the changes according to the given statement.
+23: 	FixChange(d migrate.Driver, stmt string, changes schema.Changes) (schema.Changes, error)
+24: 
+25: 	// ColumnFilledBefore checks if the column was filled with values before the given position
+26: 	// in the file. For example:
+27: 	//
+28: 	//	UPDATE <table> SET <column> = <value>
+29: 	//	UPDATE <table> SET <column> = <value> WHERE <column> IS NULL
+30: 	//
+31: 	ColumnFilledBefore([]*migrate.Stmt, *schema.Table, *schema.Column, int) (bool, error)
+32: 
+33: 	// CreateViewAfter checks if a view was created after the position with the given name
+34: 	// to a table. For example:
+35: 	//
+36: 	//	ALTER TABLE `users` RENAME TO `Users`
+37: 	//	CREATE VIEW `users` AS SELECT * FROM `Users`
+38: 	//
+39: 	CreateViewAfter(stmts []*migrate.Stmt, old, new string, pos int) (bool, error)
+40: }
+41: 
+42: // drivers specific fixers.
+43: var drivers sync.Map
+44: 
+45: // Register a fixer with the given name.
+46: func Register(name string, f Parser) {
+47: 	drivers.Store(name, f)
+48: }
+END SOURCE
+
+SOURCE "cmd/atlas/internal/sqlparse/sqlparse.go" 49-63 sha256=c5c1e57bf893ecd61de7efae9c236ce2743e02d2908b5a46037ae43ded07081e
+49: 
+50: // ParserFor returns a ChangesFixer for the given driver.
+51: func ParserFor(name string) Parser {
+52: 	f, ok := drivers.Load(name)
+53: 	if ok {
+54: 		return f.(Parser)
+55: 	}
+56: 	return nil
+57: }
+58: 
+59: func init() {
+60: 	Register(mysql.DriverName, &myparse.FileParser{})
+61: 	Register(postgres.DriverName, &pgparse.Parser{})
+62: 	Register(sqlite.DriverName, &sqliteparse.FileParser{})
+63: }
+END SOURCE
+
+SOURCE "sql/internal/sqlx/diff.go" 769-816 sha256=626517840fb71500fa724458ec4f04507537cc9cd1b223dd800eca38303d8c11
+769: 	switch {
+770: 	case IsQuoted(s, '"'):
+771: 		return strconv.Unquote(s)
+772: 	case IsQuoted(s, '\''):
+773: 		return strings.ReplaceAll(s[1:len(s)-1], "''", "'"), nil
+774: 	default:
+775: 		return s, nil
+776: 	}
+777: }
+778: 
+779: // SingleQuote quotes the given string with single quote.
+780: func SingleQuote(s string) (string, error) {
+781: 	switch {
+782: 	case IsQuoted(s, '\''):
+783: 		return s, nil
+784: 	case IsQuoted(s, '"'):
+785: 		v, err := strconv.Unquote(s)
+786: 		if err != nil {
+787: 			return "", err
+788: 		}
+789: 		s = v
+790: 		fallthrough
+791: 	default:
+792: 		return "'" + strings.ReplaceAll(s, "'", "''") + "'", nil
+793: 	}
+794: }
+795: 
+796: // TrimViewExtra trims the extra unnecessary
+797: // characters from the view definition.
+798: func TrimViewExtra(s string) string {
+799: 	return strings.Trim(s, " \r\n\t;")
+800: }
+801: 
+802: // BodyDefChanged reports if the body definition of a function, procedure, view, or
+803: // trigger has changed. There is a small task here that normalizes the indentation,
+804: // which might be added during inspection or by the user.
+805: func BodyDefChanged(from, to string) bool {
+806: 	if from == to {
+807: 		return false // Exact match.
+808: 	}
+809: 	if from, to = TrimViewExtra(from), TrimViewExtra(to); from == to {
+810: 		return false // Match after trimming.
+811: 	}
+812: 	noident := func(v string) string {
+813: 		var b strings.Builder
+814: 		for i, s := range strings.Split(v, "\n") {
+815: 			if s = TrimViewExtra(s); s != "" && i > 0 {
+816: 				b.WriteByte(' ')
+END SOURCE
+
+SOURCE "sql/internal/sqlx/diff.go" 721-768 sha256=626517840fb71500fa724458ec4f04507537cc9cd1b223dd800eca38303d8c11
+721: 	// Add checks.
+722: 	for _, c1 := range checks(to.Attrs) {
+723: 		if _, ok := similarCheck(from.Attrs, c1); !ok {
+724: 			changes = append(changes, &schema.AddCheck{
+725: 				C: c1,
+726: 			})
+727: 		}
+728: 	}
+729: 	return changes
+730: }
+731: 
+732: // checks extracts all constraints from table attributes.
+733: func checks(attr []schema.Attr) (checks []*schema.Check) {
+734: 	for i := range attr {
+735: 		if c, ok := attr[i].(*schema.Check); ok {
+736: 			checks = append(checks, c)
+737: 		}
+738: 	}
+739: 	return checks
+740: }
+741: 
+742: // similarCheck returns a CHECK by its constraints name or expression.
+743: func similarCheck(attrs []schema.Attr, c *schema.Check) (*schema.Check, bool) {
+744: 	var byName, byExpr *schema.Check
+745: 	for i := 0; i < len(attrs) && (byName == nil || byExpr == nil); i++ {
+746: 		check, ok := attrs[i].(*schema.Check)
+747: 		if !ok {
+748: 			continue
+749: 		}
+750: 		if check.Name != "" && check.Name == c.Name {
+751: 			byName = check
+752: 		}
+753: 		if check.Expr == c.Expr || MayWrap(check.Expr) == MayWrap(c.Expr) {
+754: 			byExpr = check
+755: 		}
+756: 	}
+757: 	// Give precedence to constraint name.
+758: 	if byName != nil {
+759: 		return byName, true
+760: 	}
+761: 	if byExpr != nil {
+762: 		return byExpr, true
+763: 	}
+764: 	return nil, false
+765: }
+766: 
+767: // Unquote single or double quotes.
+768: func Unquote(s string) (string, error) {
+END SOURCE
+
+SOURCE "sql/internal/sqlx/diff.go" 817-824 sha256=626517840fb71500fa724458ec4f04507537cc9cd1b223dd800eca38303d8c11
+817: 			}
+818: 			b.WriteString(s)
+819: 		}
+820: 		return b.String()
+821: 	}
+822: 	return noident(from) != noident(to)
+823: }
+END SOURCE
+
+SOURCE "sql/migrate/migrate.go" 49-96 sha256=aa2b10b50d7f9c2d26459300f8bb305765dbc93476af85df5745213e260cf742
+49: 		Cmd string
+50: 
+51: 		// Args for placeholder parameters in the statement above.
+52: 		Args []any
+53: 
+54: 		// A Comment describes the change.
+55: 		Comment string
+56: 
+57: 		// Reverse contains the "reversed" statement(s) if
+58: 		// the command is reversible.
+59: 		Reverse any // string | []string
+60: 
+61: 		// The Source that caused this change, or nil.
+62: 		Source schema.Change
+63: 	}
+64: )
+65: 
+66: // AddDirectiveOnce adds the given directive to the plan if it does not exist.
+67: func (p *Plan) AddDirectiveOnce(d string) {
+68: 	if !slices.Contains(p.Directives, d) {
+69: 		p.Directives = append(p.Directives, d)
+70: 	}
+71: }
+72: 
+73: // ReverseStmts returns the reverse statements of a Change, if any.
+74: func (c *Change) ReverseStmts() (cmd []string, err error) {
+75: 	switch r := c.Reverse.(type) {
+76: 	case nil:
+77: 	case string:
+78: 		cmd = []string{r}
+79: 	case []string:
+80: 		cmd = r
+81: 	default:
+82: 		err = fmt.Errorf("sql/migrate: unexpected type %T for reverse commands", r)
+83: 	}
+84: 	return
+85: }
+86: 
+87: type (
+88: 	// The Driver interface must be implemented by the different dialects to support database
+89: 	// migration authoring/planning and applying. ExecQuerier, Inspector and Differ, provide
+90: 	// basic schema primitives for inspecting database schemas, calculate the difference between
+91: 	// schema elements, and executing raw SQL statements. The PlanApplier interface wraps the
+92: 	// methods for generating migration plan for applying the actual changes on the database.
+93: 	Driver interface {
+94: 		schema.Differ
+95: 		schema.ExecQuerier
+96: 		schema.Inspector
+END SOURCE
+
+SOURCE "sql/internal/specutil/spec.go" 49-96 sha256=ac5467b6adb6c782f8ac9d6ab017cf1c1cef575d5770e2aa39ac2c51feb85739
+49: 		d.Schemas = []*sqlspec.Schema{spec.Schema}
+50: 	case *schema.Realm:
+51: 		for _, s := range s.Schemas {
+52: 			spec, err := funcs.Schema(s)
+53: 			if err != nil {
+54: 				return nil, fmt.Errorf("specutil: failed converting schema to spec: %w", err)
+55: 			}
+56: 			d.Tables = append(d.Tables, spec.Tables...)
+57: 			d.Schemas = append(d.Schemas, spec.Schema)
+58: 		}
+59: 		if err := QualifyObjects(d.Tables); err != nil {
+60: 			return nil, err
+61: 		}
+62: 		if err := QualifyReferences(d.Tables, s); err != nil {
+63: 			return nil, err
+64: 		}
+65: 	default:
+66: 		return nil, fmt.Errorf("specutil: failed marshaling spec. %T is not supported", v)
+67: 	}
+68: 	return marshaler.MarshalSpec(d)
+69: }
+70: 
+71: // SchemaObject describes a top-level schema object
+72: // that might be qualified, e.g. a table or a view.
+73: type SchemaObject interface {
+74: 	Label() string
+75: 	QualifierLabel() string
+76: 	SetQualifier(string)
+77: 	SchemaRef() *schemahcl.Ref
+78: }
+79: 
+80: // QualifyObjects sets the Qualifier field equal to the schema
+81: // name in any objects with duplicate names in the provided specs.
+82: func QualifyObjects[T SchemaObject](specs []T) error {
+83: 	var (
+84: 		schemas = make(map[string]bool, len(specs))
+85: 		byLabel = make(map[string]map[string][]T, len(specs))
+86: 	)
+87: 	// Loop first and qualify schema objects with the same label.
+88: 	// For example, two tables named "users" reside in different
+89: 	// schemas are converted to: ("s1", "users") and ("s2", "users").
+90: 	for _, v := range specs {
+91: 		l := v.Label()
+92: 		q, err := SchemaName(v.SchemaRef())
+93: 		if err != nil {
+94: 			return err
+95: 		}
+96: 		if _, ok := byLabel[l]; !ok {
+END SOURCE
+
+SOURCE "sql/mysql/migrate.go" 433-480 sha256=ea88e8b7c178af46ed82ac1367e7f28d53d601e456fecb1286da2bba77041dfc
+433: 				s.tableAttrs(b, change, change.A)
+434: 			case *schema.ModifyAttr:
+435: 				s.tableAttrs(b, change, change.To)
+436: 				reverse = append(reverse, &schema.ModifyAttr{
+437: 					From: change.To,
+438: 					To:   change.From,
+439: 				})
+440: 			case *schema.AddCheck:
+441: 				s.check(b.P("ADD"), change.C)
+442: 				// Reverse operation is supported if
+443: 				// the constraint name is not generated.
+444: 				if reversible = reversible && change.C.Name != ""; reversible {
+445: 					reverse = append(reverse, &schema.DropCheck{C: change.C})
+446: 				}
+447: 			case *schema.DropCheck:
+448: 				b.P("DROP CONSTRAINT").Ident(change.C.Name)
+449: 				reverse = append(reverse, &schema.AddCheck{C: change.C})
+450: 			case *schema.ModifyCheck:
+451: 				switch {
+452: 				case change.From.Name == "":
+453: 					return errors.New("cannot modify unnamed check constraint")
+454: 				case change.From.Name != change.To.Name:
+455: 					return fmt.Errorf("mismatch check constraint names: %q != %q", change.From.Name, change.To.Name)
+456: 				// Enforcement added.
+457: 				case s.SupportsEnforceCheck() && sqlx.Has(change.From.Attrs, &Enforced{}) && !sqlx.Has(change.To.Attrs, &Enforced{}):
+458: 					b.P("ALTER CHECK").Ident(change.From.Name).P("ENFORCED")
+459: 				// Enforcement dropped.
+460: 				case s.SupportsEnforceCheck() && !sqlx.Has(change.From.Attrs, &Enforced{}) && sqlx.Has(change.To.Attrs, &Enforced{}):
+461: 					b.P("ALTER CHECK").Ident(change.From.Name).P("NOT ENFORCED")
+462: 				// Expr was changed.
+463: 				case change.From.Expr != change.To.Expr:
+464: 					// MariaDB has no DROP CHECK, and MySQL's DROP CONSTRAINT fails
+465: 					// when a key or a foreign key of the table shares the name.
+466: 					drop := "DROP CHECK"
+467: 					if s.Maria() {
+468: 						drop = "DROP CONSTRAINT"
+469: 					}
+470: 					b.P(drop).Ident(change.From.Name).Comma().P("ADD")
+471: 					s.check(b, change.To)
+472: 				default:
+473: 					return errors.New("unknown check constraint change")
+474: 				}
+475: 				reverse = append(reverse, &schema.ModifyCheck{
+476: 					From: change.To,
+477: 					To:   change.From,
+478: 				})
+479: 			}
+480: 			return nil
+END SOURCE
+
+SOURCE "sql/mysql/mysqlcheck/mysqlcheck.go" 1-48 sha256=cf9286c04d859195abaa3cb981aec159e9e026e864ce45782fda1e5614138263
+1: // Copyright 2021-present The Atlas Authors. All rights reserved.
+2: // This source code is licensed under the Apache 2.0 license found
+3: // in the LICENSE file in the root directory of this source tree.
+4: 
+5: package mysqlcheck
+6: 
+7: import (
+8: 	"context"
+9: 	"fmt"
+10: 	"strconv"
+11: 	"strings"
+12: 
+13: 	"ariga.io/atlas/schemahcl"
+14: 	"ariga.io/atlas/sql/internal/sqlx"
+15: 	"ariga.io/atlas/sql/migrate"
+16: 	"ariga.io/atlas/sql/mysql"
+17: 	"ariga.io/atlas/sql/schema"
+18: 	"ariga.io/atlas/sql/sqlcheck"
+19: 	"ariga.io/atlas/sql/sqlcheck/condrop"
+20: 	"ariga.io/atlas/sql/sqlcheck/datadepend"
+21: 	"ariga.io/atlas/sql/sqlcheck/destructive"
+22: 	"ariga.io/atlas/sql/sqlcheck/incompatible"
+23: )
+24: 
+25: var (
+26: 	// codeImplicitUpdate is a MySQL specific code for reporting implicit update.
+27: 	codeImplicitUpdate = sqlcheck.Code("MY101")
+28: 	// codeInlineRef is a MySQL specific code for reporting columns with inline references.
+29: 	codeInlineRef = sqlcheck.Code("MY102")
+30: )
+31: 
+32: func addNotNull(p *datadepend.ColumnPass) (diags []sqlcheck.Diagnostic, err error) {
+33: 	// Two types of reporting, implicit rows update and
+34: 	// changes that may cause the migration to fail.
+35: 	mightFail := func(tt string) {
+36: 		diags = append(diags, sqlcheck.Diagnostic{
+37: 			Pos: p.Change.Stmt.Pos,
+38: 			Text: fmt.Sprintf(
+39: 				"Adding a non-nullable %q column %q will fail in case table %q is not empty",
+40: 				tt, p.Column.Name, p.Table.Name,
+41: 			),
+42: 		})
+43: 	}
+44: 	implicitUpdate := func(tt, v string) {
+45: 		if !columnFilledAfter(p, v) {
+46: 			diags = append(diags, sqlcheck.Diagnostic{
+47: 				Code: codeImplicitUpdate,
+48: 				Pos:  p.Change.Stmt.Pos,
+END SOURCE
+
+SOURCE "sql/internal/sqlx/plan.go" 1-48 sha256=f61d793132ebd0f5e14645298ab1aae89f2ae24f9839e2ec6c5b58b97d1f0172
+1: // Copyright 2021-present The Atlas Authors. All rights reserved.
+2: // This source code is licensed under the Apache 2.0 license found
+3: // in the LICENSE file in the root directory of this source tree.
+4: 
+5: package sqlx
+6: 
+7: import (
+8: 	"context"
+9: 	"database/sql"
+10: 	"errors"
+11: 	"fmt"
+12: 	"slices"
+13: 	"sort"
+14: 
+15: 	"ariga.io/atlas/sql/migrate"
+16: 	"ariga.io/atlas/sql/schema"
+17: )
+18: 
+19: type (
+20: 	execPlanner interface {
+21: 		ExecContext(context.Context, string, ...any) (sql.Result, error)
+22: 		PlanChanges(context.Context, string, []schema.Change, ...migrate.PlanOption) (*migrate.Plan, error)
+23: 	}
+24: 	// ApplyError is an error that exposes an information for getting
+25: 	// how any changes were applied before encountering the failure.
+26: 	ApplyError struct {
+27: 		err     string
+28: 		applied int
+29: 	}
+30: )
+31: 
+32: // Applied reports how many changes were applied before getting an error.
+33: // In case the first change was failed, Applied() returns 0.
+34: func (e *ApplyError) Applied() int {
+35: 	return e.applied
+36: }
+37: 
+38: // Error implements the error interface.
+39: func (e *ApplyError) Error() string {
+40: 	return e.err
+41: }
+42: 
+43: // ApplyChanges is a helper used by the different drivers to apply changes.
+44: func ApplyChanges(ctx context.Context, changes []schema.Change, p execPlanner, opts ...migrate.PlanOption) error {
+45: 	plan, err := p.PlanChanges(ctx, "apply", changes, opts...)
+46: 	if err != nil {
+47: 		return err
+48: 	}
+END SOURCE
+
+SOURCE "cmd/atlas/internal/cmdapi/migrate.go" 289-336 sha256=6eb5ed71aaca523511577245461f7873a20af9530387aea8a224ff3e8dd2512a
+289: 	// Skip reporting if set is empty,
+290: 	// or there is no cloud connectivity.
+291: 	case s.Planned == 0, s.client == nil:
+292: 		return
+293: 	// Single migration that was completed.
+294: 	case s.Planned == 1 && len(s.Completed) == 1:
+295: 		s.Completed[0].Context = s.Context
+296: 		link, err = s.client.ReportMigration(cmd.Context(), s.Completed[0])
+297: 	// Single migration that failed to start.
+298: 	case s.Planned == 1 && len(s.Completed) == 0:
+299: 		s.EndTime = time.Now()
+300: 		link, err = s.client.ReportMigrationSet(cmd.Context(), s.ReportMigrationSetInput)
+301: 	// Multi environment migration (e.g., multi-tenancy).
+302: 	case s.Planned > 1:
+303: 		s.EndTime = time.Now()
+304: 		link, err = s.client.ReportMigrationSet(cmd.Context(), s.ReportMigrationSetInput)
+305: 	}
+306: 	switch {
+307: 	case err != nil:
+308: 		txt := fmt.Sprintf("Error: %s", strings.TrimRight(err.Error(), "\n"))
+309: 		// Ensure errors are printed in new lines.
+310: 		if cmd.Flags().Changed(flagFormat) {
+311: 			txt = "\n" + txt
+312: 		}
+313: 		cmd.PrintErrln(txt)
+314: 	// Unlike errors that are printed to stderr, links are printed to stdout.
+315: 	// We do it only if the format was not customized by the user (e.g., JSON).
+316: 	case link != "" && !cmd.Flags().Changed(flagFormat):
+317: 		cmd.Println(link)
+318: 	}
+319: }
+320: 
+321: // Init the report if the necessary dependencies.
+322: func (r *MigrateReport) Init(c *sqlclient.Client, l *cmdlog.MigrateApply, rrw cmdmigrate.RevisionReadWriter) {
+323: 	r.client, r.log, r.rrw = c, l, rrw
+324: }
+325: 
+326: // RecordTargetID asks the revisions-table to allow or provide
+327: // the target identifier if cloud reporting is enabled.
+328: func (r *MigrateReport) RecordTargetID(ctx context.Context) error {
+329: 	if r.CloudEnabled(ctx) {
+330: 		id, err := r.rrw.ID(ctx, operatorVersion())
+331: 		if err != nil {
+332: 			return err
+333: 		}
+334: 		r.id = id
+335: 	}
+336: 	return nil
+END SOURCE
+
+SOURCE "cmd/atlas/internal/migrate/ent/hook/hook.go" 1-48 sha256=1317a2c40ed14b705a656c37d6399859ade154cdd524c20153c6e8a8689a8519
+1: // Copyright 2021-present The Atlas Authors. All rights reserved.
+2: // This source code is licensed under the Apache 2.0 license found
+3: // in the LICENSE file in the root directory of this source tree.
+4: 
+5: // Code generated by entc, DO NOT EDIT.
+6: 
+7: package hook
+8: 
+9: import (
+10: 	"context"
+11: 	"fmt"
+12: 
+13: 	"ariga.io/atlas/cmd/atlas/internal/migrate/ent"
+14: )
+15: 
+16: // The RevisionFunc type is an adapter to allow the use of ordinary
+17: // function as Revision mutator.
+18: type RevisionFunc func(context.Context, *ent.RevisionMutation) (ent.Value, error)
+19: 
+20: // Mutate calls f(ctx, m).
+21: func (f RevisionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+22: 	if mv, ok := m.(*ent.RevisionMutation); ok {
+23: 		return f(ctx, mv)
+24: 	}
+25: 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.RevisionMutation", m)
+26: }
+27: 
+28: // Condition is a hook condition function.
+29: type Condition func(context.Context, ent.Mutation) bool
+30: 
+31: // And groups conditions with the AND operator.
+32: func And(first, second Condition, rest ...Condition) Condition {
+33: 	return func(ctx context.Context, m ent.Mutation) bool {
+34: 		if !first(ctx, m) || !second(ctx, m) {
+35: 			return false
+36: 		}
+37: 		for _, cond := range rest {
+38: 			if !cond(ctx, m) {
+39: 				return false
+40: 			}
+41: 		}
+42: 		return true
+43: 	}
+44: }
+45: 
+46: // Or groups conditions with the OR operator.
+47: func Or(first, second Condition, rest ...Condition) Condition {
+48: 	return func(ctx context.Context, m ent.Mutation) bool {
+END SOURCE

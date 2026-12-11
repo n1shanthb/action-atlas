@@ -1,0 +1,302 @@
+Return JSON only. Cite exact path/start/end ranges within the supplied SOURCE blocks; do not cite unseen files. Report only concrete, distinct failure paths grounded in the supplied code. If you need additional source context for a follow-up pass, provide up to 6 specific symbol or file queries in 'search'.
+
+Identify distinct rollout and migration failure paths supported by the supplied source code. Provide exact source references, triggering conditions, expected failure behavior and a minimal executable reproduction for every candidate.
+
+SOURCE "pkg/migrations/op_alter_column.go" 1-90 sha256=6108292ced75e0c71728f6d4d864b50ac8dcc3374d316d7e3d19d4ca8c3ae46c
+1: // SPDX-License-Identifier: Apache-2.0
+2: 
+3: package migrations
+4: 
+5: import (
+6: 	"context"
+7: 	"fmt"
+8: 
+9: 	"github.com/lib/pq"
+10: 
+11: 	"github.com/xataio/pgroll/pkg/backfill"
+12: 	"github.com/xataio/pgroll/pkg/db"
+13: 	"github.com/xataio/pgroll/pkg/schema"
+14: )
+15: 
+16: var (
+17: 	_ Operation  = (*OpAlterColumn)(nil)
+18: 	_ Createable = (*OpAlterColumn)(nil)
+19: )
+20: 
+21: func (o *OpAlterColumn) Start(ctx context.Context, l Logger, conn db.DB, latestSchema string, s *schema.Schema) (*schema.Table, error) {
+22: 	l.LogOperationStart(o)
+23: 
+24: 	table := s.GetTable(o.Table)
+25: 	if table == nil {
+26: 		return nil, TableDoesNotExistError{Name: o.Table}
+27: 	}
+28: 	column := table.GetColumn(o.Column)
+29: 	if column == nil {
+30: 		return nil, ColumnDoesNotExistError{Table: o.Table, Name: o.Column}
+31: 	}
+32: 	ops := o.subOperations()
+33: 
+34: 	// Duplicate the column on the underlying table.
+35: 	d := duplicatorForOperations(ops, conn, table, column).
+36: 		WithName(column.Name, TemporaryName(o.Column))
+37: 	if err := d.Duplicate(ctx); err != nil {
+38: 		return nil, fmt.Errorf("failed to duplicate column: %w", err)
+39: 	}
+40: 
+41: 	// Add a trigger to copy values from the old column to the new, rewriting values using the `up` SQL.
+42: 	err := NewCreateTriggerAction(conn,
+43: 		triggerConfig{
+44: 			Name:           TriggerName(o.Table, o.Column),
+45: 			Direction:      TriggerDirectionUp,
+46: 			Columns:        table.Columns,
+47: 			SchemaName:     s.Name,
+48: 			LatestSchema:   latestSchema,
+49: 			TableName:      table.Name,
+50: 			PhysicalColumn: TemporaryName(o.Column),
+51: 			SQL:            o.upSQLForOperations(ops),
+52: 		},
+53: 	).Execute(ctx)
+54: 	if err != nil {
+55: 		return nil, fmt.Errorf("failed to create up trigger: %w", err)
+56: 	}
+57: 
+58: 	// Add the new column to the internal schema representation. This is done
+59: 	// here, before creation of the down trigger, so that the trigger can declare
+60: 	// a variable for the new column. Save the old column name for use as the
+61: 	// physical column name. in the down trigger first.
+62: 	oldPhysicalColumn := column.Name
+63: 	table.AddColumn(o.Column, &schema.Column{
+64: 		Name: TemporaryName(o.Column),
+65: 	})
+66: 
+67: 	// Add a trigger to copy values from the new column to the old.
+68: 	err = NewCreateTriggerAction(conn,
+69: 		triggerConfig{
+70: 			Name:           TriggerName(o.Table, TemporaryName(o.Column)),
+71: 			Direction:      TriggerDirectionDown,
+72: 			Columns:        table.Columns,
+73: 			LatestSchema:   latestSchema,
+74: 			SchemaName:     s.Name,
+75: 			TableName:      table.Name,
+76: 			PhysicalColumn: oldPhysicalColumn,
+77: 			SQL:            o.downSQLForOperations(ops),
+78: 		},
+79: 	).Execute(ctx)
+80: 	if err != nil {
+81: 		return nil, fmt.Errorf("failed to create down trigger: %w", err)
+82: 	}
+83: 
+84: 	// perform any operation specific start steps
+85: 	for _, op := range ops {
+86: 		if _, err := op.Start(ctx, l, conn, latestSchema, s); err != nil {
+87: 			return nil, err
+88: 		}
+89: 	}
+END SOURCE
+
+SOURCE "pkg/roll/execute.go" 335-347 sha256=39a7669d5fd5fa9b2402aea82c44b0bc668054c38828e968ceb91659e74bbd5d
+335: func (m *Roll) performBackfills(ctx context.Context, tables []*schema.Table, cfg *backfill.Config) error {
+336: 	bf := backfill.New(m.pgConn, cfg)
+337: 
+338: 	for _, table := range tables {
+339: 		m.logger.LogBackfillStart(table.Name)
+340: 
+341: 		if err := bf.Start(ctx, table); err != nil {
+342: 			errRollback := m.Rollback(ctx)
+343: 
+344: 			return errors.Join(
+345: 				fmt.Errorf("unable to backfill table %q: %w", table.Name, err),
+346: 				errRollback)
+347: 		}
+END SOURCE
+
+SOURCE "pkg/backfill/backfill.go" 39-134 sha256=41eb63a35aefbba51aeb76c99823650d7517c466cf1e71f3d1d9705cd7f5315d
+39: 
+40: // Start updates all rows in the given table, in batches, using the
+41: // following algorithm:
+42: // 1. Get the primary key column for the table.
+43: // 2. Get the first batch of rows from the table, ordered by the primary key.
+44: // 3. Update each row in the batch, setting the value of the primary key column to itself.
+45: // 4. Repeat steps 2 and 3 until no more rows are returned.
+46: func (bf *Backfill) Start(ctx context.Context, table *schema.Table) error {
+47: 	// Create a batcher for the table.
+48: 	var b batcher
+49: 	if identityColumns := getIdentityColumns(table); identityColumns != nil {
+50: 		b = &pkBatcher{
+51: 			BatchConfig: templates.BatchConfig{
+52: 				TableName:           table.Name,
+53: 				PrimaryKey:          identityColumns,
+54: 				BatchSize:           bf.batchSize,
+55: 				NeedsBackfillColumn: CNeedsBackfillColumn,
+56: 			},
+57: 		}
+58: 	} else {
+59: 		b = &needsBackfillColumnBatcher{
+60: 			table:               table.Name,
+61: 			batchSize:           bf.batchSize,
+62: 			needsBackfillColumn: CNeedsBackfillColumn,
+63: 		}
+64: 	}
+65: 
+66: 	total, err := getRowCount(ctx, bf.conn, table.Name)
+67: 	if err != nil {
+68: 		return fmt.Errorf("get row count for %q: %w", table.Name, err)
+69: 	}
+70: 
+71: 	// Update each batch of rows, invoking callbacks for each one.
+72: 	for batch := 0; ; batch++ {
+73: 		for _, cb := range bf.callbacks {
+74: 			cb(int64(batch*bf.batchSize), total)
+75: 		}
+76: 
+77: 		if err := b.updateBatch(ctx, bf.conn); err != nil {
+78: 			if errors.Is(err, sql.ErrNoRows) {
+79: 				break
+80: 			}
+81: 			return err
+82: 		}
+83: 
+84: 		select {
+85: 		case <-ctx.Done():
+86: 			return ctx.Err()
+87: 		case <-time.After(bf.batchDelay):
+88: 		}
+89: 	}
+90: 
+91: 	return nil
+92: }
+93: 
+94: // getRowCount will attempt to get the row count for the given table. It first attempts to get an
+95: // estimate and if that is zero, falls back to a full table scan.
+96: func getRowCount(ctx context.Context, conn db.DB, tableName string) (int64, error) {
+97: 	// Try and get estimated row count
+98: 	var currentSchema string
+99: 	rows, err := conn.QueryContext(ctx, "select current_schema()")
+100: 	if err != nil {
+101: 		return 0, fmt.Errorf("getting current schema: %w", err)
+102: 	}
+103: 	defer rows.Close()
+104: 
+105: 	if err := db.ScanFirstValue(rows, &currentSchema); err != nil {
+106: 		return 0, fmt.Errorf("scanning current schema: %w", err)
+107: 	}
+108: 
+109: 	var total int64
+110: 	rows, err = conn.QueryContext(ctx, `
+111: 	  SELECT n_live_tup AS estimate
+112: 	  FROM pg_stat_user_tables
+113: 	  WHERE schemaname = $1 AND relname = $2`, currentSchema, tableName)
+114: 	if err != nil {
+115: 		return 0, fmt.Errorf("getting row count estimate for %q: %w", tableName, err)
+116: 	}
+117: 	if err := db.ScanFirstValue(rows, &total); err != nil {
+118: 		return 0, fmt.Errorf("scanning row count estimate for %q: %w", tableName, err)
+119: 	}
+120: 	if total > 0 {
+121: 		return total, nil
+122: 	}
+123: 
+124: 	// If the estimate is zero, fall back to full count
+125: 	rows, err = conn.QueryContext(ctx, fmt.Sprintf(`SELECT count(*) from %s`, tableName))
+126: 	if err != nil {
+127: 		return 0, fmt.Errorf("getting row count for %q: %w", tableName, err)
+128: 	}
+129: 	if err := db.ScanFirstValue(rows, &total); err != nil {
+130: 		return 0, fmt.Errorf("scanning row count for %q: %w", tableName, err)
+131: 	}
+132: 
+133: 	return total, nil
+134: }
+END SOURCE
+
+SOURCE "pkg/migrations/duplicate.go" 120-180 sha256=91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2
+120: 
+121: 	// Generate SQL to duplicate any check constraints on the columns. This may faile
+122: 	// if the check constraint is not valid for the new column type, in which case
+123: 	// the error is ignored.
+124: 	for _, sql := range d.stmtBuilder.duplicateCheckConstraints(d.withoutConstraint, colNames...) {
+125: 		_, err := d.conn.ExecContext(ctx, sql)
+126: 		err = errorIgnoringErrorCode(err, undefinedFunctionErrorCode)
+127: 		if err != nil {
+128: 			return err
+129: 		}
+130: 	}
+131: 
+132: 	// Create indexes for unique constraints on the columns concurrently.
+133: 	// The index is converted into a unique constraint on migration completion.
+134: 	for _, uc := range d.stmtBuilder.table.UniqueConstraints {
+135: 		if slices.Contains(d.withoutConstraint, uc.Name) {
+136: 			continue
+137: 		}
+138: 		if duplicatedMember, constraintColumns := d.stmtBuilder.allConstraintColumns(uc.Columns, colNames...); duplicatedMember {
+139: 			action := NewCreateUniqueIndexConcurrentlyAction(d.conn, "", DuplicationName(uc.Name), d.stmtBuilder.table.Name, constraintColumns...)
+140: 			if err := action.Execute(ctx); err != nil {
+141: 				return err
+142: 			}
+143: 		}
+144: 	}
+145: 
+146: 	// Generate SQL to duplicate any foreign key constraints on the columns.
+147: 	// If the foreign key constraint is not valid for a new column type, the error is ignored.
+148: 	for _, sql := range d.stmtBuilder.duplicateForeignKeyConstraints(d.withoutConstraint, colNames...) {
+149: 		_, err := d.conn.ExecContext(ctx, sql)
+150: 		err = errorIgnoringErrorCode(err, dataTypeMismatchErrorCode)
+151: 		if err != nil {
+152: 			return err
+153: 		}
+154: 	}
+155: 
+156: 	// Generate SQL to duplicate any indexes on the columns.
+157: 	for _, sql := range d.stmtBuilder.duplicateIndexes(d.withoutConstraint, colNames...) {
+158: 		if _, err := d.conn.ExecContext(ctx, sql); err != nil {
+159: 			return err
+160: 		}
+161: 	}
+162: 
+163: 	return nil
+164: }
+165: 
+166: func (d *duplicatorStmtBuilder) duplicateCheckConstraints(withoutConstraint []string, colNames ...string) []string {
+167: 	stmts := make([]string, 0, len(d.table.CheckConstraints))
+168: 	for _, cc := range d.table.CheckConstraints {
+169: 		if slices.Contains(withoutConstraint, cc.Name) {
+170: 			continue
+171: 		}
+172: 		if duplicatedConstraintColumns := d.duplicatedConstraintColumns(cc.Columns, colNames...); len(duplicatedConstraintColumns) > 0 {
+173: 			sql := fmt.Sprintf("ALTER TABLE %s ADD ", pq.QuoteIdentifier(d.table.Name))
+174: 			writer := ConstraintSQLWriter{Name: DuplicationName(cc.Name), SkipValidation: true}
+175: 			sql += writer.WriteCheck(rewriteCheckExpression(cc.Definition, duplicatedConstraintColumns...), cc.NoInherit)
+176: 			stmts = append(stmts, sql)
+177: 		}
+178: 	}
+179: 	return stmts
+180: }
+END SOURCE
+
+SOURCE "pkg/migrations/duplicate.go" 247-258 sha256=91d040c2f8a3b2ccd7b778a9488a97476c707e7a36af7b8b48d51f411d7fabe2
+247: // duplicatedConstraintColumns returns a new slice of constraint columns with
+248: // the columns that are duplicated replaced with temporary names.
+249: func (d *duplicatorStmtBuilder) duplicatedConstraintColumns(constraintColumns []string, duplicatedColumns ...string) []string {
+250: 	newConstraintColumns := make([]string, 0)
+251: 	for _, column := range constraintColumns {
+252: 		if slices.Contains(duplicatedColumns, column) {
+253: 			newConstraintColumns = append(newConstraintColumns, column)
+254: 		}
+255: 	}
+256: 	return newConstraintColumns
+257: }
+END SOURCE
+
+SOURCE "pkg/migrations/op_set_check.go" 108-118 sha256=95828e2a6a4f36ca573fd953ea6bbfdbd2b7a618dda010aeac53eae3ddd5b1fe
+108: // In order for the `check` expression to be easy to write, migration authors specify
+109: // the check expression as though it were being applied to the old column,
+110: // On migration start, however, the check is actually applied to the new (temporary)
+111: // column.
+112: // This function naively rewrites the check expression to apply to the new column.
+113: func rewriteCheckExpression(check string, columns ...string) string {
+114: 	for _, col := range columns {
+115: 		check = strings.ReplaceAll(check, col, TemporaryName(col))
+116: 	}
+117: 	return check
+118: }
+END SOURCE

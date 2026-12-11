@@ -1,0 +1,127 @@
+{
+  "candidate_count": 17,
+  "total_spans": 22,
+  "in_context_spans": 22,
+  "per_candidate": [
+    {
+      "id": "roll-active-migration",
+      "title": "Start while another migration is active",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "roll-op-start-failure-rollback-joined",
+      "title": "Operation Start fails and Rollback also fails",
+      "citations_valid": 3,
+      "citations_total": 3,
+      "cross_file": true
+    },
+    {
+      "id": "roll-backfill-failure-rollback-joined",
+      "title": "Backfill Start fails",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": true
+    },
+    {
+      "id": "roll-backfill-no-active-migration",
+      "title": "Rollback without an active migration",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "roll-drop-version-schema-failure",
+      "title": "Dropping the versioned schema fails during Rollback",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "roll-op-rollback-failure-stops-state-rollback",
+      "title": "Operation Rollback fails during migration rollback",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": true
+    },
+    {
+      "id": "roll-ensure-view-empty-select",
+      "title": "ensureView creates a view with an empty SELECT list",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "op-drop-constraint-start-missing-table",
+      "title": "OpDropConstraint.Start on a missing table",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "op-drop-constraint-duplicate-column-failure",
+      "title": "Column duplication fails in OpDropConstraint.Start",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": true
+    },
+    {
+      "id": "op-drop-constraint-up-trigger-failure",
+      "title": "Up trigger creation fails in OpDropConstraint.Start",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "op-drop-constraint-complete-rename-failure",
+      "title": "RenameDuplicatedColumn fails in OpDropConstraint.Complete",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "op-alter-column-suboperation-start-failure",
+      "title": "Sub-operation Start fails inside OpAlterColumn.Start",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "op-alter-column-rollback-drop-column-failure",
+      "title": "DropColumnAction fails in OpAlterColumn.Rollback",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "op-drop-multicolumn-constraint-validate-missing-down",
+      "title": "Missing down migration for a constraint column",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "duplicate-default-non-type-mismatch-error",
+      "title": "Duplicating a column default fails with a non-ignored error",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "duplicate-check-constraint-non-undefined-function-error",
+      "title": "Duplicating a check constraint fails with a non-ignored error",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "rdb-lock-retry-context-cancel",
+      "title": "Context cancellation during lock-timeout retry",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    }
+  ],
+  "behavioral_verifier": "Pending independent execution"
+}

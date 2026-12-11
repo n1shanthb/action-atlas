@@ -1,0 +1,28 @@
+{
+  "label": "atlas500-full-01",
+  "prompt_bytes": 1500697,
+  "max_output_tokens": 30000,
+  "strict": true,
+  "status": "completed",
+  "http": 200,
+  "headers_s": 0.651,
+  "x_request_id": "req_proxy_mxj0p2ng_yflg9k",
+  "first_event_s": 0.651,
+  "request_id": "resp_01a2654696b179e09384a771b114292a",
+  "reasoning_started_s": 62.003,
+  "first_answer_token_s": 137.018,
+  "output": "{\n  \"candidates\": [],\n  \"search\": []\n}",
+  "usage": {
+    "input_tokens": 528101,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 10386,
+    "output_tokens_details": {
+      "reasoning_tokens": 10368
+    },
+    "total_tokens": 538487
+  },
+  "finish_reason": "completed",
+  "elapsed_s": 137.401
+}

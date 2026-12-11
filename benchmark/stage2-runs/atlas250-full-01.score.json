@@ -1,0 +1,211 @@
+{
+  "candidate_count": 29,
+  "total_spans": 37,
+  "in_context_spans": 36,
+  "per_candidate": [
+    {
+      "id": "MA-AMOUNT",
+      "title": "migrate apply rejects a non-integer or non-positive amount",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "MA-NOURL",
+      "title": "migrate apply fails when --url is empty",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "MA-CHECKSUM",
+      "title": "migrate apply aborts on migration-directory checksum failure",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": false
+    },
+    {
+      "id": "MA-AMBIG-REV",
+      "title": "migrate apply detects an ambiguous revision-table location",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": false
+    },
+    {
+      "id": "MA-REV-MIGRATE",
+      "title": "migrate apply fails when the revisions table cannot be migrated",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "MA-PENDING",
+      "title": "migrate apply aborts on a pending/planning error such as non-linear history",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "MA-TXMODE-GLOBAL",
+      "title": "migrate apply rejects an unknown global --tx-mode",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": false
+    },
+    {
+      "id": "MA-TXMODE-FILE",
+      "title": "migrate apply rejects invalid per-file txmode directives",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "MA-LOCK",
+      "title": "migrate apply fails when the database lock cannot be acquired",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "CLOUD-FLUSH-NONFATAL",
+      "title": "cloud report flushing is non-fatal",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "CLOUD-HTTP",
+      "title": "Cloud API post returns HTTP/GraphQL errors",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "CLOUD-401",
+      "title": "Cloud API 401 maps to ErrUnauthorized",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "CLOUD-DECODE",
+      "title": "Cloud API 200 response with malformed JSON fails decoding",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "DIFF-DRYRUN",
+      "title": "migrate diff rejects --dry-run in the community build",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "LINT-DETECTOR",
+      "title": "migrate lint requires exactly one change-detector source",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "LINT-GIT",
+      "title": "migrate lint fails when git change detection fails",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "LINT-CHECKSUM",
+      "title": "migrate lint aborts on migration integrity failure",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "LINT-REPLAY",
+      "title": "migrate lint fails when replaying a migration statement fails",
+      "citations_valid": 3,
+      "citations_total": 3,
+      "cross_file": false
+    },
+    {
+      "id": "SET-ARG",
+      "title": "migrate set rejects invalid argument count or unknown version",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "DIR-ATLAS",
+      "title": "atlas:// migration directory is unsupported",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": false
+    },
+    {
+      "id": "DIR-SCHEME-FORMAT",
+      "title": "migration directory URL has no scheme or an unknown format",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": false
+    },
+    {
+      "id": "ENV-VAR-NOENV",
+      "title": "env:// state URL used without selecting an environment",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "FILESEXT-AMBIG",
+      "title": "file state URLs mix SQL and HCL",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "STATE-SQL-MULTI",
+      "title": "multiple SQL file state URLs are rejected",
+      "citations_valid": 0,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "STATE-SQL-NODEV",
+      "title": "SQL state reading without a dev URL",
+      "citations_valid": 2,
+      "citations_total": 2,
+      "cross_file": false
+    },
+    {
+      "id": "REV-SQLITE-SCHEMA",
+      "title": "SQLite rejects a separate revisions schema",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "DOCKER-IMAGE",
+      "title": "docker URL uses an unsupported driver",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "CONFIG-SCHEME",
+      "title": "project config path has no URL scheme",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    },
+    {
+      "id": "CONFIG-ENV-MISSING",
+      "title": "selected environment is absent from the project",
+      "citations_valid": 1,
+      "citations_total": 1,
+      "cross_file": false
+    }
+  ],
+  "behavioral_verifier": "Pending independent execution"
+}
