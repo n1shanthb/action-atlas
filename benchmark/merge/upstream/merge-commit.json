@@ -1,0 +1,118 @@
+{
+  "sha": "69ff2669eec265e25721dbc27cb00f6c381d0b41",
+  "node_id": "MDY6Q29tbWl0NTAxNjg3OjY5ZmYyNjY5ZWVjMjY1ZTI1NzIxZGJjMjdjYjAwZjZjMzgxZDBiNDE=",
+  "commit": {
+    "author": {
+      "name": "Terence Parr",
+      "email": "parrt@cs.usfca.edu",
+      "date": "2016-03-30T02:29:51Z"
+    },
+    "committer": {
+      "name": "Terence Parr",
+      "email": "parrt@cs.usfca.edu",
+      "date": "2016-03-30T02:29:51Z"
+    },
+    "message": "Merge pull request #1117 from ericvergnaud/python-del-keyword\n\nadded missing del keyword to Python targets",
+    "tree": {
+      "sha": "c85a87fff3b83c3fc876e64e71104c384959aa58",
+      "url": "https://api.github.com/repos/antlr/antlr4/git/trees/c85a87fff3b83c3fc876e64e71104c384959aa58"
+    },
+    "url": "https://api.github.com/repos/antlr/antlr4/git/commits/69ff2669eec265e25721dbc27cb00f6c381d0b41",
+    "comment_count": 0,
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "url": "https://api.github.com/repos/antlr/antlr4/commits/69ff2669eec265e25721dbc27cb00f6c381d0b41",
+  "html_url": "https://github.com/antlr/antlr4/commit/69ff2669eec265e25721dbc27cb00f6c381d0b41",
+  "comments_url": "https://api.github.com/repos/antlr/antlr4/commits/69ff2669eec265e25721dbc27cb00f6c381d0b41/comments",
+  "author": {
+    "login": "parrt",
+    "id": 178777,
+    "node_id": "MDQ6VXNlcjE3ODc3Nw==",
+    "avatar_url": "https://avatars.githubusercontent.com/u/178777?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/parrt",
+    "html_url": "https://github.com/parrt",
+    "followers_url": "https://api.github.com/users/parrt/followers",
+    "following_url": "https://api.github.com/users/parrt/following{/other_user}",
+    "gists_url": "https://api.github.com/users/parrt/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/parrt/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/parrt/subscriptions",
+    "organizations_url": "https://api.github.com/users/parrt/orgs",
+    "repos_url": "https://api.github.com/users/parrt/repos",
+    "events_url": "https://api.github.com/users/parrt/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/parrt/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "committer": {
+    "login": "parrt",
+    "id": 178777,
+    "node_id": "MDQ6VXNlcjE3ODc3Nw==",
+    "avatar_url": "https://avatars.githubusercontent.com/u/178777?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/parrt",
+    "html_url": "https://github.com/parrt",
+    "followers_url": "https://api.github.com/users/parrt/followers",
+    "following_url": "https://api.github.com/users/parrt/following{/other_user}",
+    "gists_url": "https://api.github.com/users/parrt/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/parrt/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/parrt/subscriptions",
+    "organizations_url": "https://api.github.com/users/parrt/orgs",
+    "repos_url": "https://api.github.com/users/parrt/repos",
+    "events_url": "https://api.github.com/users/parrt/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/parrt/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "parents": [
+    {
+      "sha": "196c4d59132170a3e849e445da54cefc6ea2db45",
+      "url": "https://api.github.com/repos/antlr/antlr4/commits/196c4d59132170a3e849e445da54cefc6ea2db45",
+      "html_url": "https://github.com/antlr/antlr4/commit/196c4d59132170a3e849e445da54cefc6ea2db45"
+    },
+    {
+      "sha": "99b2d6616ff03d3b0e4751880ff652dd6641c586",
+      "url": "https://api.github.com/repos/antlr/antlr4/commits/99b2d6616ff03d3b0e4751880ff652dd6641c586",
+      "html_url": "https://github.com/antlr/antlr4/commit/99b2d6616ff03d3b0e4751880ff652dd6641c586"
+    }
+  ],
+  "stats": {
+    "total": 4,
+    "additions": 2,
+    "deletions": 2
+  },
+  "files": [
+    {
+      "sha": "9b88a205dde89b0a869e72d55305d747ed785bff",
+      "filename": "tool/src/org/antlr/v4/codegen/target/Python2Target.java",
+      "status": "modified",
+      "additions": 1,
+      "deletions": 1,
+      "changes": 2,
+      "blob_url": "https://github.com/antlr/antlr4/blob/69ff2669eec265e25721dbc27cb00f6c381d0b41/tool%2Fsrc%2Forg%2Fantlr%2Fv4%2Fcodegen%2Ftarget%2FPython2Target.java",
+      "raw_url": "https://github.com/antlr/antlr4/raw/69ff2669eec265e25721dbc27cb00f6c381d0b41/tool%2Fsrc%2Forg%2Fantlr%2Fv4%2Fcodegen%2Ftarget%2FPython2Target.java",
+      "contents_url": "https://api.github.com/repos/antlr/antlr4/contents/tool%2Fsrc%2Forg%2Fantlr%2Fv4%2Fcodegen%2Ftarget%2FPython2Target.java?ref=69ff2669eec265e25721dbc27cb00f6c381d0b41",
+      "patch": "@@ -50,7 +50,7 @@ public class Python2Target extends Target {\n \t\t\"abs\", \"all\", \"any\", \"apply\", \"as\",\n \t\t\"bin\", \"bool\", \"buffer\", \"bytearray\",\n \t\t\"callable\", \"chr\", \"classmethod\", \"coerce\", \"compile\", \"complex\",\n-\t\t\"delattr\", \"dict\", \"dir\", \"divmod\",\n+\t\t\"del\", \"delattr\", \"dict\", \"dir\", \"divmod\",\n \t\t\"enumerate\", \"eval\", \"execfile\",\n \t\t\"file\", \"filter\", \"float\", \"format\", \"frozenset\",\n \t\t\"getattr\", \"globals\","
+    },
+    {
+      "sha": "97d56d0faae1ed275b0d7dfc9cdf1d0fa004bf3a",
+      "filename": "tool/src/org/antlr/v4/codegen/target/Python3Target.java",
+      "status": "modified",
+      "additions": 1,
+      "deletions": 1,
+      "changes": 2,
+      "blob_url": "https://github.com/antlr/antlr4/blob/69ff2669eec265e25721dbc27cb00f6c381d0b41/tool%2Fsrc%2Forg%2Fantlr%2Fv4%2Fcodegen%2Ftarget%2FPython3Target.java",
+      "raw_url": "https://github.com/antlr/antlr4/raw/69ff2669eec265e25721dbc27cb00f6c381d0b41/tool%2Fsrc%2Forg%2Fantlr%2Fv4%2Fcodegen%2Ftarget%2FPython3Target.java",
+      "contents_url": "https://api.github.com/repos/antlr/antlr4/contents/tool%2Fsrc%2Forg%2Fantlr%2Fv4%2Fcodegen%2Ftarget%2FPython3Target.java?ref=69ff2669eec265e25721dbc27cb00f6c381d0b41",
+      "patch": "@@ -50,7 +50,7 @@ public class Python3Target extends Target {\n \t\t\"abs\", \"all\", \"any\", \"apply\", \"as\",\n \t\t\"bin\", \"bool\", \"buffer\", \"bytearray\",\n \t\t\"callable\", \"chr\", \"classmethod\", \"coerce\", \"compile\", \"complex\",\n-\t\t\"delattr\", \"dict\", \"dir\", \"divmod\",\n+\t\t\"del\", \"delattr\", \"dict\", \"dir\", \"divmod\",\n \t\t\"enumerate\", \"eval\", \"execfile\",\n \t\t\"file\", \"filter\", \"float\", \"format\", \"frozenset\",\n \t\t\"getattr\", \"globals\","
+    }
+  ]
+}

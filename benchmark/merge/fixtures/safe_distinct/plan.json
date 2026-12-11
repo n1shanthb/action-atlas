@@ -1,0 +1,16 @@
+[
+  {
+    "date": "2027-01-14",
+    "id": "A",
+    "resource": "coating-cell",
+    "tenant": "PLANT-1",
+    "units": 7
+  },
+  {
+    "date": "2027-01-14",
+    "id": "B",
+    "resource": "pack-bay",
+    "tenant": "PLANT-1",
+    "units": 6
+  }
+]

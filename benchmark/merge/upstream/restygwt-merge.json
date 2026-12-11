@@ -1,0 +1,250 @@
+{
+  "sha": "867b917c43c32acbdcac55767e7f04334006c866",
+  "node_id": "MDY6Q29tbWl0MzQwNjM0Ojg2N2I5MTdjNDNjMzJhY2JkY2FjNTU3NjdlN2YwNDMzNDAwNmM4NjY=",
+  "commit": {
+    "author": {
+      "name": "Christian Meier",
+      "email": "meier.kristian@gmail.com",
+      "date": "2016-07-10T07:36:22Z"
+    },
+    "committer": {
+      "name": "GitHub",
+      "email": "noreply@github.com",
+      "date": "2016-07-10T07:36:22Z"
+    },
+    "message": "Merge pull request #265 from ibaca/direct-overlay\n\nAdded support for OverlayCallback in DirectRestService",
+    "tree": {
+      "sha": "b022101d0660f3115ffe7f8d14d4409de32b5f62",
+      "url": "https://api.github.com/repos/resty-gwt/resty-gwt/git/trees/b022101d0660f3115ffe7f8d14d4409de32b5f62"
+    },
+    "url": "https://api.github.com/repos/resty-gwt/resty-gwt/git/commits/867b917c43c32acbdcac55767e7f04334006c866",
+    "comment_count": 0,
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "url": "https://api.github.com/repos/resty-gwt/resty-gwt/commits/867b917c43c32acbdcac55767e7f04334006c866",
+  "html_url": "https://github.com/resty-gwt/resty-gwt/commit/867b917c43c32acbdcac55767e7f04334006c866",
+  "comments_url": "https://api.github.com/repos/resty-gwt/resty-gwt/commits/867b917c43c32acbdcac55767e7f04334006c866/comments",
+  "author": {
+    "login": "mkristian",
+    "id": 35058,
+    "node_id": "MDQ6VXNlcjM1MDU4",
+    "avatar_url": "https://avatars.githubusercontent.com/u/35058?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/mkristian",
+    "html_url": "https://github.com/mkristian",
+    "followers_url": "https://api.github.com/users/mkristian/followers",
+    "following_url": "https://api.github.com/users/mkristian/following{/other_user}",
+    "gists_url": "https://api.github.com/users/mkristian/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/mkristian/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/mkristian/subscriptions",
+    "organizations_url": "https://api.github.com/users/mkristian/orgs",
+    "repos_url": "https://api.github.com/users/mkristian/repos",
+    "events_url": "https://api.github.com/users/mkristian/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/mkristian/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "committer": {
+    "login": "web-flow",
+    "id": 19864447,
+    "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+    "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/web-flow",
+    "html_url": "https://github.com/web-flow",
+    "followers_url": "https://api.github.com/users/web-flow/followers",
+    "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+    "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+    "organizations_url": "https://api.github.com/users/web-flow/orgs",
+    "repos_url": "https://api.github.com/users/web-flow/repos",
+    "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/web-flow/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "parents": [
+    {
+      "sha": "05733cb0d13bbfd97adc6a9eda47b4ea3dcf04e6",
+      "url": "https://api.github.com/repos/resty-gwt/resty-gwt/commits/05733cb0d13bbfd97adc6a9eda47b4ea3dcf04e6",
+      "html_url": "https://github.com/resty-gwt/resty-gwt/commit/05733cb0d13bbfd97adc6a9eda47b4ea3dcf04e6"
+    },
+    {
+      "sha": "9d45c90a98203c46b16910b1470fead4b3ae09e4",
+      "url": "https://api.github.com/repos/resty-gwt/resty-gwt/commits/9d45c90a98203c46b16910b1470fead4b3ae09e4",
+      "html_url": "https://github.com/resty-gwt/resty-gwt/commit/9d45c90a98203c46b16910b1470fead4b3ae09e4"
+    }
+  ],
+  "stats": {
+    "total": 555,
+    "additions": 549,
+    "deletions": 6
+  },
+  "files": [
+    {
+      "sha": "8d6cb2a79ea22cf9d4646dea5e1977bd3ddf7940",
+      "filename": "restygwt/src/it/restygwt-direct-example/pom.xml",
+      "status": "added",
+      "additions": 57,
+      "deletions": 0,
+      "changes": 57,
+      "blob_url": "https://github.com/resty-gwt/resty-gwt/blob/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fpom.xml",
+      "raw_url": "https://github.com/resty-gwt/resty-gwt/raw/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fpom.xml",
+      "contents_url": "https://api.github.com/repos/resty-gwt/resty-gwt/contents/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fpom.xml?ref=867b917c43c32acbdcac55767e7f04334006c866",
+      "patch": "@@ -0,0 +1,57 @@\n+<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n+<!--\n+\n+    Copyright (C) 2009-2012 the original author or authors.\n+    See the notice.md file distributed with this work for additional\n+    information regarding copyright ownership.\n+\n+    Licensed under the Apache License, Version 2.0 (the \"License\");\n+    you may not use this file except in compliance with the License.\n+    You may obtain a copy of the License at\n+\n+        http://www.apache.org/licenses/LICENSE-2.0\n+\n+    Unless required by applicable law or agreed to in writing, software\n+    distributed under the License is distributed on an \"AS IS\" BASIS,\n+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n+    See the License for the specific language governing permissions and\n+    limitations under the License.\n+\n+-->\n+\n+<project xmlns=\"http://maven.apache.org/POM/4.0.0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd\">\n+  <modelVersion>4.0.0</modelVersion>\n+\n+  <parent>\n+    <groupId>org.fusesource.restygwt</groupId>\n+    <artifactId>restygwt-it-parent</artifactId>\n+    <version>@project.version@</version>\n+  </parent>\n+  <artifactId>restygwt-direct-example</artifactId>\n+  <version>@project.version@</version>\n+  <packaging>war</packaging>\n+\n+  <name>RestyGWT Direct Example</name>\n+\n+  <description>\n+    RestyGWT Examples\n+  </description>\n+\n+  <dependencies>\n+    <dependency>\n+      <groupId>javax.ws.rs</groupId>\n+      <artifactId>jsr311-api</artifactId>\n+      <version>1.1</version>\n+      <scope>provided</scope>\n+    </dependency>\n+\n+    <dependency>\n+      <groupId>com.fasterxml.jackson.core</groupId>\n+      <artifactId>jackson-databind</artifactId>\n+      <version>2.3.2</version>\n+      <scope>provided</scope>\n+    </dependency>\n+\n+  </dependencies>\n+\n+</project>"
+    },
+    {
+      "sha": "54784e1d58bb7f703e6ac9d9f6d4c1bbd655448b",
+      "filename": "restygwt/src/it/restygwt-direct-example/src/main/java/org/fusesource/restygwt/examples/UI.gwt.xml",
+      "status": "added",
+      "additions": 38,
+      "deletions": 0,
+      "changes": 38,
+      "blob_url": "https://github.com/resty-gwt/resty-gwt/blob/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Fexamples%2FUI.gwt.xml",
+      "raw_url": "https://github.com/resty-gwt/resty-gwt/raw/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Fexamples%2FUI.gwt.xml",
+      "contents_url": "https://api.github.com/repos/resty-gwt/resty-gwt/contents/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Fexamples%2FUI.gwt.xml?ref=867b917c43c32acbdcac55767e7f04334006c866",
+      "patch": "@@ -0,0 +1,38 @@\n+<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n+<!--\n+\n+    Copyright (C) 2009-2012 the original author or authors.\n+    See the notice.md file distributed with this work for additional\n+    information regarding copyright ownership.\n+\n+    Licensed under the Apache License, Version 2.0 (the \"License\");\n+    you may not use this file except in compliance with the License.\n+    You may obtain a copy of the License at\n+\n+        http://www.apache.org/licenses/LICENSE-2.0\n+\n+    Unless required by applicable law or agreed to in writing, software\n+    distributed under the License is distributed on an \"AS IS\" BASIS,\n+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n+    See the License for the specific language governing permissions and\n+    limitations under the License.\n+\n+-->\n+\n+<module rename-to='ui'>\n+\n+  \n+  <inherits name='com.google.gwt.user.User' />\n+  <inherits name=\"org.fusesource.restygwt.RestyGWT\" />\n+\n+  <servlet path='/pizza-service' class='org.fusesource.restygwt.examples.server.PizzaServlet'/>\n+  <servlet path='/jsonp-service' class='org.fusesource.restygwt.examples.server.JsonpServlet'/>\n+  <servlet path='/test/method' class='org.fusesource.restygwt.examples.server.TestServlet'/>\n+  <servlet path='/test/fail' class='org.fusesource.restygwt.examples.server.TestServlet'/>\n+  <servlet path='/test/JSONBinding/getListOfStrings' class='org.fusesource.restygwt.examples.server.TestServlet'/>\n+  <servlet path='/test/JSONBinding/getStringMapResponse' class='org.fusesource.restygwt.examples.server.TestServlet'/>\n+\n+  <entry-point class='org.fusesource.restygwt.examples.client.UI'/>\n+  <stylesheet src='ui.css' />\n+\n+</module>"
+    },
+    {
+      "sha": "e8b1c390e33d06d9a2c48ca180608ba15aee0de7",
+      "filename": "restygwt/src/it/restygwt-direct-example/src/main/java/org/fusesource/restygwt/examples/client/Greeting.java",
+      "status": "added",
+      "additions": 38,
+      "deletions": 0,
+      "changes": 38,
+      "blob_url": "https://github.com/resty-gwt/resty-gwt/blob/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Fexamples%2Fclient%2FGreeting.java",
+      "raw_url": "https://github.com/resty-gwt/resty-gwt/raw/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Fexamples%2Fclient%2FGreeting.java",
+      "contents_url": "https://api.github.com/repos/resty-gwt/resty-gwt/contents/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Fexamples%2Fclient%2FGreeting.java?ref=867b917c43c32acbdcac55767e7f04334006c866",
+      "patch": "@@ -0,0 +1,38 @@\n+/**\n+ * Copyright (C) 2009-2012 the original author or authors.\n+ * See the notice.md file distributed with this work for additional\n+ * information regarding copyright ownership.\n+ *\n+ * Licensed under the Apache License, Version 2.0 (the \"License\");\n+ * you may not use this file except in compliance with the License.\n+ * You may obtain a copy of the License at\n+ *\n+ *     http://www.apache.org/licenses/LICENSE-2.0\n+ *\n+ * Unless required by applicable law or agreed to in writing, software\n+ * distributed under the License is distributed on an \"AS IS\" BASIS,\n+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n+ * See the License for the specific language governing permissions and\n+ * limitations under the License.\n+ */\n+\n+package org.fusesource.restygwt.examples.client;\n+\n+import com.google.gwt.core.client.JavaScriptObject;\n+\n+/**\n+ * Greeting Overlay type.\n+ * @author iteratee@google.com (Kyle Butt)\n+ */\n+public class Greeting extends JavaScriptObject {\n+\n+  protected Greeting() { }\n+\n+  public final native String getGreeting() /*-{\n+    return this.greeting;\n+  }-*/;\n+\n+  public final native void setGreeting(String greeting) /*-{\n+    this.greeting = greeting;\n+  }-*/;\n+}"
+    },
+    {
+      "sha": "c245fefe6f173828bb94dc71f3bf9fde04ba9768",
+      "filename": "restygwt/src/it/restygwt-direct-example/src/main/java/org/fusesource/restygwt/examples/client/GreetingService.java",
+      "status": "added",
+      "additions": 39,
+      "deletions": 0,
+      "changes": 39,
+      "blob_url": "https://github.com/resty-gwt/resty-gwt/blob/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Fexamples%2Fclient%2FGreetingService.java",
+      "raw_url": "https://github.com/resty-gwt/resty-gwt/raw/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Fexamples%2Fclient%2FGreetingService.java",
+      "contents_url": "https://api.github.com/repos/resty-gwt/resty-gwt/contents/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Fexamples%2Fclient%2FGreetingService.java?ref=867b917c43c32acbdcac55767e7f04334006c866",
+      "patch": "@@ -0,0 +1,39 @@\n+/**\n+ * Copyright (C) 2009-2012 the original author or authors.\n+ * See the notice.md file distributed with this work for additional\n+ * information regarding copyright ownership.\n+ *\n+ * Licensed under the Apache License, Version 2.0 (the \"License\");\n+ * you may not use this file except in compliance with the License.\n+ * You may obtain a copy of the License at\n+ *\n+ *     http://www.apache.org/licenses/LICENSE-2.0\n+ *\n+ * Unless required by applicable law or agreed to in writing, software\n+ * distributed under the License is distributed on an \"AS IS\" BASIS,\n+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n+ * See the License for the specific language governing permissions and\n+ * limitations under the License.\n+ */\n+\n+package org.fusesource.restygwt.examples.client;\n+\n+import javax.ws.rs.GET;\n+import javax.ws.rs.POST;\n+import javax.ws.rs.Path;\n+\n+import org.fusesource.restygwt.client.DirectRestService;\n+import org.fusesource.restygwt.client.OverlayCallback;\n+import org.fusesource.restygwt.client.RestService;\n+\n+/**\n+ * Simple service to demo the use of overlay objects.\n+ * @author iteratee@google.com (Kyle Butt)\n+ */\n+@Path(\"/greeting-service\")\n+public interface GreetingService extends DirectRestService {\n+\n+    @GET Greeting getGreeting();\n+\n+    @POST Greeting getCustomGreeting(NameObject nameArg);\n+}"
+    },
+    {
+      "sha": "f5ae7c9a62aef67f18ecf1e3a18d411a17d1f1a0",
+      "filename": "restygwt/src/it/restygwt-direct-example/src/main/java/org/fusesource/restygwt/examples/client/NameObject.java",
+      "status": "added",
+      "additions": 38,
+      "deletions": 0,
+      "changes": 38,
+      "blob_url": "https://github.com/resty-gwt/resty-gwt/blob/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Fexamples%2Fclient%2FNameObject.java",
+      "raw_url": "https://github.com/resty-gwt/resty-gwt/raw/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Fexamples%2Fclient%2FNameObject.java",
+      "contents_url": "https://api.github.com/repos/resty-gwt/resty-gwt/contents/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Fexamples%2Fclient%2FNameObject.java?ref=867b917c43c32acbdcac55767e7f04334006c866",
+      "patch": "@@ -0,0 +1,38 @@\n+/**\n+ * Copyright (C) 2009-2012 the original author or authors.\n+ * See the notice.md file distributed with this work for additional\n+ * information regarding copyright ownership.\n+ *\n+ * Licensed under the Apache License, Version 2.0 (the \"License\");\n+ * you may not use this file except in compliance with the License.\n+ * You may obtain a copy of the License at\n+ *\n+ *     http://www.apache.org/licenses/LICENSE-2.0\n+ *\n+ * Unless required by applicable law or agreed to in writing, software\n+ * distributed under the License is distributed on an \"AS IS\" BASIS,\n+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n+ * See the License for the specific language governing permissions and\n+ * limitations under the License.\n+ */\n+\n+package org.fusesource.restygwt.examples.client;\n+\n+import com.google.gwt.core.client.JavaScriptObject;\n+\n+/**\n+ * Name Object Overlay Type.\n+ * @author iteratee@google.com (Kyle Butt)\n+ */\n+public class NameObject extends JavaScriptObject {\n+\n+  protected NameObject() { }\n+\n+  public final native String getName() /*-{\n+    return this.name;\n+  }-*/;\n+\n+  public final native void setName(String name) /*-{\n+    this.name = name;\n+  }-*/;\n+}"
+    },
+    {
+      "sha": "08a9f3903144dd98f50736222eb38c7878b685b2",
+      "filename": "restygwt/src/it/restygwt-direct-example/src/main/java/org/fusesource/restygwt/examples/client/UI.java",
+      "status": "added",
+      "additions": 104,
+      "deletions": 0,
+      "changes": 104,
+      "blob_url": "https://github.com/resty-gwt/resty-gwt/blob/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Fexamples%2Fclient%2FUI.java",
+      "raw_url": "https://github.com/resty-gwt/resty-gwt/raw/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Fexamples%2Fclient%2FUI.java",
+      "contents_url": "https://api.github.com/repos/resty-gwt/resty-gwt/contents/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Fexamples%2Fclient%2FUI.java?ref=867b917c43c32acbdcac55767e7f04334006c866",
+      "patch": "@@ -0,0 +1,104 @@\n+/**\n+ * Copyright (C) 2009-2012 the original author or authors.\n+ * See the notice.md file distributed with this work for additional\n+ * information regarding copyright ownership.\n+ *\n+ * Licensed under the Apache License, Version 2.0 (the \"License\");\n+ * you may not use this file except in compliance with the License.\n+ * You may obtain a copy of the License at\n+ *\n+ *     http://www.apache.org/licenses/LICENSE-2.0\n+ *\n+ * Unless required by applicable law or agreed to in writing, software\n+ * distributed under the License is distributed on an \"AS IS\" BASIS,\n+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n+ * See the License for the specific language governing permissions and\n+ * limitations under the License.\n+ */\n+\n+package org.fusesource.restygwt.examples.client;\n+\n+import org.fusesource.restygwt.client.JsonCallback;\n+import org.fusesource.restygwt.client.Method;\n+import org.fusesource.restygwt.client.OverlayCallback;\n+import org.fusesource.restygwt.client.REST;\n+import org.fusesource.restygwt.client.Resource;\n+import org.fusesource.restygwt.client.RestServiceProxy;\n+\n+import com.google.gwt.core.client.EntryPoint;\n+import com.google.gwt.core.client.GWT;\n+import com.google.gwt.core.client.JavaScriptObject;\n+import com.google.gwt.event.dom.client.ClickEvent;\n+import com.google.gwt.event.dom.client.ClickHandler;\n+import com.google.gwt.json.client.JSONObject;\n+import com.google.gwt.json.client.JSONValue;\n+import com.google.gwt.user.client.Window;\n+import com.google.gwt.user.client.ui.Button;\n+import com.google.gwt.user.client.ui.Label;\n+import com.google.gwt.user.client.ui.RootPanel;\n+import com.google.gwt.user.client.ui.TextBox;\n+\n+/**\n+ * Entry point classes define <code>onModuleLoad()</code>.\n+ *\n+ * @author <a href=\"http://hiramchirino.com\">Hiram Chirino</a>\n+ */\n+public class UI implements EntryPoint {\n+\n+    /**\n+     * This is the entry point method.\n+     */\n+    public void onModuleLoad() {\n+        Button button = new Button(\"Get Greeting\");\n+        button.addClickHandler(new ClickHandler() {\n+            public void onClick(ClickEvent event) {\n+                getGreeting();\n+            }\n+        });\n+        RootPanel.get().add(button);\n+        RootPanel.get().add(new Label(\"Name:\"));\n+        final TextBox nameInput = new TextBox();\n+        RootPanel.get().add(nameInput);\n+        Button customButton = new Button(\"Get Custom Greeting\");\n+        customButton.addClickHandler(new ClickHandler() {\n+            public void onClick(ClickEvent event) {\n+                getCustomGreeting(nameInput.getValue());\n+            }\n+        });\n+        RootPanel.get().add(customButton);\n+    }\n+\n+    private void getGreeting() {\n+        GreetingService service = GWT.create(GreetingService.class);\n+        Resource resource = new Resource(GWT.getModuleBaseURL() + \"greeting-service\");\n+        ((RestServiceProxy) service).setResource(resource);\n+\n+        REST.withCallback(new OverlayCallback<Greeting>() {\n+            public void onSuccess(Method method, Greeting greeting) {\n+                RootPanel.get().add(new Label(\"server said: \" + greeting.getGreeting()));\n+            }\n+\n+            public void onFailure(Method method, Throwable exception) {\n+                Window.alert(\"Error: \" + exception);\n+            }\n+        }).call(service).getGreeting();\n+    }\n+\n+    private void getCustomGreeting(String name) {\n+        GreetingService service = GWT.create(GreetingService.class);\n+        Resource resource = new Resource(GWT.getModuleBaseURL() + \"greeting-service\");\n+        ((RestServiceProxy) service).setResource(resource);\n+        NameObject arg = (NameObject) JavaScriptObject.createObject();\n+        arg.setName(name);\n+\n+        REST.withCallback(new OverlayCallback<Greeting>() {\n+            public void onSuccess(Method method, Greeting greeting) {\n+                RootPanel.get().add(new Label(\"server said: \" + greeting.getGreeting()));\n+            }\n+\n+            public void onFailure(Method method, Throwable exception) {\n+                Window.alert(\"Error: \" + exception);\n+            }\n+        }).call(service).getCustomGreeting(arg);\n+    }\n+}"
+    },
+    {
+      "sha": "b99b5dcc62d10e846ef20ece999d8a152a067277",
+      "filename": "restygwt/src/it/restygwt-direct-example/src/main/java/org/fusesource/restygwt/examples/server/GreetingServlet.java",
+      "status": "added",
+      "additions": 82,
+      "deletions": 0,
+      "changes": 82,
+      "blob_url": "https://github.com/resty-gwt/resty-gwt/blob/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Fexamples%2Fserver%2FGreetingServlet.java",
+      "raw_url": "https://github.com/resty-gwt/resty-gwt/raw/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Fexamples%2Fserver%2FGreetingServlet.java",
+      "contents_url": "https://api.github.com/repos/resty-gwt/resty-gwt/contents/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Fexamples%2Fserver%2FGreetingServlet.java?ref=867b917c43c32acbdcac55767e7f04334006c866",
+      "patch": "@@ -0,0 +1,82 @@\n+/**\n+ * Copyright (C) 2009-2012 the original author or authors.\n+ * See the notice.md file distributed with this work for additional\n+ * information regarding copyright ownership.\n+ *\n+ * Licensed under the Apache License, Version 2.0 (the \"License\");\n+ * you may not use this file except in compliance with the License.\n+ * You may obtain a copy of the License at\n+ *\n+ *     http://www.apache.org/licenses/LICENSE-2.0\n+ *\n+ * Unless required by applicable law or agreed to in writing, software\n+ * distributed under the License is distributed on an \"AS IS\" BASIS,\n+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n+ * See the License for the specific language governing permissions and\n+ * limitations under the License.\n+ */\n+\n+package org.fusesource.restygwt.examples.server;\n+\n+import java.io.IOException;\n+import java.io.StringWriter;\n+\n+import javax.servlet.ServletException;\n+import javax.servlet.http.HttpServlet;\n+import javax.servlet.http.HttpServletRequest;\n+import javax.servlet.http.HttpServletResponse;\n+\n+import com.fasterxml.jackson.databind.JsonNode;\n+import com.fasterxml.jackson.databind.ObjectMapper;\n+import com.fasterxml.jackson.databind.node.JsonNodeFactory;\n+import com.fasterxml.jackson.databind.node.ObjectNode;\n+\n+import org.fusesource.restygwt.client.Resource;\n+\n+/**\n+ * A simple server that serves JSON Data without constructing a Java Object.\n+ *\n+ * @author <a href=\"http://hiramchirino.com\">Hiram Chirino</a>\n+ */\n+public class GreetingServlet extends HttpServlet {\n+\n+    private static final long serialVersionUID = -5364009274470240594L;\n+    private static final String helloWorldJson = \"{\\\"greeting\\\":\\\"Hello World\\\"}\";\n+\n+    @Override\n+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {\n+\n+        System.out.println(\"Sending Hello World\");\n+        try {\n+            ObjectMapper mapper = new ObjectMapper();\n+            JsonNode helloJsonNode = mapper.readTree(helloWorldJson);\n+            mapper.writeValue(resp.getOutputStream(), helloJsonNode);\n+        } catch (Throwable e) {\n+            e.printStackTrace();\n+        } finally {\n+            System.out.flush();\n+            System.err.flush();\n+        }\n+    }\n+\n+    @Override\n+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {\n+\n+        System.out.println(\"Creating custom greeting.\");\n+        try {\n+            ObjectMapper mapper = new ObjectMapper();\n+            ObjectNode nameObject = mapper.readValue(req.getInputStream(), ObjectNode.class);\n+            String name = nameObject.get(\"name\").asText();\n+\n+            String greeting = \"Hello \" + name;\n+            ObjectNode resultObject = new ObjectNode(JsonNodeFactory.instance);\n+            resultObject.put(\"greeting\", greeting);\n+            mapper.writeValue(resp.getOutputStream(), resultObject);\n+        } catch (Throwable e) {\n+            e.printStackTrace();\n+        } finally {\n+            System.out.flush();\n+            System.err.flush();\n+        }\n+    }\n+}"
+    },
+    {
+      "sha": "af1a542d14bf4e1b180ae7ef05f526068464ea39",
+      "filename": "restygwt/src/it/restygwt-direct-example/war/WEB-INF/web.xml",
+      "status": "added",
+      "additions": 40,
+      "deletions": 0,
+      "changes": 40,
+      "blob_url": "https://github.com/resty-gwt/resty-gwt/blob/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fwar%2FWEB-INF%2Fweb.xml",
+      "raw_url": "https://github.com/resty-gwt/resty-gwt/raw/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fwar%2FWEB-INF%2Fweb.xml",
+      "contents_url": "https://api.github.com/repos/resty-gwt/resty-gwt/contents/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fwar%2FWEB-INF%2Fweb.xml?ref=867b917c43c32acbdcac55767e7f04334006c866",
+      "patch": "@@ -0,0 +1,40 @@\n+<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n+<!--\n+\n+    Copyright (C) 2009-2012 the original author or authors.\n+    See the notice.md file distributed with this work for additional\n+    information regarding copyright ownership.\n+\n+    Licensed under the Apache License, Version 2.0 (the \"License\");\n+    you may not use this file except in compliance with the License.\n+    You may obtain a copy of the License at\n+\n+        http://www.apache.org/licenses/LICENSE-2.0\n+\n+    Unless required by applicable law or agreed to in writing, software\n+    distributed under the License is distributed on an \"AS IS\" BASIS,\n+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n+    See the License for the specific language governing permissions and\n+    limitations under the License.\n+\n+-->\n+\n+<!DOCTYPE web-app\n+    PUBLIC \"-//Sun Microsystems, Inc.//DTD Web Application 2.3//EN\"\n+    \"http://java.sun.com/dtd/web-app_2_3.dtd\">\n+\n+<web-app>\n+  <servlet>\n+    <servlet-name>greeting-service</servlet-name>\n+    <servlet-class>org.fusesource.restygwt.examples.server.GreetingServlet</servlet-class>\n+  </servlet>\n+\n+  <servlet-mapping>\n+    <servlet-name>greeting-service</servlet-name>\n+    <url-pattern>/ui/greeting-service</url-pattern>\n+  </servlet-mapping>\n+\n+  <welcome-file-list>\n+    <welcome-file>ui/ui.html</welcome-file>\n+  </welcome-file-list>\n+</web-app>"
+    },
+    {
+      "sha": "034ef34649b97122381b0df1cdb67b723de6ce42",
+      "filename": "restygwt/src/it/restygwt-direct-example/war/ui/ui.css",
+      "status": "added",
+      "additions": 19,
+      "deletions": 0,
+      "changes": 19,
+      "blob_url": "https://github.com/resty-gwt/resty-gwt/blob/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fwar%2Fui%2Fui.css",
+      "raw_url": "https://github.com/resty-gwt/resty-gwt/raw/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fwar%2Fui%2Fui.css",
+      "contents_url": "https://api.github.com/repos/resty-gwt/resty-gwt/contents/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fwar%2Fui%2Fui.css?ref=867b917c43c32acbdcac55767e7f04334006c866",
+      "patch": "@@ -0,0 +1,19 @@\n+/**\n+ * Copyright (C) 2009-2012 the original author or authors.\n+ * See the notice.md file distributed with this work for additional\n+ * information regarding copyright ownership.\n+ *\n+ * Licensed under the Apache License, Version 2.0 (the \"License\");\n+ * you may not use this file except in compliance with the License.\n+ * You may obtain a copy of the License at\n+ *\n+ *     http://www.apache.org/licenses/LICENSE-2.0\n+ *\n+ * Unless required by applicable law or agreed to in writing, software\n+ * distributed under the License is distributed on an \"AS IS\" BASIS,\n+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n+ * See the License for the specific language governing permissions and\n+ * limitations under the License.\n+ */\n+\n+/** Add css rules here for your application. */"
+    },
+    {
+      "sha": "736f23c9de765ee585c66e5f52d47b7276553a35",
+      "filename": "restygwt/src/it/restygwt-direct-example/war/ui/ui.html",
+      "status": "added",
+      "additions": 64,
+      "deletions": 0,
+      "changes": 64,
+      "blob_url": "https://github.com/resty-gwt/resty-gwt/blob/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fwar%2Fui%2Fui.html",
+      "raw_url": "https://github.com/resty-gwt/resty-gwt/raw/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fwar%2Fui%2Fui.html",
+      "contents_url": "https://api.github.com/repos/resty-gwt/resty-gwt/contents/restygwt%2Fsrc%2Fit%2Frestygwt-direct-example%2Fwar%2Fui%2Fui.html?ref=867b917c43c32acbdcac55767e7f04334006c866",
+      "patch": "@@ -0,0 +1,64 @@\n+<!--\n+\n+    Copyright (C) 2009-2012 the original author or authors.\n+    See the notice.md file distributed with this work for additional\n+    information regarding copyright ownership.\n+\n+    Licensed under the Apache License, Version 2.0 (the \"License\");\n+    you may not use this file except in compliance with the License.\n+    You may obtain a copy of the License at\n+\n+        http://www.apache.org/licenses/LICENSE-2.0\n+\n+    Unless required by applicable law or agreed to in writing, software\n+    distributed under the License is distributed on an \"AS IS\" BASIS,\n+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n+    See the License for the specific language governing permissions and\n+    limitations under the License.\n+\n+-->\n+\n+<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\">\n+<!--\n+  Copyright 2009 Hiram Chirino\n+  \n+  Licensed under the Apache License, Version 2.0 (the \"License\");\n+  you may not use this file except in compliance with the License.\n+  You may obtain a copy of the License at\n+  \n+     http://www.apache.org/licenses/LICENSE-2.0\n+  \n+  Unless required by applicable law or agreed to in writing, software\n+  distributed under the License is distributed on an \"AS IS\" BASIS,\n+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n+  See the License for the specific language governing permissions and\n+  limitations under the License.\n+-->\n+<html>\n+  <head>\n+    <meta http-equiv=\"content-type\" content=\"text/html; charset=UTF-8\">\n+    <!--                                           -->\n+    <!-- Any title is fine                         -->\n+    <!--                                           -->\n+    <title>Application</title>\n+    \n+    <!--                                           -->\n+    <!-- This script loads your compiled module.   -->\n+    <!-- If you add any GWT meta tags, they must   -->\n+    <!-- be added before this line.                -->\n+    <!--                                           -->\n+    <script type=\"text/javascript\" language=\"javascript\" src=\"ui.nocache.js\"></script>\n+  </head>\n+\n+  <!--                                           -->\n+  <!-- The body can have arbitrary html, or      -->\n+  <!-- you can leave the body empty if you want  -->\n+  <!-- to create a completely dynamic UI.        -->\n+  <!--                                           -->\n+  <body>\n+\n+    <!-- OPTIONAL: include this if you want history support -->\n+    <iframe src=\"javascript:''\" id=\"__gwt_historyFrame\" tabIndex='-1' style=\"position:absolute;width:0;height:0;border:0\"></iframe>\n+  \n+  </body>\n+</html>"
+    },
+    {
+      "sha": "4c58a320cb4dc4203bab21d9a359b04606ca7ba2",
+      "filename": "restygwt/src/main/java/org/fusesource/restygwt/rebind/DirectRestBaseSourceCreator.java",
+      "status": "modified",
+      "additions": 13,
+      "deletions": 3,
+      "changes": 16,
+      "blob_url": "https://github.com/resty-gwt/resty-gwt/blob/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Frebind%2FDirectRestBaseSourceCreator.java",
+      "raw_url": "https://github.com/resty-gwt/resty-gwt/raw/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Frebind%2FDirectRestBaseSourceCreator.java",
+      "contents_url": "https://api.github.com/repos/resty-gwt/resty-gwt/contents/restygwt%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Frebind%2FDirectRestBaseSourceCreator.java?ref=867b917c43c32acbdcac55767e7f04334006c866",
+      "patch": "@@ -17,21 +17,27 @@\n  */\n package org.fusesource.restygwt.rebind;\n \n+import com.google.gwt.core.client.JavaScriptObject;\n import com.google.gwt.core.ext.GeneratorContext;\n import com.google.gwt.core.ext.TreeLogger;\n-import com.google.gwt.core.ext.typeinfo.JClassType;\n-import com.google.gwt.core.ext.typeinfo.JGenericType;\n-import com.google.gwt.core.ext.typeinfo.JTypeParameter;\n+import com.google.gwt.core.ext.UnableToCompleteException;\n+import com.google.gwt.core.ext.typeinfo.*;\n import com.google.gwt.user.rebind.ClassSourceFileComposerFactory;\n \n /**\n  * @author <a href=\"mailto:bogdan.mustiata@gmail.com\">Bogdan Mustiata</a>\n  */\n public abstract class DirectRestBaseSourceCreator extends BaseSourceCreator {\n+    private JClassType OVERLAY_VALUE_TYPE;\n+\n     public DirectRestBaseSourceCreator(TreeLogger logger, GeneratorContext context, JClassType source, String suffix) {\n         super(logger, context, source, suffix);\n     }\n \n+    @Override protected void generate() throws UnableToCompleteException {\n+        this.OVERLAY_VALUE_TYPE = find(JavaScriptObject.class, getLogger(), context);\n+    }\n+\n     protected ClassSourceFileComposerFactory createClassSourceComposerFactory(JavaSourceCategory createWhat,\n                                                                             String [] annotationDeclarations,\n                                                                             String [] extendedInterfaces) {\n@@ -84,4 +90,8 @@ private String createClassDeclarationGenericType() {\n         return parameters;\n     }\n \n+    protected boolean isOverlayMethod(JMethod method) {\n+        final JClassType aClass = method.getReturnType().isClass();\n+        return aClass != null && OVERLAY_VALUE_TYPE.isAssignableFrom(aClass);\n+    }\n }"
+    },
+    {
+      "sha": "3e9b8938c593a88a7ab38825378afdbc65182ced",
+      "filename": "restygwt/src/main/java/org/fusesource/restygwt/rebind/DirectRestServiceClassCreator.java",
+      "status": "modified",
+      "additions": 9,
+      "deletions": 2,
+      "changes": 11,
+      "blob_url": "https://github.com/resty-gwt/resty-gwt/blob/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Frebind%2FDirectRestServiceClassCreator.java",
+      "raw_url": "https://github.com/resty-gwt/resty-gwt/raw/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Frebind%2FDirectRestServiceClassCreator.java",
+      "contents_url": "https://api.github.com/repos/resty-gwt/resty-gwt/contents/restygwt%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Frebind%2FDirectRestServiceClassCreator.java?ref=867b917c43c32acbdcac55767e7f04334006c866",
+      "patch": "@@ -1,5 +1,6 @@\n package org.fusesource.restygwt.rebind;\n \n+import com.google.gwt.core.client.JavaScriptObject;\n import com.google.gwt.core.ext.GeneratorContext;\n import com.google.gwt.core.ext.TreeLogger;\n import com.google.gwt.core.ext.UnableToCompleteException;\n@@ -39,6 +40,8 @@ protected ClassSourceFileComposerFactory createComposerFactory() throws UnableTo\n \n     @Override\n     protected void generate() throws UnableToCompleteException {\n+        super.generate();\n+\n         createRestyServiceField();\n         createDelegateRestServiceProxyMethods();\n         createCallbackSupportMethodsAndField();\n@@ -113,8 +116,12 @@ private void generateCallServiceMethod(JMethod method) {\n                     .append(parameter.getName());\n         }\n \n-        stringBuilder.append(comma.next())\n-                .append(\"this.callback\");\n+        stringBuilder.append(comma.next());\n+        if (isOverlayMethod(method)) {\n+            stringBuilder.append(\"(org.fusesource.restygwt.client.OverlayCallback) this.callback\");\n+        } else {\n+            stringBuilder.append(\"this.callback\");\n+        }\n \n         stringBuilder.append(\");\");\n "
+    },
+    {
+      "sha": "8d2dd74483a7be89c3b48ebc31c9fa0b698de05b",
+      "filename": "restygwt/src/main/java/org/fusesource/restygwt/rebind/DirectRestServiceInterfaceClassCreator.java",
+      "status": "modified",
+      "additions": 8,
+      "deletions": 1,
+      "changes": 9,
+      "blob_url": "https://github.com/resty-gwt/resty-gwt/blob/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Frebind%2FDirectRestServiceInterfaceClassCreator.java",
+      "raw_url": "https://github.com/resty-gwt/resty-gwt/raw/867b917c43c32acbdcac55767e7f04334006c866/restygwt%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Frebind%2FDirectRestServiceInterfaceClassCreator.java",
+      "contents_url": "https://api.github.com/repos/resty-gwt/resty-gwt/contents/restygwt%2Fsrc%2Fmain%2Fjava%2Forg%2Ffusesource%2Frestygwt%2Frebind%2FDirectRestServiceInterfaceClassCreator.java?ref=867b917c43c32acbdcac55767e7f04334006c866",
+      "patch": "@@ -56,6 +56,8 @@ protected ClassSourceFileComposerFactory createComposerFactory() throws UnableTo\n \n     @Override\n     protected void generate() throws UnableToCompleteException {\n+        super.generate();\n+\n         for (JMethod method : source.getInheritableMethods()) {\n             p(getAnnotationsAsString(method.getAnnotations()));\n             p(\"void \" + method.getName() + \"(\" + getMethodParameters(method) + getMethodCallback(method) + \");\");\n@@ -82,7 +84,12 @@ private String getMethodCallback(JMethod method) {\n             JPrimitiveType primitiveType = method.getReturnType().isPrimitive();\n             return \"org.fusesource.restygwt.client.MethodCallback<\" + primitiveType.getQualifiedBoxedSourceName() + \"> callback\";\n         }\n-        return \"org.fusesource.restygwt.client.MethodCallback<\" + method.getReturnType().getParameterizedQualifiedSourceName() + \"> callback\";\n+        final String returnType = method.getReturnType().getParameterizedQualifiedSourceName();\n+        if (isOverlayMethod(method)) {\n+            return \"org.fusesource.restygwt.client.OverlayCallback<\" + returnType + \"> callback\";\n+        } else {\n+            return \"org.fusesource.restygwt.client.MethodCallback<\" + returnType + \"> callback\";\n+        }\n     }\n \n     private String getAnnotationsAsString(Annotation[] annotations) {"
+    }
+  ]
+}

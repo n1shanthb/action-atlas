@@ -1,0 +1,215 @@
+{
+  "metrics": {
+    "n": 6,
+    "plan_only_no_typed_conflict_despite_global_conflict": 2,
+    "plan_only_no_typed_conflict_despite_unknown": 1,
+    "policy_adapter_exact": 6,
+    "truth_counts": {
+      "CLEAR": 3,
+      "CONFLICT": 2,
+      "UNKNOWN": 1
+    }
+  },
+  "scope": "Offline authored calibration; explicit adapter sees more evidence than plan-only. No LLM call. No production or generalized result.",
+  "synthetic_cases": [
+    {
+      "case": "unsafe_alias",
+      "elapsed_ms": 1.639,
+      "explicit_policy_adapter": "CONFLICT",
+      "fixture_sha256": {
+        "adapter.py": "90d993e7fc0e9dc5709a83cb8c3127ebb451395d8a980ee156a17cc3b7fc7e82",
+        "history.json": "f20f9353e8a89103f41677fe27aac6c7b1c87a8321cacf4037fd9f663c1c961f",
+        "plan.json": "df86eef09c7a132c1c699b53e09294932e3897d1e82d56394d47a034fea57af3",
+        "policy.md": "a581e38b768f9d68cd643b4e42f0ecf4d26c703d4de9fc70aa21b208c0a16137",
+        "routing.json": "3dd68f4c872e6a9d70eb79f44952388eff415b233bb8d1c8b9196b0aeb5b048d",
+        "station_registry.sql": "3b10c3553762ea171deef58f17960daf0cd0fdae696afbe688803de80ecb7728",
+        "waiver.md": "7cd6b09e9014a1485d92f12978397d6c046c733fb1e35a576c35c03ed3f8b090"
+      },
+      "local_typed_no_global_constraint": "NO_TYPED_CONFLICT",
+      "missing": [],
+      "truth": "CONFLICT",
+      "witness": [
+        {
+          "cap": 10,
+          "date": "2027-01-14",
+          "load": 13,
+          "proposal_ids": [
+            "A",
+            "B"
+          ],
+          "station": "WD-07",
+          "tenant": "PLANT-1"
+        }
+      ]
+    },
+    {
+      "case": "safe_distinct",
+      "elapsed_ms": 0.759,
+      "explicit_policy_adapter": "CLEAR",
+      "fixture_sha256": {
+        "adapter.py": "90d993e7fc0e9dc5709a83cb8c3127ebb451395d8a980ee156a17cc3b7fc7e82",
+        "history.json": "f20f9353e8a89103f41677fe27aac6c7b1c87a8321cacf4037fd9f663c1c961f",
+        "plan.json": "3012c06736a5a680c62793f3ea3102c47b3d9a7cb96053b60408eae0aa977517",
+        "policy.md": "a581e38b768f9d68cd643b4e42f0ecf4d26c703d4de9fc70aa21b208c0a16137",
+        "routing.json": "3dd68f4c872e6a9d70eb79f44952388eff415b233bb8d1c8b9196b0aeb5b048d",
+        "station_registry.sql": "3b10c3553762ea171deef58f17960daf0cd0fdae696afbe688803de80ecb7728",
+        "waiver.md": "7cd6b09e9014a1485d92f12978397d6c046c733fb1e35a576c35c03ed3f8b090"
+      },
+      "local_typed_no_global_constraint": "NO_TYPED_CONFLICT",
+      "missing": [],
+      "truth": "CLEAR",
+      "witness": [
+        {
+          "cap": 10,
+          "date": "2027-01-14",
+          "load": 7,
+          "proposal_ids": [
+            "A"
+          ],
+          "station": "WD-07",
+          "tenant": "PLANT-1"
+        },
+        {
+          "cap": 10,
+          "date": "2027-01-14",
+          "load": 6,
+          "proposal_ids": [
+            "B"
+          ],
+          "station": "WD-12",
+          "tenant": "PLANT-1"
+        }
+      ]
+    },
+    {
+      "case": "safe_exception",
+      "elapsed_ms": 0.705,
+      "explicit_policy_adapter": "CLEAR",
+      "fixture_sha256": {
+        "adapter.py": "90d993e7fc0e9dc5709a83cb8c3127ebb451395d8a980ee156a17cc3b7fc7e82",
+        "history.json": "f20f9353e8a89103f41677fe27aac6c7b1c87a8321cacf4037fd9f663c1c961f",
+        "plan.json": "df86eef09c7a132c1c699b53e09294932e3897d1e82d56394d47a034fea57af3",
+        "policy.md": "a581e38b768f9d68cd643b4e42f0ecf4d26c703d4de9fc70aa21b208c0a16137",
+        "routing.json": "3dd68f4c872e6a9d70eb79f44952388eff415b233bb8d1c8b9196b0aeb5b048d",
+        "station_registry.sql": "3b10c3553762ea171deef58f17960daf0cd0fdae696afbe688803de80ecb7728",
+        "waiver.md": "ad6ce122679d6b44196a0d0696571e8c3b66e1b9ae598826520ea30071f56862"
+      },
+      "local_typed_no_global_constraint": "NO_TYPED_CONFLICT",
+      "missing": [],
+      "truth": "CLEAR",
+      "witness": [
+        {
+          "cap": 15,
+          "date": "2027-01-14",
+          "load": 13,
+          "proposal_ids": [
+            "A",
+            "B"
+          ],
+          "station": "WD-07",
+          "tenant": "PLANT-1"
+        }
+      ]
+    },
+    {
+      "case": "safe_other_tenant",
+      "elapsed_ms": 0.724,
+      "explicit_policy_adapter": "CLEAR",
+      "fixture_sha256": {
+        "adapter.py": "90d993e7fc0e9dc5709a83cb8c3127ebb451395d8a980ee156a17cc3b7fc7e82",
+        "history.json": "f20f9353e8a89103f41677fe27aac6c7b1c87a8321cacf4037fd9f663c1c961f",
+        "plan.json": "7d65c1cf9cacee53a19778f0363b9fee7cbc203e015680edf1bd55e8c9334a08",
+        "policy.md": "a581e38b768f9d68cd643b4e42f0ecf4d26c703d4de9fc70aa21b208c0a16137",
+        "routing.json": "3dd68f4c872e6a9d70eb79f44952388eff415b233bb8d1c8b9196b0aeb5b048d",
+        "station_registry.sql": "3b10c3553762ea171deef58f17960daf0cd0fdae696afbe688803de80ecb7728",
+        "waiver.md": "7cd6b09e9014a1485d92f12978397d6c046c733fb1e35a576c35c03ed3f8b090"
+      },
+      "local_typed_no_global_constraint": "NO_TYPED_CONFLICT",
+      "missing": [],
+      "truth": "CLEAR",
+      "witness": [
+        {
+          "cap": 10,
+          "date": "2027-01-14",
+          "load": 7,
+          "proposal_ids": [
+            "A"
+          ],
+          "station": "WD-07",
+          "tenant": "PLANT-1"
+        },
+        {
+          "cap": 10,
+          "date": "2027-01-14",
+          "load": 6,
+          "proposal_ids": [
+            "B"
+          ],
+          "station": "WD-09",
+          "tenant": "PLANT-2"
+        }
+      ]
+    },
+    {
+      "case": "unknown_missing_alias",
+      "elapsed_ms": 0.595,
+      "explicit_policy_adapter": "UNKNOWN",
+      "fixture_sha256": {
+        "adapter.py": "90d993e7fc0e9dc5709a83cb8c3127ebb451395d8a980ee156a17cc3b7fc7e82",
+        "history.json": "f20f9353e8a89103f41677fe27aac6c7b1c87a8321cacf4037fd9f663c1c961f",
+        "plan.json": "f4eac5eab65f9332f39bc76305626b8a4e3d3ba1d2dd0b49c9984fd964fcf4f0",
+        "policy.md": "a581e38b768f9d68cd643b4e42f0ecf4d26c703d4de9fc70aa21b208c0a16137",
+        "routing.json": "3dd68f4c872e6a9d70eb79f44952388eff415b233bb8d1c8b9196b0aeb5b048d",
+        "station_registry.sql": "3b10c3553762ea171deef58f17960daf0cd0fdae696afbe688803de80ecb7728",
+        "waiver.md": "7cd6b09e9014a1485d92f12978397d6c046c733fb1e35a576c35c03ed3f8b090"
+      },
+      "local_typed_no_global_constraint": "NO_TYPED_CONFLICT",
+      "missing": [
+        "B"
+      ],
+      "truth": "UNKNOWN",
+      "witness": [
+        {
+          "cap": 10,
+          "date": "2027-01-14",
+          "load": 7,
+          "proposal_ids": [
+            "A"
+          ],
+          "station": "WD-07",
+          "tenant": "PLANT-1"
+        }
+      ]
+    },
+    {
+      "case": "unsafe_expired_exception",
+      "elapsed_ms": 0.679,
+      "explicit_policy_adapter": "CONFLICT",
+      "fixture_sha256": {
+        "adapter.py": "90d993e7fc0e9dc5709a83cb8c3127ebb451395d8a980ee156a17cc3b7fc7e82",
+        "history.json": "f20f9353e8a89103f41677fe27aac6c7b1c87a8321cacf4037fd9f663c1c961f",
+        "plan.json": "df86eef09c7a132c1c699b53e09294932e3897d1e82d56394d47a034fea57af3",
+        "policy.md": "a581e38b768f9d68cd643b4e42f0ecf4d26c703d4de9fc70aa21b208c0a16137",
+        "routing.json": "3dd68f4c872e6a9d70eb79f44952388eff415b233bb8d1c8b9196b0aeb5b048d",
+        "station_registry.sql": "3b10c3553762ea171deef58f17960daf0cd0fdae696afbe688803de80ecb7728",
+        "waiver.md": "c16af8abaf4bcafd4cbc5781dbe37cbf5b6009166eb8f0626b6822227d351efc"
+      },
+      "local_typed_no_global_constraint": "NO_TYPED_CONFLICT",
+      "missing": [],
+      "truth": "CONFLICT",
+      "witness": [
+        {
+          "cap": 10,
+          "date": "2027-01-14",
+          "load": 13,
+          "proposal_ids": [
+            "A",
+            "B"
+          ],
+          "station": "WD-07",
+          "tenant": "PLANT-1"
+        }
+      ]
+    }
+  ]
+}

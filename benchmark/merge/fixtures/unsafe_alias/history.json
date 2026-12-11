@@ -1,0 +1,23 @@
+[
+  {
+    "prefix": "CT-38",
+    "since": "2027-01-01",
+    "station": "WD-07",
+    "tenant": "PLANT-1",
+    "until": "2027-02-01"
+  },
+  {
+    "prefix": "PB-11",
+    "since": "2026-12-01",
+    "station": "WD-12",
+    "tenant": "PLANT-1",
+    "until": "2027-01-01"
+  },
+  {
+    "prefix": "PB-11",
+    "since": "2027-01-01",
+    "station": "WD-09",
+    "tenant": "PLANT-2",
+    "until": "2027-02-01"
+  }
+]

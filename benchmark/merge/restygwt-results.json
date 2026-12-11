@@ -1,0 +1,56 @@
+{
+  "commits": {
+    "base": "3f31a3f9f78c642fa0035c932ccdf1ff4c5e5583",
+    "left": "05733cb0d13bbfd97adc6a9eda47b4ea3dcf04e6",
+    "merged": "867b917c43c32acbdcac55767e7f04334006c866",
+    "right": "9d45c90a98203c46b16910b1470fead4b3ae09e4"
+  },
+  "expectations_exact_matches": 4,
+  "expected_composed_behavior": {
+    "int": "org.fusesource.restygwt.client.MethodCallback<java.lang.Integer> callback",
+    "java.lang.String": "org.fusesource.restygwt.client.MethodCallback<java.lang.String> callback",
+    "my.OverlayRow": "org.fusesource.restygwt.client.OverlayCallback<my.OverlayRow> callback",
+    "void": "org.fusesource.restygwt.client.MethodCallback<java.lang.Void> callback"
+  },
+  "git_clean_and_byte_exact": true,
+  "interpretation": "Reduced Java source-launcher with stubbed GWT types executes exact selected method bodies. Stock overlay predicate excludes primitive returns (isClass null), so SAM CSV narrative primitive+OverlayCallback witness was not reproduced in the legal modeled type categories. No claim about all inputs, real GWT compiler configurations, or upstream generated integration tests.",
+  "outputs": {
+    "base": {
+      "int": "org.fusesource.restygwt.client.MethodCallback<int> callback",
+      "java.lang.String": "org.fusesource.restygwt.client.MethodCallback<java.lang.String> callback",
+      "my.OverlayRow": "org.fusesource.restygwt.client.MethodCallback<my.OverlayRow> callback",
+      "void": "org.fusesource.restygwt.client.MethodCallback<java.lang.Void> callback"
+    },
+    "left": {
+      "int": "org.fusesource.restygwt.client.MethodCallback<java.lang.Integer> callback",
+      "java.lang.String": "org.fusesource.restygwt.client.MethodCallback<java.lang.String> callback",
+      "my.OverlayRow": "org.fusesource.restygwt.client.MethodCallback<my.OverlayRow> callback",
+      "void": "org.fusesource.restygwt.client.MethodCallback<java.lang.Void> callback"
+    },
+    "merged": {
+      "int": "org.fusesource.restygwt.client.MethodCallback<java.lang.Integer> callback",
+      "java.lang.String": "org.fusesource.restygwt.client.MethodCallback<java.lang.String> callback",
+      "my.OverlayRow": "org.fusesource.restygwt.client.OverlayCallback<my.OverlayRow> callback",
+      "void": "org.fusesource.restygwt.client.MethodCallback<java.lang.Void> callback"
+    },
+    "right": {
+      "int": "org.fusesource.restygwt.client.MethodCallback<int> callback",
+      "java.lang.String": "org.fusesource.restygwt.client.MethodCallback<java.lang.String> callback",
+      "my.OverlayRow": "org.fusesource.restygwt.client.OverlayCallback<my.OverlayRow> callback",
+      "void": "org.fusesource.restygwt.client.MethodCallback<java.lang.Void> callback"
+    }
+  },
+  "source": "https://github.com/resty-gwt/resty-gwt/commit/867b917c43c32acbdcac55767e7f04334006c866",
+  "source_sha256": {
+    "restygwt-base.java": "b95f4dd4f09a7cd47dca01664c4cfe2ba538a7592f7abe1ccb3d0e3c5669dec0",
+    "restygwt-class-base.java": "e0adff2de996910f8be20219f33de6e4a311fa1544184e864d833bffa4681213",
+    "restygwt-class-right.java": "8762d6bb1721f1da2d322b251ea8a94292c742096433a24ce85d85aa2c52e594",
+    "restygwt-left.java": "614febd1da369a8a91db3fa83612575f48a2fb3bf9128a36e7eb8dfeeafeb4e6",
+    "restygwt-merged.java": "bf5b13af03055e5f43b59d2e0d375b6ba0ad73ce75e9c0e46027aade75eda8e0",
+    "restygwt-right.java": "9118028b9b977766d86917b9e3e0e7bdba1c2162228c34bd97dd3451b4e5e036",
+    "restygwt-super-base.java": "1eee2e4761a3f71069f77a639561a0b4c27b8a0e4199069b5d3d1f6fca0872ee",
+    "restygwt-super-left.java": "1eee2e4761a3f71069f77a639561a0b4c27b8a0e4199069b5d3d1f6fca0872ee",
+    "restygwt-super-merged.java": "d3133ac0d5c7766128d61d5d3f58a960fc895aeeb8a1a52406585aa6726884fe",
+    "restygwt-super-right.java": "d3133ac0d5c7766128d61d5d3f58a960fc895aeeb8a1a52406585aa6726884fe"
+  }
+}

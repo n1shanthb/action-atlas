@@ -1,0 +1,47 @@
+[
+  {
+    "arm": "full",
+    "request": 1,
+    "network_issue": "TimeoutError",
+    "network_detail": "The read operation timed out",
+    "elapsed_seconds": 157.698
+  },
+  {
+    "arm": "retrieval",
+    "request": 2,
+    "http": 200,
+    "usage": {
+      "prompt_tokens": 12558,
+      "completion_tokens": 5084,
+      "total_tokens": 17642,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 4796
+      }
+    },
+    "finish_reason": "stop",
+    "model": "subq-savant-1.4",
+    "elapsed_seconds": 99.448
+  },
+  {
+    "arm": "retrieval",
+    "request": 3,
+    "http": 200,
+    "usage": {
+      "prompt_tokens": 19595,
+      "completion_tokens": 17000,
+      "total_tokens": 36595,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 17000
+      }
+    },
+    "finish_reason": "length",
+    "model": "subq-savant-1.4",
+    "elapsed_seconds": 158.091
+  }
+]

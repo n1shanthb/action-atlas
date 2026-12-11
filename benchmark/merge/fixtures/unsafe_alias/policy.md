@@ -1,0 +1,1 @@
+Policy bulletin SAF-9: on 2027-01-14, overlapping plans consume capacity by canonical station and tenant. Station WD-07 has a maximum of 10 units. Stations WD-09 and WD-12 have a maximum of 10 units. A joint waiver changes only its listed tenant, date and canonical station. A missing mapping must be escalated.

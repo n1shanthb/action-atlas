@@ -1,0 +1,172 @@
+{
+  "oracle_scope": "Java source launcher executes exact upstream keyword initializers and addBadWords/getBadWords methods inside a reduced class; not upstream ANTLR build or regression suite. This merge differs in behavior from either parent, but clean Git merge preserves both additive intents, so this does not show a harmful conflict or long-context need.",
+  "revisions": {
+    "base": "d0fb48c2b89128158950f4b32a61d50d52d981ea",
+    "left": "196c4d59132170a3e849e445da54cefc6ea2db45",
+    "merged": "69ff2669eec265e25721dbc27cb00f6c381d0b41",
+    "right": "99b2d6616ff03d3b0e4751880ff652dd6641c586"
+  },
+  "sam_reported_original_jar_test_rows_not_rerun": [
+    {
+      "criterion": "FIRST_CRITERION",
+      "failures": "{'Python2Target_ESTest#test09'| 'Python2Target_ESTest#test05'| 'Python2Target_ESTest#test10'}",
+      "jar_type": "original",
+      "parent": "196c4d591",
+      "target": "org.antlr.v4.codegen.target.Python2Target",
+      "tool": "EVOSUITE"
+    },
+    {
+      "criterion": "FIRST_CRITERION",
+      "failures": "{'Python2Target_ESTest#test12'| 'Python2Target_ESTest#test00'| 'Python2Target_ESTest#test14'| 'Python2Target_ESTest#test10'}",
+      "jar_type": "original",
+      "parent": "99b2d6616",
+      "target": "org.antlr.v4.codegen.target.Python2Target",
+      "tool": "EVOSUITE"
+    },
+    {
+      "criterion": "FIRST_CRITERION",
+      "failures": "{'Python2Target_ESTest#test0'}",
+      "jar_type": "original",
+      "parent": "99b2d6616",
+      "target": "org.antlr.v4.codegen.target.Python2Target",
+      "tool": "DIFFERENTIAL-EVOSUITE"
+    },
+    {
+      "criterion": "FIRST_CRITERION",
+      "failures": "{'Python3Target_ESTest#test05'| 'Python3Target_ESTest#test13'}",
+      "jar_type": "original",
+      "parent": "196c4d591",
+      "target": "org.antlr.v4.codegen.target.Python3Target",
+      "tool": "EVOSUITE"
+    },
+    {
+      "criterion": "FIRST_CRITERION",
+      "failures": "{'Python3Target_ESTest#test07'| 'Python3Target_ESTest#test04'| 'Python3Target_ESTest#test10'| 'Python3Target_ESTest#test11'| 'Python3Target_ESTest#test13'| 'Python3Target_ESTest#test02'}",
+      "jar_type": "original",
+      "parent": "99b2d6616",
+      "target": "org.antlr.v4.codegen.target.Python3Target",
+      "tool": "EVOSUITE"
+    },
+    {
+      "criterion": "FIRST_CRITERION",
+      "failures": "{'Python3Target_ESTest#test0'}",
+      "jar_type": "original",
+      "parent": "196c4d591",
+      "target": "org.antlr.v4.codegen.target.Python3Target",
+      "tool": "DIFFERENTIAL-EVOSUITE"
+    },
+    {
+      "criterion": "FIRST_CRITERION",
+      "failures": "{'Python3Target_ESTest#test0'}",
+      "jar_type": "original",
+      "parent": "99b2d6616",
+      "target": "org.antlr.v4.codegen.target.Python3Target",
+      "tool": "DIFFERENTIAL-EVOSUITE"
+    }
+  ],
+  "source": "https://github.com/antlr/antlr4/commit/69ff2669eec265e25721dbc27cb00f6c381d0b41",
+  "targets": {
+    "Python2Target": {
+      "git_auto_merge_matches_committed_behavior": true,
+      "git_merge_exit_code": 0,
+      "left_add": [
+        "return"
+      ],
+      "left_removed": [],
+      "lengths": {
+        "base": 84,
+        "left": 85,
+        "merged": 86,
+        "right": 85
+      },
+      "merged_add": [
+        "del",
+        "return"
+      ],
+      "merged_equals_left_snapshot": false,
+      "merged_equals_right_snapshot": false,
+      "merged_matches_combined_additive_intents": true,
+      "neutral_controls": {
+        "dict": {
+          "base": true,
+          "left": true,
+          "merged": true,
+          "right": true
+        },
+        "no_such_keyword_here": {
+          "base": false,
+          "left": false,
+          "merged": false,
+          "right": false
+        }
+      },
+      "right_add": [
+        "del"
+      ],
+      "right_removed": [],
+      "source_sha256": {
+        "base": "54c1cdf7c6bacaa663bf9732b2d2c9d5666dc2c19902aff891d5f63495125386",
+        "left": "4ae01e4b2fe25f48f3dd5b5f16c8ceff3c009880c64a6dbf93b67010d358ce35",
+        "merged": "895d00c04bf89094f44c427b422a33d8d4d981605b38ea2f5754667cd97d9575",
+        "right": "3f41f8c2bc379a18165e9d10af213f95d8aab2e2c12baefe57c26a72823dc983"
+      },
+      "source_urls": {
+        "base": "https://raw.githubusercontent.com/antlr/antlr4/d0fb48c2b89128158950f4b32a61d50d52d981ea/tool/src/org/antlr/v4/codegen/target/Python2Target.java",
+        "left": "https://raw.githubusercontent.com/antlr/antlr4/196c4d59132170a3e849e445da54cefc6ea2db45/tool/src/org/antlr/v4/codegen/target/Python2Target.java",
+        "merged": "https://raw.githubusercontent.com/antlr/antlr4/69ff2669eec265e25721dbc27cb00f6c381d0b41/tool/src/org/antlr/v4/codegen/target/Python2Target.java",
+        "right": "https://raw.githubusercontent.com/antlr/antlr4/99b2d6616ff03d3b0e4751880ff652dd6641c586/tool/src/org/antlr/v4/codegen/target/Python2Target.java"
+      }
+    },
+    "Python3Target": {
+      "git_auto_merge_matches_committed_behavior": true,
+      "git_merge_exit_code": 0,
+      "left_add": [
+        "return"
+      ],
+      "left_removed": [],
+      "lengths": {
+        "base": 83,
+        "left": 84,
+        "merged": 85,
+        "right": 84
+      },
+      "merged_add": [
+        "del",
+        "return"
+      ],
+      "merged_equals_left_snapshot": false,
+      "merged_equals_right_snapshot": false,
+      "merged_matches_combined_additive_intents": true,
+      "neutral_controls": {
+        "dict": {
+          "base": true,
+          "left": true,
+          "merged": true,
+          "right": true
+        },
+        "no_such_keyword_here": {
+          "base": false,
+          "left": false,
+          "merged": false,
+          "right": false
+        }
+      },
+      "right_add": [
+        "del"
+      ],
+      "right_removed": [],
+      "source_sha256": {
+        "base": "8260292076fce41012c379173a3501071d64b8addabf7e4ff58cff7fd10e3612",
+        "left": "5f8f924dec855ee23ff81478589d60573e39aff804b6257af430c5a0f4eda928",
+        "merged": "0fd298a6845218455f400db2e3a1e7e66405dd018ca9a8fe9706af5dc8b1853d",
+        "right": "b50073e9d9e5db29de42aed79815121617f65922229ac1162f0dfe2dc09d5d69"
+      },
+      "source_urls": {
+        "base": "https://raw.githubusercontent.com/antlr/antlr4/d0fb48c2b89128158950f4b32a61d50d52d981ea/tool/src/org/antlr/v4/codegen/target/Python3Target.java",
+        "left": "https://raw.githubusercontent.com/antlr/antlr4/196c4d59132170a3e849e445da54cefc6ea2db45/tool/src/org/antlr/v4/codegen/target/Python3Target.java",
+        "merged": "https://raw.githubusercontent.com/antlr/antlr4/69ff2669eec265e25721dbc27cb00f6c381d0b41/tool/src/org/antlr/v4/codegen/target/Python3Target.java",
+        "right": "https://raw.githubusercontent.com/antlr/antlr4/99b2d6616ff03d3b0e4751880ff652dd6641c586/tool/src/org/antlr/v4/codegen/target/Python3Target.java"
+      }
+    }
+  }
+}

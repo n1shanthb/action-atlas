@@ -1,0 +1,26 @@
+{
+  "authentic_antlr": {
+    "both_intents_preserved": true,
+    "both_target_merges_clean": true,
+    "commit": "69ff2669eec265e25721dbc27cb00f6c381d0b41"
+  },
+  "authentic_restygwt": {
+    "commit": "867b917c43c32acbdcac55767e7f04334006c866",
+    "expected_callback_cases_matched": 4,
+    "merge_clean_byte_exact": true
+  },
+  "gate": "No evidence of a harmful authentic conflict, need for long context, or advantage over the stronger deterministic calibration comparator. No build recommendation.",
+  "model_calls": 0,
+  "synthetic": {
+    "n": 6,
+    "plan_only_no_typed_conflict_despite_global_conflict": 2,
+    "plan_only_no_typed_conflict_despite_unknown": 1,
+    "policy_adapter_exact": 6,
+    "truth_counts": {
+      "CLEAR": 3,
+      "CONFLICT": 2,
+      "UNKNOWN": 1
+    }
+  },
+  "unit_tests": "8 pass"
+}
