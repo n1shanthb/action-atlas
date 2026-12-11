@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Action Atlas — Semantic Action Dependency Compiler</title>
+  <style>
+    :root { --bg:#090d1a; --panel:#11182c; --card:#0d1324; --border:#233054; --text:#e6ecff; --muted:#8fa3cf; --accent:#5b8cff; --ok:#2dd4bf; --warn:#fbbf24; --bad:#f87171; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; }
+    header { padding: 10px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--panel); }
+    header h1 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 10px; }
+    .pill { padding: 3px 9px; border-radius: 999px; background: #192444; border: 1px solid var(--border); font-size: 11px; color: var(--muted); }
+    .tabs { display: flex; gap: 8px; }
+    .tab { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    main { flex: 1; display: grid; grid-template-columns: 440px 1fr; overflow: hidden; }
+    .left-pane { padding: 14px; overflow-y: auto; background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px; }
+    .right-pane { position: relative; display: flex; flex-direction: column; overflow: hidden; }
+    .toolbar { padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--panel); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .canvas-wrap { flex: 1; position: relative; overflow: hidden; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: var(--card); }
+    .card h3 { margin: 0 0 8px 0; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    select, input, textarea, button { background: #0a1020; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 12px; }
+    button.primary { background: var(--accent); border-color: var(--accent); cursor: pointer; font-weight: 600; color: #fff; }
+    button.ghost { background: #16203c; cursor: pointer; font-size: 11px; padding: 4px 8px; }
+    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+    .edge-item { padding: 8px; border-bottom: 1px solid var(--border); font-size: 12px; }
+    .badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-left: 4px; }
+    .confirmed { background: #0f3a36; color: var(--ok); }
+    .inferred { background: #1d2d57; color: #93c5fd; }
+    .uncertain { background: #3f2f12; color: var(--warn); }
+    .evidence-drawer { height: 210px; border-top: 1px solid var(--border); background: var(--panel); padding: 10px 14px; overflow-y: auto; }
+    #view-bench { display: none; padding: 20px; overflow-y: auto; grid-column: 1 / -1; }
+    #view-bench.active { display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    pre { white-space: pre-wrap; font-size: 11px; color: var(--muted); margin: 4px 0 0 0; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Action Atlas <span class="pill" id="hdr-metrics">Loading graph...</span></h1>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('main', this)">Workflow Synthesis &amp; Graph</button>
+    <button class="tab" onclick="switchTab('bench', this)">Benchmark Comparison</button>
+  </div>
+</header>
+<main>
+  <div id="view-main" style="display:contents">
+    <div class="left-pane">
+      <div class="card">
+        <h3>1. Natural-Language Workflow Synthesis (Primary)</h3>
+        <div class="preset-row">
+          <button class="ghost" onclick="setScenario('pr')">PR &rarr; Jira &rarr; Slack</button>
+          <button class="ghost" onclick="setScenario('incident')">Stripe Refund &rarr; PagerDuty &rarr; Twilio</button>
+          <button class="ghost" onclick="setScenario('slack')">Slack Create &rarr; Post &rarr; Verify</button>
+        </div>
+        <textarea id="goal-input" rows="3" style="width:100%">Find the pull request for branch feat/PROJ-42-fix, merge it, verify merge status, get transitions and transition Jira issue PROJ-42 to Done, and join #deployments to post a Slack message.</textarea>
+        <input id="known-inputs" style="width:100%;margin-top:6px" value="owner,repo,issue_key,project_id" placeholder="Comma-separated known inputs" />
+        <button class="primary" style="margin-top:8px;width:100%" onclick="runPlanner()">Synthesize Plan &amp; Verify in Sandbox</button>
+        <div id="plan-out" style="margin-top:10px;font-size:12px;"></div>
+      </div>
+
+      <div class="card">
+        <h3>2. Catalog Import &amp; Compilation Metrics</h3>
+        <div style="display:flex;gap:6px;margin-bottom:6px;">
+          <select id="catalog-select" style="flex:1"></select>
+          <button class="primary" onclick="loadCatalog('deterministic')">Import &amp; Compile</button>
+        </div>
+        <div id="compile-metrics" style="font-size:12px;color:var(--muted);line-height:1.5;"></div>
+        <details style="margin-top:6px;">
+          <summary style="font-size:11px;color:var(--muted);cursor:pointer;">Paste custom OpenAPI / MCP JSON</summary>
+          <textarea id="custom-json" rows="3" style="width:100%;margin-top:6px;" placeholder='{"tools":[...]} or {"openapi":"3.0.0",...}'></textarea>
+          <button style="margin-top:4px;width:100%" onclick="ingestCustom()">Compile Custom Spec</button>
+        </details>
+      </div>
+    </div>
+
+    <div class="right-pane">
+      <div class="toolbar">
+        <select id="view-mode" onchange="renderGraph()">
+          <option value="tools">Tool-Level Graph</option>
+          <option value="services">Service-Level Overview</option>
+        </select>
+        <select id="filter-toolkit" onchange="renderGraph()"><option value="">All Toolkits</option></select>
+        <select id="filter-type" onchange="renderGraph()"><option value="">All Edge Types</option></select>
+        <label style="font-size:12px;display:flex;align-items:center;gap:4px;"><input type="checkbox" id="only-connected" checked onchange="renderGraph()"> Connected only</label>
+        <span id="graph-stats" class="pill"></span>
+      </div>
+      <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+      <div class="evidence-drawer">
+        <h3 style="margin:0 0 6px 0;font-size:11px;color:var(--muted);text-transform:uppercase;">Dependency Evidence &amp; Uncertainty Inspector</h3>
+        <div id="edge-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-bench">
+    <h2>Full-Context Savant vs. Retrieval &amp; Baselines</h2>
+    <p style="color:var(--muted);font-size:13px;">Live measurements from <code>benchmark/action_atlas/runs</code> and <code>benchmark/action_atlas_v2/runs</code> (zero fabricated numbers).</p>
+    <table id="bench-table">
+      <thead><tr><th>Suite</th><th>Run ID</th><th>Status</th><th>Input Tokens</th><th>Reasoning / Out</th><th>Elapsed (s)</th><th>Recall</th><th>Cross-Toolkit</th><th>False Traps</th><th>Workflows</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</main>
+<script>
+let GRAPH = {nodes:[], edges:[], metadata:{}};
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  if (name === 'main') {
+    document.getElementById('view-main').style.display = 'contents';
+    document.getElementById('view-bench').classList.remove('active');
+    renderGraph();
+  } else {
+    document.getElementById('view-main').style.display = 'none';
+    document.getElementById('view-bench').classList.add('active');
+    loadBenchmarks();
+  }
+}
+
+function setScenario(key) {
+  const g = document.getElementById('goal-input');
+  const k = document.getElementById('known-inputs');
+  if (key === 'pr') {
+    g.value = 'Find the pull request for branch feat/PROJ-42-fix, merge it, verify merge status, get transitions and transition Jira issue PROJ-42 to Done, and join #deployments to post a Slack message.';
+    k.value = 'owner,repo,issue_key,project_id';
+  } else if (key === 'incident') {
+    g.value = 'List Stripe charges, refund a failed charge, verify the charge status, list PagerDuty services to create an incident, and send an SMS alert via Twilio.';
+    k.value = 'charge,service,To,From,Body';
+  } else {
+    g.value = 'Create a Slack channel, post an announcement message, update it with the returned ts, and verify via conversation history.';
+    k.value = 'name,text';
+  }
+}
+
+async function init() {
+  const cats = await (await fetch('/api/catalogs')).json();
+  const sel = document.getElementById('catalog-select');
+  cats.catalogs.forEach(c => { const o = document.createElement('option'); o.value = c.name; o.textContent = `${c.name} (${Math.round(c.bytes/1024)} KB)`; sel.appendChild(o); });
+  GRAPH = await (await fetch('/api/graph')).json();
+  populateFilters();
+  renderGraph();
+}
+
+function populateFilters() {
+  const tks = [...new Set(GRAPH.nodes.map(n => n.toolkit))].sort();
+  const types = [...new Set(GRAPH.edges.map(e => e.type))].sort();
+  document.getElementById('filter-toolkit').innerHTML = '<option value="">All Toolkits (' + tks.length + ')</option>' + tks.map(t => `<option>${t}</option>`).join('');
+  document.getElementById('filter-type').innerHTML = '<option value="">All Edge Types</option>' + types.map(t => `<option>${t}</option>`).join('');
+
+  const m = GRAPH.metadata || {};
+  const cov = m.compilation_coverage !== undefined ? ` | Coverage: ${(m.compilation_coverage*100).toFixed(1)}% (${m.compiled_connected_tools} connected)` : '';
+  document.getElementById('hdr-metrics').textContent = `${GRAPH.nodes.length} tools | ${GRAPH.edges.length} edges | ${m.cross_toolkit_edge_count||0} cross-platform${cov}`;
+  document.getElementById('graph-stats').textContent = `Compiler: ${m.compiler || 'unknown'}`;
+
+  const tu = m.total_usage || m.usage || {};
+  document.getElementById('compile-metrics').innerHTML = `
+    <div><b>Ingested Tools:</b> ${GRAPH.nodes.length} across ${tks.length} services</div>
+    <div><b>Compiled Edges:</b> ${GRAPH.edges.length} (${m.cross_toolkit_edge_count||0} cross-toolkit, ${m.uncertain_edge_count||0} uncertain)</div>
+    ${tu.input_tokens ? `<div><b>Tokens:</b> ${tu.input_tokens.toLocaleString()} in (${(tu.cached_tokens||0).toLocaleString()} cached), ${(tu.output_tokens||0).toLocaleString()} out | ${m.elapsed_s||'-'}s</div>` : ''}
+  `;
+}
+
+function renderGraph() {
+  const canvas = document.getElementById('canvas');
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width; canvas.height = rect.height;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const mode = document.getElementById('view-mode').value;
+  const ftk = document.getElementById('filter-toolkit').value;
+  const fty = document.getElementById('filter-type').value;
+  const onlyConn = document.getElementById('only-connected').checked;
+  const colors = { jira:'#38bdf8', github:'#a78bfa', slack:'#34d399', stripe:'#fbbf24', pagerduty:'#f87171', twilio:'#f472b6' };
+
+  let edges = GRAPH.edges.filter(e => (!fty || e.type === fty));
+  const nodeMap = Object.fromEntries(GRAPH.nodes.map(n => [n.id, n]));
+  if (ftk) edges = edges.filter(e => nodeMap[e.from]?.toolkit === ftk || nodeMap[e.to]?.toolkit === ftk);
+
+  if (mode === 'services') {
+    const tks = [...new Set(GRAPH.nodes.map(n => n.toolkit))].sort();
+    const cx = canvas.width / 2, cy = canvas.height / 2, rad = Math.min(cx, cy) - 70;
+    const spos = {};
+    tks.forEach((tk, i) => {
+      const a = (2 * Math.PI * i) / Math.max(1, tks.length);
+      spos[tk] = { x: cx + rad * Math.cos(a), y: cy + rad * Math.sin(a) };
+    });
+    const pairCounts = {};
+    edges.forEach(e => {
+      const s1 = nodeMap[e.from]?.toolkit, s2 = nodeMap[e.to]?.toolkit;
+      if (!s1 || !s2 || s1 === s2) return;
+      const k = `${s1}|${s2}`; pairCounts[k] = (pairCounts[k] || 0) + 1;
+    });
+    Object.entries(pairCounts).forEach(([k, cnt]) => {
+      const [s1, s2] = k.split('|');
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = Math.min(6, 1 + cnt);
+      ctx.beginPath(); ctx.moveTo(spos[s1].x, spos[s1].y); ctx.lineTo(spos[s2].x, spos[s2].y); ctx.stroke();
+    });
+    tks.forEach(tk => {
+      const p = spos[tk]; const cnt = GRAPH.nodes.filter(n => n.toolkit === tk).length;
+      ctx.fillStyle = colors[tk] || '#60a5fa';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 18, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = '#e6ecff'; ctx.font = 'bold 12px sans-serif';
+      ctx.fillText(`${tk} (${cnt})`, p.x - 24, p.y + 32);
+    });
+  } else {
+    const connIds = new Set(); edges.forEach(e => { connIds.add(e.from); connIds.add(e.to); });
+    let nodes = GRAPH.nodes.filter(n => (!ftk || n.toolkit === ftk || connIds.has(n.id)) && (!onlyConn || connIds.has(n.id)));
+    nodes = nodes.slice(0, 140);
+    const visIds = new Set(nodes.map(n => n.id));
+    const visEdges = edges.filter(e => visIds.has(e.from) && visIds.has(e.to));
+    const cx = canvas.width / 2, cy = canvas.height / 2, rad = Math.min(cx, cy) - 65;
+    const pos = {};
+    nodes.forEach((n, i) => {
+      const a = (2 * Math.PI * i) / Math.max(1, nodes.length);
+      pos[n.id] = { x: cx + rad * Math.cos(a), y: cy + rad * Math.sin(a) };
+    });
+    visEdges.forEach(e => {
+      const p1 = pos[e.from], p2 = pos[e.to];
+      ctx.strokeStyle = e.cross_toolkit ? '#fbbf24' : (e.certainty === 'uncertain' ? '#94a3b8' : '#3b82f6');
+      ctx.lineWidth = e.cross_toolkit ? 2 : 1;
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+    });
+    nodes.forEach(n => {
+      const p = pos[n.id];
+      ctx.fillStyle = colors[n.toolkit] || '#60a5fa';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '10px sans-serif';
+      ctx.fillText(n.id.slice(0, 26), p.x + 7, p.y + 3);
+    });
+  }
+
+  document.getElementById('edge-list').innerHTML = edges.slice(0, 80).map(e => `
+    <div class="edge-item">
+      <div><b>${e.from}</b> &rarr; <b>${e.to}</b> <span class="badge ${e.certainty}">${e.certainty}</span> ${e.cross_toolkit ? '<span class="badge uncertain">cross-platform</span>' : ''}</div>
+      <div style="color:var(--muted)">${e.type} | field: <code>${e.field || '-'}</code> ${e.transformation ? `| transform: <code>${e.transformation}</code>` : ''} ${e.condition ? `| cond: <i>${e.condition}</i>` : ''}</div>
+      <pre>${e.evidence || 'No documentation evidence cited'}</pre>
+    </div>
+  `).join('') || '<div style="color:var(--muted);font-size:12px;">No edges match filter.</div>';
+}
+
+async function loadCatalog(mode) {
+  const name = document.getElementById('catalog-select').value;
+  GRAPH = await (await fetch('/api/ingest', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ catalog_name: name, mode }) })).json();
+  populateFilters(); renderGraph();
+}
+
+async function ingestCustom() {
+  const payload = JSON.parse(document.getElementById('custom-json').value);
+  GRAPH = await (await fetch('/api/ingest', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ payload, mode:'deterministic' }) })).json();
+  populateFilters(); renderGraph();
+}
+
+async function runPlanner() {
+  const goal = document.getElementById('goal-input').value;
+  const known = {};
+  document.getElementById('known-inputs').value.split(',').map(s=>s.trim()).filter(Boolean).forEach(k => known[k] = 'provided');
+  const res = await (await fetch('/api/plan', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ goal, known_inputs: known }) })).json();
+  const p = res.plan, s = res.sandbox;
+  document.getElementById('plan-out').innerHTML = `
+    <div style="margin-bottom:6px;"><b>Sandbox:</b> <span style="color:${s.pass?'var(--ok)':'var(--bad)'}">${s.pass?'PASS':'BLOCKED'}</span> (${s.steps_executed}/${s.steps_total} steps) | <b>Prerequisites Added:</b> ${p.prerequisites_added.length}</div>
+    <div style="margin-bottom:6px;"><b>Missing Inputs:</b> ${p.missing_inputs.slice(0,6).map(m=>`<code>${m.tool}.${m.parameter}</code>`).join(', ') || 'None'}</div>
+    <ol style="padding-left:18px;margin:4px 0;">${s.trace.map(t=>`<li><code>${t.tool_id}</code> (${t.toolkit||'-'}) — <b>${t.status}</b> ${t.reason||''}</li>`).join('')}</ol>
+  `;
+}
+
+async function loadBenchmarks() {
+  const data = await (await fetch('/api/benchmarks')).json();
+  const tb = document.querySelector('#bench-table tbody');
+  tb.innerHTML = data.runs.map(r => `
+    <tr>
+      <td>${r.suite}</td><td>${r.run_id}</td><td>${r.status}</td>
+      <td>${r.input_tokens}</td><td>${r.reasoning_tokens} / ${r.output_tokens}</td><td>${r.elapsed_s}</td>
+      <td>${r.score.equiv_recall || r.score.positive_recall || '-'}</td>
+      <td>${r.score.cross_toolkit_recall || '-'}</td>
+      <td>${r.score.false_edge_traps_triggered ?? '-'}</td>
+      <td>${r.score.workflow_passes !== undefined ? `${r.score.workflow_passes}/${r.score.workflow_total}` : '-'}</td>
+    </tr>
+  `).join('');
+}
+
+init();
+</script>
+</body>
+</html>
