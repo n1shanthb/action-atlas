@@ -1,0 +1,40 @@
+--- red/pkg/migrations/op_set_check.go.orig	2026-12-11 13:15:46.003493650 +0000
++++ red/pkg/migrations/op_set_check.go	2026-12-11 13:15:46.021949301 +0000
+@@ -5,6 +5,7 @@
+ import (
+ 	"context"
+ 	"fmt"
++	"regexp"
+ 	"strings"
+ 
+ 	"github.com/lib/pq"
+@@ -110,9 +111,27 @@
+ // On migration start, however, the check is actually applied to the new (temporary)
+ // column.
+ // This function naively rewrites the check expression to apply to the new column.
++var sqlCheckTokenRe = regexp.MustCompile(`'(?:''|[^'])*'|"(?:""|[^"])*"|[A-Za-z_][A-Za-z0-9_$]*`)
++
+ func rewriteCheckExpression(check string, columns ...string) string {
++	targets := make(map[string]struct{}, len(columns))
+ 	for _, col := range columns {
+-		check = strings.ReplaceAll(check, col, TemporaryName(col))
++		targets[col] = struct{}{}
+ 	}
+-	return check
++	return sqlCheckTokenRe.ReplaceAllStringFunc(check, func(tok string) string {
++		if strings.HasPrefix(tok, "'") {
++			return tok
++		}
++		if strings.HasPrefix(tok, `"`) && strings.HasSuffix(tok, `"`) && len(tok) >= 2 {
++			unquoted := strings.ReplaceAll(tok[1:len(tok)-1], `""`, `"`)
++			if _, ok := targets[unquoted]; ok {
++				return pq.QuoteIdentifier(TemporaryName(unquoted))
++			}
++			return tok
++		}
++		if _, ok := targets[tok]; ok {
++			return TemporaryName(tok)
++		}
++		return tok
++	})
+ }
