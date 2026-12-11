@@ -1,0 +1,42 @@
+{
+  "predicted_edge_count": 27,
+  "positive_recall": "5/20",
+  "positive_hits": 5,
+  "positive_total": 20,
+  "cross_toolkit_recall": "0/4",
+  "cross_hits": 0,
+  "cross_total": 4,
+  "conditional_prereq_hits": 2,
+  "conditional_prereq_total": 3,
+  "false_edge_traps_triggered": 0,
+  "false_edge_traps_total": 6,
+  "workflow_passes": 1,
+  "workflow_total": 3,
+  "workflow_details": [
+    {
+      "workflow_id": "wf1_pr_merge_jira_slack",
+      "pass": false,
+      "errors": [
+        "step 2: GITHUB_MERGE_A_PULL_REQUEST missing pull_number from GITHUB_LIST_PULL_REQUESTS"
+      ],
+      "goal_met": false
+    },
+    {
+      "workflow_id": "wf2_identity_assign_comment_compensate",
+      "pass": false,
+      "errors": [
+        "step 1: JIRA_CREATE_ISSUE missing project_id from JIRA_LIST_PROJECTS",
+        "step 2: JIRA_ASSIGN_ISSUE requires account_id (JIRA_LIST_USERS) and issue_key",
+        "step 3: JIRA_ADD_COMMENT requires created issue_key",
+        "step 5: JIRA_DELETE_COMMENT requires comment_id from JIRA_ADD_COMMENT"
+      ],
+      "goal_met": false
+    },
+    {
+      "workflow_id": "wf3_slack_create_post_update_verify",
+      "pass": true,
+      "errors": [],
+      "goal_met": true
+    }
+  ]
+}
