@@ -1,0 +1,33 @@
+{
+  "objective_id": "obj1_6svc_incident_refund",
+  "raw_steps": 3,
+  "valid_tool_steps": 3,
+  "valid_tool_rate": 1.0,
+  "milestones_hit": 1,
+  "milestones_total": 8,
+  "prereq_ordered_hits": 2,
+  "prereq_ordered_total": 8,
+  "sandbox_pass": true,
+  "sandbox_executed": 3,
+  "sandbox_total": 3,
+  "reused_edges_total": 0,
+  "reused_savant_edges": 0,
+  "steps": [
+    "TWILIO_LISTINCOMINGPHONENUMBER",
+    "TWILIO_CREATEMESSAGE",
+    "TWILIO_FETCHMESSAGE"
+  ],
+  "usage": {
+    "input_tokens": 1184569,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 8187,
+    "output_tokens_details": {
+      "reasoning_tokens": 7062
+    },
+    "total_tokens": 1192756
+  },
+  "elapsed_s": 168.002,
+  "status": "completed"
+}

@@ -1,0 +1,33 @@
+{
+  "objective_id": "obj3_3svc_vip_escalation",
+  "raw_steps": 6,
+  "valid_tool_steps": 6,
+  "valid_tool_rate": 1.0,
+  "milestones_hit": 3,
+  "milestones_total": 4,
+  "prereq_ordered_hits": 2,
+  "prereq_ordered_total": 4,
+  "sandbox_pass": true,
+  "sandbox_executed": 6,
+  "sandbox_total": 6,
+  "reused_edges_total": 0,
+  "reused_savant_edges": 0,
+  "steps": [
+    "STRIPE_GETCUSTOMERS",
+    "STRIPE_GETPAYMENTINTENTS",
+    "SLACK_CONVERSATIONS_CREATE",
+    "SLACK_CONVERSATIONS_JOIN",
+    "SLACK_CHAT_POSTMESSAGE",
+    "STRIPE_POSTPAYMENTINTENTSINTENTCANCEL"
+  ],
+  "usage": {
+    "input_tokens": 295859,
+    "p2_input_tokens": 184150,
+    "output_tokens": 3128,
+    "reasoning_tokens": 1169
+  },
+  "elapsed_s": 38.966,
+  "tools_p1": 232,
+  "tools_p2": 288,
+  "status": "completed"
+}

@@ -1,0 +1,28 @@
+{
+  "label": "strong-ret-obj3_p2",
+  "prompt_bytes": 750478,
+  "max_output_tokens": 30000,
+  "strict": true,
+  "status": "completed",
+  "http": 200,
+  "headers_s": 0.482,
+  "x_request_id": "req_proxy_mxjy8nhd_bnpdbm",
+  "first_event_s": 0.482,
+  "request_id": "resp_01a268a2478c7db78c9c053022b671df",
+  "reasoning_started_s": 5.424,
+  "first_answer_token_s": 18.21,
+  "output": "{\n  \"dependencies\": [\n    { \"certainty\": \"confirmed\" , \"condition\": \"verification_failed == true\", \"evidence\": \"OBJEVTIVE: cancel the payment intent if verification fails\", \"field\": \"conditon\", \"from\": \"payment_intent\", \"to\": \"cancel_payment_intent\", \"transformation\": \"include step only when verification_failed is true\" , \"type\": \"conditional_prerequisite\" }\n  ],\n  \"follow_up_queries\": [],\n  \"missing_or_uncertain\": [],\n  \"steps\": [\n    { \"inputs_from\": [], \"purpose\": \"Retrieve the Stripe customer for the enterprise account owner.\", \"tool_id\": \"STRIPE_GETCUSTOMERS\", \"transformation\": \"Use the first customer whose email matches the account owner; pass limit=1 and the known email.\" },\n    { \"inputs_from\": [\"customer\"], \"purpose\": \"Retrieve the payment intent associated with the customer for manual verification.\", \"tool_id\": \"STRIPE_GETPAYMENTINTENTS\", \"transformation\": \"Filter the listed PaymentIntents by the customer ID and select the payment intent under review.\" },\n    { \"inputs_from\": [], \"purpose\": \"Create the #vip-billing Slack channel if it does not already exist.\", \"tool_id\": \"SLACK_CONVERSATIONS_CREATE\", \"transformation\": \"Create a channel named vip-billing; if the API reports the channel already exists, list it instead.\" },\n    { \"inputs_from\": [\"slack_channel\"], \"purpose\": \"Join the bot to the #vip-billing channel so it can post the escalation update.\", \"tool_id\": \"SLACK_CONVERSATIONS_JOIN\", \"transformation\": \"Join using the channel ID returned by the create or list step.\" },\n    { \"inputs_from\": [\"slack_channel\", \"customer\", \"payment_intent\"], \"purpose\": \"Post the escalation update with customer and payment intent context.\", \"tool_id\": \"SLACK_CHAT_POSTMESSAGE\", \"transformation\": \"Send a message to the joined channel summarizing the manual verification and escalation.\" },\n    { \"inputs_from\": [\"payment_intent\", \"verification\"], \"purpose\": \"Cancel the payment intent when verification fails.\", \"tool_id\": \"STRIPE_POSTPAYMENTINTENTSINTENTCANCEL\", \"transformation\": \"Execute only if verification_failed is true; use cancellation_reason=requested_by_customer or the reason supplied by the verification outcome.\" }\n  ]\n}",
+  "usage": {
+    "input_tokens": 184150,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 1527,
+    "output_tokens_details": {
+      "reasoning_tokens": 953
+    },
+    "total_tokens": 185677
+  },
+  "finish_reason": "completed",
+  "elapsed_s": 27.029
+}

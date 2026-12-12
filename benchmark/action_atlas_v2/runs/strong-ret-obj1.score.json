@@ -1,0 +1,43 @@
+{
+  "objective_id": "obj1_6svc_incident_refund",
+  "raw_steps": 18,
+  "valid_tool_steps": 16,
+  "valid_tool_rate": 0.889,
+  "milestones_hit": 6,
+  "milestones_total": 8,
+  "prereq_ordered_hits": 4,
+  "prereq_ordered_total": 8,
+  "sandbox_pass": true,
+  "sandbox_executed": 16,
+  "sandbox_total": 16,
+  "reused_edges_total": 13,
+  "reused_savant_edges": 13,
+  "steps": [
+    "STRIPE_GETCHARGES",
+    "STRIPE_GETCUSTOMERS",
+    "GITHUB_FIND_PULL_REQUESTS",
+    "PAGERDUTY_LISTSERVICES",
+    "PAGERDUTY_LISTONCALLS",
+    "PAGERDUTY_GETUSER",
+    "SLACK_USERS_LOOKUPBYEMAIL",
+    "SLACK_CONVERSATIONS_LIST",
+    "SLACK_CONVERSATIONS_JOIN",
+    "SLACK_CHAT_POSTMESSAGE",
+    "PAGERDUTY_CREATEINCIDENT",
+    "JIRA_LIST_PROJECTS",
+    "JIRA_CREATE_ISSUE",
+    "TWILIO_CREATEMESSAGE",
+    "STRIPE_POSTCHARGESCHARGEREFUND",
+    "STRIPE_GETCHARGESCHARGEREFUNDSREFUND"
+  ],
+  "usage": {
+    "input_tokens": 294993,
+    "p2_input_tokens": 183701,
+    "output_tokens": 9549,
+    "reasoning_tokens": 5230
+  },
+  "elapsed_s": 123.986,
+  "tools_p1": 333,
+  "tools_p2": 453,
+  "status": "completed"
+}

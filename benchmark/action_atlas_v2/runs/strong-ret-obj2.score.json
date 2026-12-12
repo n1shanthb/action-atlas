@@ -1,0 +1,41 @@
+{
+  "objective_id": "obj2_4svc_eng_incident",
+  "raw_steps": 14,
+  "valid_tool_steps": 14,
+  "valid_tool_rate": 1.0,
+  "milestones_hit": 4,
+  "milestones_total": 4,
+  "prereq_ordered_hits": 6,
+  "prereq_ordered_total": 6,
+  "sandbox_pass": true,
+  "sandbox_executed": 14,
+  "sandbox_total": 14,
+  "reused_edges_total": 0,
+  "reused_savant_edges": 0,
+  "steps": [
+    "PAGERDUTY_GETINCIDENT",
+    "PAGERDUTY_GETSERVICE",
+    "GITHUB_LIST_PULL_REQUESTS",
+    "GITHUB_GET_A_PULL_REQUEST",
+    "GITHUB_LIST_WORKFLOW_RUNS_FOR_A_REPOSITORY",
+    "GITHUB_GET_A_WORKFLOW_RUN",
+    "JIRA_LIST_PROJECTS",
+    "JIRA_CREATE_ISSUE",
+    "JIRA_GET_TRANSITIONS",
+    "JIRA_TRANSITION_ISSUE",
+    "SLACK_CONVERSATIONS_LIST",
+    "SLACK_CONVERSATIONS_JOIN",
+    "SLACK_CHAT_POSTMESSAGE",
+    "SLACK_CONVERSATIONS_HISTORY"
+  ],
+  "usage": {
+    "input_tokens": 285750,
+    "p2_input_tokens": 175708,
+    "output_tokens": 10602,
+    "reasoning_tokens": 4149
+  },
+  "elapsed_s": 181.693,
+  "tools_p1": 325,
+  "tools_p2": 533,
+  "status": "completed"
+}

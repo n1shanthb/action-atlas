@@ -1,0 +1,28 @@
+{
+  "label": "direct-full-obj1",
+  "prompt_bytes": 4872749,
+  "max_output_tokens": 30000,
+  "strict": true,
+  "status": "completed",
+  "http": 200,
+  "headers_s": 1.157,
+  "x_request_id": "req_proxy_mxjy4krd_q2f4ul",
+  "first_event_s": 1.157,
+  "request_id": "resp_01a2689f635178b483ba722957dc4a41",
+  "reasoning_started_s": 34.378,
+  "first_answer_token_s": 145.187,
+  "output": "{\n  \"dependencies\": [\n    {\n      \"certainty\": \"confirmed\",\n      \"condition\": \"Always present\",\n      \"evidence\": \"Every Twilio REST request is scoped to an Account SID; it is a required path parameter for all account-level resources.\",\n      \"field\": \"AccountSid\",\n      \"from\": \"objective\",\n      \"to\": \"twilio_account_context\",\n      \"transformation\": \"Use the authenticated Twilio account SID from configuration.\"\n   ,\n      \"type\": \"permission_state_prerequisite\"\n    },\n    {\n      \"certainty\": \"confirmed\",\n      \"condition\": \"Caller ID must be a Twilio number or verified caller ID owned by the account\",\n      \"evidence\": \"Twilio's Calls API requires From to be a Twilio phone number, client identifier, or SIP address authorized on the account.\",\n      \"field\": \"From\",\n      \"from\": \"objective\",\n      \"to\": \"twilio_from_number\",\n      \"transformation\": \"Select an SMS-capable inbound number, or use a verified caller ID.\"\n    ,\n      \"type\": \"permission_state_prerequisite\"\n    },\n    {\n      \"certainty\": \"uncertain\",\n      \"condition\": \"Only if the on-call engineer's number is not already a saved Twilio verified caller ID or a Twilio-owned number\",\n      \"evidence\": \"Twilio may reject an unverified From number; verification is account- and country-dependent.\",\n      \"field\": \"From\",\n      \"from\": \"objective\",\n      \"to\": \"twilio_caller_id_verification\",\n      \"transformation\": \"Verify the chosen From number through Twilio Console or API if Twilio rejects the send.\"\n    ,\n      \"type\": \"permission_state_prerequisite\"\n    },\n    {\n      \"certainty\": \"confirmed\",\n      \"condition\": \"Required only when creating a Message with media or when account requires a Messaging Service\",\n      \"evidence\": \"Twilio supports both direct From/To sends and Messaging Service sends; the catalog tool schema emphasizes To and AccountSid.\",\n      \"field\": \"MessagingServiceSid\",\n      \"from\": \"objective\",\n      \"to\": \"twilio_messaging_service\",\n      \"transformation\": \"If no From number is usable, create the SMS through a configured Messaging Service.\"\n    ,\n      \"type\": \"permission_state_prerequisite\"\n    }\n  ],\n  \"follow_up_queries\": [\n    \"Which Stripe charge ID corresponds to the customer's failed payment?\",\n    \"What is the on-call engineer's Slack email and Twilio SMS number?\",\n    \"Which GitHub repository and release tag contain the recent PRs tied to this deployment?\",\n    \"Is the #billing-incidents Slack channel private, and does the bot need to be invited?\",\n    \"Does the Twilio account allow sending to the on-call engineer's country and number?\"\n  ],\n  \"missing_or_uncertain\": [\n    \"Stripe failed charge is not identified by ID; STRIPE_GETCHARGESSEARCH may return multiple charges and needs a narrow query.\",\n    \"GitHub owner/repo is not provided; GITHUB_FIND_PULL_REQUESTS may return more results than the relevant release.\",\n    \"PagerDuty billing service name/ID and requester email are account-specific.\",\n    \"Jira cloud_id and target project are organization-specific.\",\n    \"Slack #billing-incidents channel ID must be resolved from SLACK_CONVERSATIONS_LIST; join may fail for private channels or missing bot access.\",\n    \"Twilio AccountSid, available SMS-capable From number, and the engineer's phone number are account-specific; TWILIO_CREATEMESSAGE catalog schema does not explicitly list From, so the send may require a Messaging Service or schema-supported From configuration.\",\n    \"The on-call engineer must have an email in PagerDuty for Slack lookup and an SMS-capable phone number in PagerDuty contact methods for Twilio escalation.\"\n  ],\n  \"steps\": [\n    {\n      \"inputs_from\": [\"twilio_account_context\"],\n      \"purpose\": \"List incoming phone numbers on the Twilio account to find an active SMS-capable number.\",\n      \"tool_id\": \"TWILIO_LISTINCOMINGPHONENUMBER\",\n      \"transformation\": \"Call with the configured AccountSid; keep numbers whose capabilities include sms.\"\n    },\n    {\n      \"inputs_from\": [\"primary_failed_charge\", \"twilio_from_number\"],\n      \"purpose\": \"Send the SMS escalation to the on-call engineer.\",\n      \"tool_id\": \"TWILIO_CREATEMESSAGE\",\n      \"transformation\": \"Set To to the engineer's phone number; set From to the selected Twilio number if supported; otherwise route through a Messaging Service.\"\n    },\n    {\n      \"inputs_from\": [\"twilio_message_sid\"],\n      \"purpose\": \"Verify the SMS delivery status.\",\n      \"tool_id\": \"TWILIO_FETCHMESSAGE\",\n      \"transformation\": \"Fetch the Message by SID and inspect status (queued/sent/delivered/failed/undelivered).\"\n    }\n  ]\n}",
+  "usage": {
+    "input_tokens": 1184569,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 8187,
+    "output_tokens_details": {
+      "reasoning_tokens": 7062
+    },
+    "total_tokens": 1192756
+  },
+  "finish_reason": "completed",
+  "elapsed_s": 168.002
+}

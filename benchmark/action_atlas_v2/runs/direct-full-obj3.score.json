@@ -1,0 +1,40 @@
+{
+  "objective_id": "obj3_3svc_vip_escalation",
+  "raw_steps": 10,
+  "valid_tool_steps": 10,
+  "valid_tool_rate": 1.0,
+  "milestones_hit": 4,
+  "milestones_total": 4,
+  "prereq_ordered_hits": 3,
+  "prereq_ordered_total": 4,
+  "sandbox_pass": true,
+  "sandbox_executed": 10,
+  "sandbox_total": 10,
+  "reused_edges_total": 0,
+  "reused_savant_edges": 0,
+  "steps": [
+    "STRIPE_GETCUSTOMERSCUSTOMER",
+    "STRIPE_GETPAYMENTINTENTSINTENT",
+    "SLACK_CONVERSATIONS_LIST",
+    "SLACK_CONVERSATIONS_CREATE",
+    "SLACK_CONVERSATIONS_JOIN",
+    "SLACK_CHAT_POSTMESSAGE",
+    "TWILIO_LISTINCOMINGPHONENUMBER",
+    "TWILIO_CREATEMESSAGE",
+    "TWILIO_FETCHMESSAGE",
+    "STRIPE_POSTPAYMENTINTENTSINTENTCANCEL"
+  ],
+  "usage": {
+    "input_tokens": 1184472,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 1953,
+    "output_tokens_details": {
+      "reasoning_tokens": 637
+    },
+    "total_tokens": 1186425
+  },
+  "elapsed_s": 47.632,
+  "status": "completed"
+}
