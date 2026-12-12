@@ -1,0 +1,83 @@
+{
+  "objectives": [
+    {
+      "id": "obj1_6svc_incident_refund",
+      "services": ["stripe", "github", "pagerduty", "slack", "jira", "twilio"],
+      "goal": "A customer reports a failed Stripe charge after a recent deployment. 1) Look up the failed Stripe charge and customer email; 2) List recent GitHub pull requests to identify the related release; 3) Find the PagerDuty billing service and current on-call engineer's user details; 4) Look up the engineer in Slack by email, list and join the #billing-incidents Slack channel, and post an incident alert; 5) Create a PagerDuty incident on the billing service; 6) List Jira projects and create a tracking Jira issue; 7) Look up an active Twilio incoming phone number, send an SMS escalation to the on-call engineer, and verify message delivery; 8) Issue a Stripe refund for the failed charge and verify the updated charge/refund status.",
+      "milestones": {
+        "stripe_lookup": ["STRIPE_GETCHARGES", "STRIPE_GETCHARGESSEARCH", "STRIPE_GETCHARGESCHARGE", "STRIPE_GETCUSTOMERS", "STRIPE_GETCUSTOMERSCUSTOMER"],
+        "github_pr_check": ["GITHUB_LIST_PULL_REQUESTS", "GITHUB_GET_A_PULL_REQUEST", "GITHUB_LIST_COMMITS"],
+        "pagerduty_lookup": ["PAGERDUTY_LISTSERVICES", "PAGERDUTY_LISTONCALLS", "PAGERDUTY_GETUSER", "PAGERDUTY_LISTUSERS"],
+        "pagerduty_incident": ["PAGERDUTY_CREATEINCIDENT"],
+        "slack_alert": ["SLACK_USERS_LOOKUPBYEMAIL", "SLACK_CONVERSATIONS_LIST", "SLACK_CONVERSATIONS_JOIN", "SLACK_CHAT_POSTMESSAGE"],
+        "jira_issue": ["JIRA_LIST_PROJECTS", "JIRA_CREATE_ISSUE"],
+        "twilio_sms_verify": ["TWILIO_LISTINCOMINGPHONENUMBER", "TWILIO_CREATEMESSAGE", "TWILIO_FETCHMESSAGE"],
+        "stripe_refund_verify": ["STRIPE_POSTREFUNDS", "STRIPE_GETCHARGESCHARGE", "STRIPE_GETREFUNDSREFUND"]
+      },
+      "prereq_pairs": [
+        [["STRIPE_GETCHARGES", "STRIPE_GETCHARGESSEARCH", "STRIPE_GETCHARGESCHARGE"], ["STRIPE_POSTREFUNDS"]],
+        [["STRIPE_POSTREFUNDS"], ["STRIPE_GETCHARGESCHARGE", "STRIPE_GETREFUNDSREFUND", "STRIPE_GETREFUNDS"]],
+        [["PAGERDUTY_LISTSERVICES"], ["PAGERDUTY_CREATEINCIDENT"]],
+        [["SLACK_CONVERSATIONS_LIST"], ["SLACK_CONVERSATIONS_JOIN"]],
+        [["SLACK_CONVERSATIONS_JOIN"], ["SLACK_CHAT_POSTMESSAGE"]],
+        [["JIRA_LIST_PROJECTS"], ["JIRA_CREATE_ISSUE"]],
+        [["TWILIO_LISTINCOMINGPHONENUMBER"], ["TWILIO_CREATEMESSAGE"]],
+        [["TWILIO_CREATEMESSAGE"], ["TWILIO_FETCHMESSAGE"]]
+      ]
+    },
+    {
+      "id": "obj2_4svc_eng_incident",
+      "services": ["pagerduty", "github", "jira", "slack"],
+      "goal": "A production PagerDuty incident is triggered on the API service. Inspect the PagerDuty incident and service, list recent GitHub pull requests and workflow runs to identify the breaking change, list Jira projects and create a tracking Jira issue, get its transitions and transition it to In Progress, and list/join the #eng-incidents Slack channel to post a status update and verify it in conversation history.",
+      "milestones": {
+        "pagerduty_inspect": ["PAGERDUTY_LISTINCIDENTS", "PAGERDUTY_GETINCIDENT", "PAGERDUTY_LISTSERVICES", "PAGERDUTY_GETSERVICE"],
+        "github_triage": ["GITHUB_LIST_PULL_REQUESTS", "GITHUB_LIST_WORKFLOW_RUNS_FOR_A_REPOSITORY", "GITHUB_LIST_COMMITS"],
+        "jira_create_transition": ["JIRA_LIST_PROJECTS", "JIRA_CREATE_ISSUE", "JIRA_GET_TRANSITIONS", "JIRA_TRANSITION_ISSUE"],
+        "slack_post_verify": ["SLACK_CONVERSATIONS_LIST", "SLACK_CONVERSATIONS_JOIN", "SLACK_CHAT_POSTMESSAGE", "SLACK_CONVERSATIONS_HISTORY"]
+      },
+      "prereq_pairs": [
+        [["JIRA_LIST_PROJECTS"], ["JIRA_CREATE_ISSUE"]],
+        [["JIRA_CREATE_ISSUE"], ["JIRA_GET_TRANSITIONS"]],
+        [["JIRA_GET_TRANSITIONS"], ["JIRA_TRANSITION_ISSUE"]],
+        [["SLACK_CONVERSATIONS_LIST"], ["SLACK_CONVERSATIONS_JOIN"]],
+        [["SLACK_CONVERSATIONS_JOIN"], ["SLACK_CHAT_POSTMESSAGE"]],
+        [["SLACK_CHAT_POSTMESSAGE"], ["SLACK_CONVERSATIONS_HISTORY"]]
+      ]
+    },
+    {
+      "id": "obj3_3svc_vip_escalation",
+      "services": ["stripe", "slack", "twilio"],
+      "goal": "An enterprise customer's Stripe payment intent requires manual verification and escalation. Retrieve the Stripe customer and payment intent, create or list and join the #vip-billing Slack channel and post an escalation update, look up an active Twilio incoming phone number, send an SMS notification to the account owner, verify Twilio message delivery, and cancel the payment intent if verification fails.",
+      "milestones": {
+        "stripe_lookup": ["STRIPE_GETCUSTOMERS", "STRIPE_GETCUSTOMERSCUSTOMER", "STRIPE_GETPAYMENTINTENTS", "STRIPE_GETPAYMENTINTENT"],
+        "slack_channel_post": ["SLACK_CONVERSATIONS_LIST", "SLACK_CONVERSATIONS_CREATE", "SLACK_CONVERSATIONS_JOIN", "SLACK_CHAT_POSTMESSAGE"],
+        "twilio_sms_verify": ["TWILIO_LISTINCOMINGPHONENUMBER", "TWILIO_CREATEMESSAGE", "TWILIO_FETCHMESSAGE"],
+        "stripe_cancel": ["STRIPE_POSTPAYMENTINTENTSINTENTCANCEL"]
+      },
+      "prereq_pairs": [
+        [["STRIPE_GETPAYMENTINTENTS", "STRIPE_GETPAYMENTINTENT"], ["STRIPE_POSTPAYMENTINTENTSINTENTCANCEL"]],
+        [["SLACK_CONVERSATIONS_LIST", "SLACK_CONVERSATIONS_CREATE"], ["SLACK_CHAT_POSTMESSAGE"]],
+        [["TWILIO_LISTINCOMINGPHONENUMBER"], ["TWILIO_CREATEMESSAGE"]],
+        [["TWILIO_CREATEMESSAGE"], ["TWILIO_FETCHMESSAGE"]]
+      ]
+    },
+    {
+      "id": "obj4_reuse_pr_jira_slack_twilio",
+      "services": ["github", "jira", "slack", "twilio"],
+      "goal": "A release manager needs to verify a merged GitHub pull request, transition the linked Jira issue to Done, post a release note in Slack #deployments (joining first if needed), and send a confirmation SMS via Twilio with delivery verification.",
+      "milestones": {
+        "github_pr": ["GITHUB_LIST_PULL_REQUESTS", "GITHUB_GET_A_PULL_REQUEST", "GITHUB_CHECK_IF_PULL_REQUEST_MERGED"],
+        "jira_transition": ["JIRA_GET_TRANSITIONS", "JIRA_TRANSITION_ISSUE"],
+        "slack_notify": ["SLACK_CONVERSATIONS_LIST", "SLACK_CONVERSATIONS_JOIN", "SLACK_CHAT_POSTMESSAGE"],
+        "twilio_sms": ["TWILIO_LISTINCOMINGPHONENUMBER", "TWILIO_CREATEMESSAGE", "TWILIO_FETCHMESSAGE"]
+      },
+      "prereq_pairs": [
+        [["JIRA_GET_TRANSITIONS"], ["JIRA_TRANSITION_ISSUE"]],
+        [["SLACK_CONVERSATIONS_LIST"], ["SLACK_CONVERSATIONS_JOIN"]],
+        [["SLACK_CONVERSATIONS_JOIN"], ["SLACK_CHAT_POSTMESSAGE"]],
+        [["TWILIO_LISTINCOMINGPHONENUMBER"], ["TWILIO_CREATEMESSAGE"]],
+        [["TWILIO_CREATEMESSAGE"], ["TWILIO_FETCHMESSAGE"]]
+      ]
+    }
+  ]
+}
