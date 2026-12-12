@@ -1,0 +1,28 @@
+{
+  "label": "heldout-hybrid-ret-01_b1",
+  "prompt_bytes": 23492,
+  "max_output_tokens": 30000,
+  "strict": true,
+  "status": "completed",
+  "http": 200,
+  "headers_s": 0.311,
+  "x_request_id": "req_proxy_mxjx7rue_24x1qt",
+  "first_event_s": 0.311,
+  "request_id": "resp_01a2688805d57afaa269ab91e1159464",
+  "reasoning_started_s": 0.547,
+  "first_answer_token_s": 23.585,
+  "output": "{\"targets\":[{\"target_id\":\"TWILIO_DELETEMESSAGE\",\"compatible_producers\":[{\"from\":\"TWILIO_CREATEMESSAGE\",\"type\":\"semantic_id_mapping\",\"field\":\"Sid\",\"transformation\":\"Output message SID from TWILIO_CREATEMESSAGE.sid\",\"certainty\":\"confirmed\",\"evidence\":\"TWILIO_CREATEMESSAGE outputs sid:string and account_sid:string on /Messages.json; TWILIO_DELETEMESSAGE requires Sid:string on /Messages/{Sid}.json.\"},{\"from\":\"TWILIO_CREATEMESSAGE\",\"type\":\"semantic_id_mapping\",\"field\":\"AccountSid\",\"transformation\":\"Output account SID from TWILIO_CREATEMESSAGE.account_sid\",\"certainty\":\"confirmed\",\"evidence\":\"TWILIO_CREATEMESSAGE requires AccountSid:string and outputs account_sid:string; TWILIO_DELETEMESSAGE requires AccountSid:string.\"},{\"from\":\"TWILIO_LISTACCOUNT\",\"type\":\"semantic_id_mapping\",\"field\":\"AccountSid\",\"transformation\":\"Account SID from TWILIO_LISTACCOUNT account collection entry sid\",\"certainty\":\"uncertain\",\"evidence\":\"TWILIO_LISTACCOUNT outputs accounts[].sid:any; no explicit CATALOG text maps accounts[].sid to the {AccountSid} path parameter.\"}],\"conditional_prerequisites\":[{\"from\":\"TWILIO_FETCHMESSAGE\",\"type\":\"state_transition\",\"field\":\"Sid\",\"condition\":\"Message must exist and be fetchable before deletion if existence is being checked\",\"certainty\":\"uncertain\",\"evidence\":\"TWILIO_DELETEMESSAGE description says 'Deletes a Message resource'; CATALOG does not document idempotency or missing-Sid behavior. TWILIO_FETCHMESSAGE requires the same AccountSid and Sid.\"}],\"verification_actions\":[{\"verifier_id\":\"TWILIO_FETCHMESSAGE\",\"field\":\"Sid\",\"certainty\":\"uncertain\",\"evidence\":\"TWILIO_FETCHMESSAGE fetches the specific Message at /Messages/{Sid}.json using the same AccountSid and Sid; after deletion it should fail if the resource is gone, but CATALOG does not document the error response.\"}],\"missing_evidence\":[\"No CATALOG tool lists Messages, so an existing Message Sid cannot be discovered except from TWILIO_CREATEMESSAGE.sid.\",\"The mapping from TWILIO_LISTACCOUNT accounts[].sid to the {AccountSid} path parameter is not explicitly documented.\",\"No documented delete idempotency, 404 behavior, or required Message status precondition.\"],\"no_dependency_reason\":\"\"},{\"target_id\":\"TWILIO_FETCHMESSAGE\",\"compatible_producers\":[{\"from\":\"TWILIO_CREATEMESSAGE\",\"type\":\"semantic_id_mapping\",\"field\":\"Sid\",\"transformation\":\"Output message SID from TWILIO_CREATEMESSAGE.sid\",\"certainty\":\"confirmed\",\"evidence\":\"TWILIO_CREATEMESSAGE outputs sid:string on /Messages.json; TWILIO_FETCHMESSAGE requires Sid:string on /Messages/{Sid}.json.\"},{\"from\":\"TWILIO_CREATEMESSAGE\",\"type\":\"semantic_id_mapping\",\"field\":\"AccountSid\",\"transformation\":\"Output account SID from TWILIO_CREATEMESSAGE.account_sid\",\"certainty\":\"confirmed\",\"evidence\":\"TWILIO_CREATEMESSAGE requires AccountSid:string and outputs account_sid:string; TWILIO_FETCHMESSAGE requires AccountSid:string.\"},{\"from\":\"TWILIO_LISTACCOUNT\",\"type\":\"semantic_id_mapping\",\"field\":\"AccountSid\",\"transformation\":\"Account SID from TWILIO_LISTACCOUNT account collection entry sid\",\"certainty\":\"uncertain\",\"evidence\":\"TWILIO_LISTACCOUNT outputs accounts[].sid:any; no explicit CATALOG text maps accounts[].sid to the {AccountSid} path parameter.\"}],\"conditional_prerequisites\":[{\"from\":\"TWILIO_CREATEMESSAGE\",\"type\":\"state_transition\",\"field\":\"Sid\",\"condition\":\"Message must have been created or otherwise exist for Sid to be fetchable\",\"certainty\":\"uncertain\",\"evidence\":\"TWILIO_FETCHMESSAGE description is 'Fetch a specific Message'; CATALOG does not document behavior for missing Sid. TWILIO_CREATEMESSAGE is the only CATALOG tool that outputs a Message sid.\"}],\"verification_actions\":[],\"missing_evidence\":[\"No CATALOG tool lists Messages, so an existing Message Sid cannot be discovered except from TWILIO_CREATEMESSAGE.sid.\",\"The mapping from TWILIO_LISTACCOUNT accounts[].sid to the {AccountSid} path parameter is not explicitly documented.\"],\"no_dependency_reason\":\"\"}]}",
+  "usage": {
+    "input_tokens": 6719,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 4276,
+    "output_tokens_details": {
+      "reasoning_tokens": 3234
+    },
+    "total_tokens": 10995
+  },
+  "finish_reason": "completed",
+  "elapsed_s": 29.438
+}

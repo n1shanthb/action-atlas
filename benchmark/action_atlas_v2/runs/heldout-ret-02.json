@@ -1,0 +1,10 @@
+{
+  "label": "heldout-ret-02",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 25817,
+    "output_tokens": 28162,
+    "reasoning_tokens": 19163
+  },
+  "elapsed_s": 224.787
+}

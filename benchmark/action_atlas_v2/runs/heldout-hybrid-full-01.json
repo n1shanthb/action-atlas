@@ -1,0 +1,39 @@
+{
+  "label": "heldout-hybrid-full-01",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 34334,
+    "cached_tokens": 0,
+    "cache_hit_rate": 0.0,
+    "output_tokens": 16572,
+    "reasoning_tokens": 9764
+  },
+  "elapsed_s": 122.929,
+  "metadata": {
+    "compiler": "hybrid_deterministic_plus_savant",
+    "run_id": "heldout-hybrid-full-01",
+    "deterministic_edge_count": 141,
+    "savant_edge_count": 51,
+    "total_usage": {
+      "input_tokens": 34334,
+      "cached_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "output_tokens": 16572,
+      "reasoning_tokens": 9764
+    },
+    "elapsed_s": 122.929,
+    "coverage_ledger": {
+      "tools_ingested": 93,
+      "tools_inspected": 93,
+      "targets_assigned": 93,
+      "tools_compiled": 37,
+      "tools_with_validated_dependencies": 22,
+      "tools_with_uncertain_relationships": 22,
+      "tools_not_yet_inspected": 0,
+      "edges_by_mechanism": {
+        "deterministic_schema": 141,
+        "savant_hybrid_refinement": 51
+      }
+    }
+  }
+}

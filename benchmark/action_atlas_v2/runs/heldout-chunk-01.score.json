@@ -1,0 +1,291 @@
+{
+  "predicted_edge_count": 100,
+  "structural_precision": 0.99,
+  "equiv_recall": "12/17",
+  "equiv_hits": 12,
+  "equiv_total": 17,
+  "cross_toolkit_recall": "1/2",
+  "cross_hits": 1,
+  "cross_total": 2,
+  "conditional_prereq_hits": 0,
+  "conditional_prereq_total": 0,
+  "false_edge_traps_triggered": 1,
+  "false_edge_traps_total": 4,
+  "workflow_passes": 2,
+  "workflow_total": 2,
+  "workflow_details": [
+    {
+      "workflow_id": "hwf1",
+      "pass": true,
+      "steps": [
+        "PAGERDUTY_LISTALERTGROUPINGSETTINGS",
+        "STRIPE_GETCHARGES",
+        "STRIPE_GETCHARGESCHARGE",
+        "PAGERDUTY_LISTINCIDENTS",
+        "PAGERDUTY_LISTSERVICES",
+        "PAGERDUTY_LISTESCALATIONPOLICIES",
+        "PAGERDUTY_LISTUSERS",
+        "PAGERDUTY_GETSERVICE",
+        "PAGERDUTY_POSTALERTGROUPINGSETTINGS",
+        "PAGERDUTY_CREATEINCIDENT",
+        "PAGERDUTY_GETALERTGROUPINGSETTING",
+        "PAGERDUTY_GETINCIDENT",
+        "PAGERDUTY_DELETEALERTGROUPINGSETTING"
+      ],
+      "prerequisites_added": 4,
+      "trace": [
+        {
+          "step": 1,
+          "tool_id": "PAGERDUTY_LISTALERTGROUPINGSETTINGS",
+          "toolkit": "pagerduty",
+          "status": "OK_SANDBOX",
+          "produced_fields": []
+        },
+        {
+          "step": 2,
+          "tool_id": "STRIPE_GETCHARGES",
+          "toolkit": "stripe",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "has_more",
+            "object",
+            "url"
+          ]
+        },
+        {
+          "step": 3,
+          "tool_id": "STRIPE_GETCHARGESCHARGE",
+          "toolkit": "stripe",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "amount",
+            "amount_captured",
+            "amount_refunded",
+            "application",
+            "application_fee",
+            "application_fee_amount",
+            "balance_transaction",
+            "billing_details"
+          ]
+        },
+        {
+          "step": 4,
+          "tool_id": "PAGERDUTY_LISTINCIDENTS",
+          "toolkit": "pagerduty",
+          "status": "OK_SANDBOX",
+          "produced_fields": []
+        },
+        {
+          "step": 5,
+          "tool_id": "PAGERDUTY_LISTSERVICES",
+          "toolkit": "pagerduty",
+          "status": "OK_SANDBOX",
+          "produced_fields": []
+        },
+        {
+          "step": 6,
+          "tool_id": "PAGERDUTY_LISTESCALATIONPOLICIES",
+          "toolkit": "pagerduty",
+          "status": "OK_SANDBOX",
+          "produced_fields": []
+        },
+        {
+          "step": 7,
+          "tool_id": "PAGERDUTY_LISTUSERS",
+          "toolkit": "pagerduty",
+          "status": "OK_SANDBOX",
+          "produced_fields": []
+        },
+        {
+          "step": 8,
+          "tool_id": "PAGERDUTY_GETSERVICE",
+          "toolkit": "pagerduty",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "service"
+          ]
+        },
+        {
+          "step": 9,
+          "tool_id": "PAGERDUTY_POSTALERTGROUPINGSETTINGS",
+          "toolkit": "pagerduty",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "alert_grouping_setting"
+          ]
+        },
+        {
+          "step": 10,
+          "tool_id": "PAGERDUTY_CREATEINCIDENT",
+          "toolkit": "pagerduty",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "incident"
+          ]
+        },
+        {
+          "step": 11,
+          "tool_id": "PAGERDUTY_GETALERTGROUPINGSETTING",
+          "toolkit": "pagerduty",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "alert_grouping_setting"
+          ]
+        },
+        {
+          "step": 12,
+          "tool_id": "PAGERDUTY_GETINCIDENT",
+          "toolkit": "pagerduty",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "incident"
+          ]
+        },
+        {
+          "step": 13,
+          "tool_id": "PAGERDUTY_DELETEALERTGROUPINGSETTING",
+          "toolkit": "pagerduty",
+          "status": "OK_SANDBOX",
+          "produced_fields": []
+        }
+      ]
+    },
+    {
+      "workflow_id": "hwf2",
+      "pass": true,
+      "steps": [
+        "STRIPE_GETCUSTOMERS",
+        "STRIPE_POSTCUSTOMERS",
+        "STRIPE_GETCUSTOMERSCUSTOMER",
+        "PAGERDUTY_LISTALERTGROUPINGSETTINGS",
+        "STRIPE_POSTINVOICES",
+        "STRIPE_POSTPAYMENTINTENTS",
+        "STRIPE_GETCHARGES",
+        "STRIPE_GETCHARGESCHARGE",
+        "STRIPE_POSTPAYMENTINTENTSINTENTCANCEL"
+      ],
+      "prerequisites_added": 1,
+      "trace": [
+        {
+          "step": 1,
+          "tool_id": "STRIPE_GETCUSTOMERS",
+          "toolkit": "stripe",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "has_more",
+            "object",
+            "url"
+          ]
+        },
+        {
+          "step": 2,
+          "tool_id": "STRIPE_POSTCUSTOMERS",
+          "toolkit": "stripe",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "address",
+            "balance",
+            "business_name",
+            "cash_balance",
+            "created",
+            "currency",
+            "customer_account",
+            "default_source"
+          ]
+        },
+        {
+          "step": 3,
+          "tool_id": "STRIPE_GETCUSTOMERSCUSTOMER",
+          "toolkit": "stripe",
+          "status": "OK_SANDBOX",
+          "produced_fields": []
+        },
+        {
+          "step": 4,
+          "tool_id": "PAGERDUTY_LISTALERTGROUPINGSETTINGS",
+          "toolkit": "pagerduty",
+          "status": "OK_SANDBOX",
+          "produced_fields": []
+        },
+        {
+          "step": 5,
+          "tool_id": "STRIPE_POSTINVOICES",
+          "toolkit": "stripe",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "account_country",
+            "account_name",
+            "account_tax_ids",
+            "amount_due",
+            "amount_overpaid",
+            "amount_paid",
+            "amount_paid_off_stripe",
+            "amount_remaining"
+          ]
+        },
+        {
+          "step": 6,
+          "tool_id": "STRIPE_POSTPAYMENTINTENTS",
+          "toolkit": "stripe",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "allowed_payment_method_types",
+            "amount",
+            "amount_capturable",
+            "amount_details",
+            "amount_received",
+            "application",
+            "application_fee_amount",
+            "automatic_payment_methods"
+          ]
+        },
+        {
+          "step": 7,
+          "tool_id": "STRIPE_GETCHARGES",
+          "toolkit": "stripe",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "has_more",
+            "object",
+            "url"
+          ]
+        },
+        {
+          "step": 8,
+          "tool_id": "STRIPE_GETCHARGESCHARGE",
+          "toolkit": "stripe",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "amount",
+            "amount_captured",
+            "amount_refunded",
+            "application",
+            "application_fee",
+            "application_fee_amount",
+            "balance_transaction",
+            "billing_details"
+          ]
+        },
+        {
+          "step": 9,
+          "tool_id": "STRIPE_POSTPAYMENTINTENTSINTENTCANCEL",
+          "toolkit": "stripe",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "allowed_payment_method_types",
+            "amount",
+            "amount_capturable",
+            "amount_details",
+            "amount_received",
+            "application",
+            "application_fee_amount",
+            "automatic_payment_methods"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "label": "heldout-chunk-01",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 77715,
+    "output_tokens": 28555,
+    "reasoning_tokens": 20456
+  },
+  "elapsed_s": 206.807
+}

@@ -1,0 +1,304 @@
+{
+  "predicted_edge_count": 141,
+  "structural_precision": 1.0,
+  "equiv_recall": "0/17",
+  "equiv_hits": 0,
+  "equiv_total": 17,
+  "cross_toolkit_recall": "0/2",
+  "cross_hits": 0,
+  "cross_total": 2,
+  "conditional_prereq_hits": 0,
+  "conditional_prereq_total": 0,
+  "false_edge_traps_triggered": 0,
+  "false_edge_traps_total": 4,
+  "workflow_passes": 1,
+  "workflow_total": 2,
+  "workflow_details": [
+    {
+      "workflow_id": "hwf1",
+      "pass": true,
+      "steps": [
+        "PAGERDUTY_LISTALERTGROUPINGSETTINGS",
+        "STRIPE_GETCHARGES",
+        "STRIPE_GETCHARGESCHARGE",
+        "PAGERDUTY_CREATEINCIDENT",
+        "PAGERDUTY_LISTINCIDENTS",
+        "PAGERDUTY_LISTSERVICES",
+        "PAGERDUTY_DELETEALERTGROUPINGSETTING",
+        "PAGERDUTY_GETALERTGROUPINGSETTING"
+      ],
+      "prerequisites_added": 0,
+      "trace": [
+        {
+          "step": 1,
+          "tool_id": "PAGERDUTY_LISTALERTGROUPINGSETTINGS",
+          "toolkit": "pagerduty",
+          "status": "OK_SANDBOX",
+          "produced_fields": []
+        },
+        {
+          "step": 2,
+          "tool_id": "STRIPE_GETCHARGES",
+          "toolkit": "stripe",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "has_more",
+            "object",
+            "url"
+          ]
+        },
+        {
+          "step": 3,
+          "tool_id": "STRIPE_GETCHARGESCHARGE",
+          "toolkit": "stripe",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "amount",
+            "amount_captured",
+            "amount_refunded",
+            "application",
+            "application_fee",
+            "application_fee_amount",
+            "balance_transaction",
+            "billing_details"
+          ]
+        },
+        {
+          "step": 4,
+          "tool_id": "PAGERDUTY_CREATEINCIDENT",
+          "toolkit": "pagerduty",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "incident"
+          ]
+        },
+        {
+          "step": 5,
+          "tool_id": "PAGERDUTY_LISTINCIDENTS",
+          "toolkit": "pagerduty",
+          "status": "OK_SANDBOX",
+          "produced_fields": []
+        },
+        {
+          "step": 6,
+          "tool_id": "PAGERDUTY_LISTSERVICES",
+          "toolkit": "pagerduty",
+          "status": "OK_SANDBOX",
+          "produced_fields": []
+        },
+        {
+          "step": 7,
+          "tool_id": "PAGERDUTY_DELETEALERTGROUPINGSETTING",
+          "toolkit": "pagerduty",
+          "status": "OK_SANDBOX",
+          "produced_fields": []
+        },
+        {
+          "step": 8,
+          "tool_id": "PAGERDUTY_GETALERTGROUPINGSETTING",
+          "toolkit": "pagerduty",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "alert_grouping_setting"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow_id": "hwf2",
+      "pass": false,
+      "steps": [
+        "STRIPE_POSTPAYMENTINTENTSINTENTCANCEL",
+        "STRIPE_POSTPAYMENTINTENTS",
+        "STRIPE_GETCUSTOMERSCUSTOMER",
+        "PAGERDUTY_LISTALERTGROUPINGSETTINGS",
+        "STRIPE_GETCHARGES",
+        "STRIPE_GETCHARGESCHARGE",
+        "STRIPE_GETACCOUNT",
+        "STRIPE_GETACCOUNTS",
+        "STRIPE_GETACCOUNTSACCOUNT",
+        "STRIPE_GETACCOUNTSACCOUNTPEOPLE",
+        "STRIPE_GETCUSTOMERS",
+        "STRIPE_POSTCUSTOMERS",
+        "STRIPE_POSTACCOUNTS",
+        "STRIPE_POSTACCOUNTSACCOUNT"
+      ],
+      "prerequisites_added": 6,
+      "trace": [
+        {
+          "step": 1,
+          "tool_id": "STRIPE_POSTPAYMENTINTENTSINTENTCANCEL",
+          "toolkit": "stripe",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "allowed_payment_method_types",
+            "amount",
+            "amount_capturable",
+            "amount_details",
+            "amount_received",
+            "application",
+            "application_fee_amount",
+            "automatic_payment_methods"
+          ]
+        },
+        {
+          "step": 2,
+          "tool_id": "STRIPE_POSTPAYMENTINTENTS",
+          "toolkit": "stripe",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "allowed_payment_method_types",
+            "amount",
+            "amount_capturable",
+            "amount_details",
+            "amount_received",
+            "application",
+            "application_fee_amount",
+            "automatic_payment_methods"
+          ]
+        },
+        {
+          "step": 3,
+          "tool_id": "STRIPE_GETCUSTOMERSCUSTOMER",
+          "toolkit": "stripe",
+          "status": "OK_SANDBOX",
+          "produced_fields": []
+        },
+        {
+          "step": 4,
+          "tool_id": "PAGERDUTY_LISTALERTGROUPINGSETTINGS",
+          "toolkit": "pagerduty",
+          "status": "OK_SANDBOX",
+          "produced_fields": []
+        },
+        {
+          "step": 5,
+          "tool_id": "STRIPE_GETCHARGES",
+          "toolkit": "stripe",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "has_more",
+            "object",
+            "url"
+          ]
+        },
+        {
+          "step": 6,
+          "tool_id": "STRIPE_GETCHARGESCHARGE",
+          "toolkit": "stripe",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "amount",
+            "amount_captured",
+            "amount_refunded",
+            "application",
+            "application_fee",
+            "application_fee_amount",
+            "balance_transaction",
+            "billing_details"
+          ]
+        },
+        {
+          "step": 7,
+          "tool_id": "STRIPE_GETACCOUNT",
+          "toolkit": "stripe",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "business_profile",
+            "business_type",
+            "capabilities",
+            "charges_enabled",
+            "company",
+            "controller",
+            "country",
+            "created"
+          ]
+        },
+        {
+          "step": 8,
+          "tool_id": "STRIPE_GETACCOUNTS",
+          "toolkit": "stripe",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "has_more",
+            "object",
+            "url"
+          ]
+        },
+        {
+          "step": 9,
+          "tool_id": "STRIPE_GETACCOUNTSACCOUNT",
+          "toolkit": "stripe",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "business_profile",
+            "business_type",
+            "capabilities",
+            "charges_enabled",
+            "company",
+            "controller",
+            "country",
+            "created"
+          ]
+        },
+        {
+          "step": 10,
+          "tool_id": "STRIPE_GETACCOUNTSACCOUNTPEOPLE",
+          "toolkit": "stripe",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "has_more",
+            "object",
+            "url"
+          ]
+        },
+        {
+          "step": 11,
+          "tool_id": "STRIPE_GETCUSTOMERS",
+          "toolkit": "stripe",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "has_more",
+            "object",
+            "url"
+          ]
+        },
+        {
+          "step": 12,
+          "tool_id": "STRIPE_POSTCUSTOMERS",
+          "toolkit": "stripe",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "address",
+            "balance",
+            "business_name",
+            "cash_balance",
+            "created",
+            "currency",
+            "customer_account",
+            "default_source"
+          ]
+        },
+        {
+          "step": 13,
+          "tool_id": "STRIPE_POSTACCOUNTS",
+          "toolkit": "stripe",
+          "status": "BLOCKED",
+          "reason": "requires STRIPE_POSTACCOUNTSESSIONS (data_dependency: documents)"
+        },
+        {
+          "step": 14,
+          "tool_id": "STRIPE_POSTACCOUNTSACCOUNT",
+          "toolkit": "stripe",
+          "status": "BLOCKED",
+          "reason": "requires STRIPE_POSTACCOUNTSESSIONS (data_dependency: documents)"
+        }
+      ]
+    }
+  ]
+}
