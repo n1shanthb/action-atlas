@@ -1,0 +1,459 @@
+{
+  "predicted_edge_count": 70,
+  "structural_precision": 0.986,
+  "equiv_recall": "7/35",
+  "equiv_hits": 7,
+  "equiv_total": 35,
+  "cross_toolkit_recall": "0/4",
+  "cross_hits": 0,
+  "cross_total": 4,
+  "conditional_prereq_hits": 2,
+  "conditional_prereq_total": 3,
+  "false_edge_traps_triggered": 1,
+  "false_edge_traps_total": 8,
+  "workflow_passes": 2,
+  "workflow_total": 3,
+  "workflow_details": [
+    {
+      "workflow_id": "wf1",
+      "pass": false,
+      "steps": [
+        "JIRA_GET_PROJECT_BY_KEY",
+        "JIRA_LIST_ISSUES",
+        "JIRA_LIST_ISSUES_BY_STATUS",
+        "GITHUB_LIST_PULL_REQUESTS",
+        "GITHUB_LIST_WORKFLOW_RUNS_FOR_A_REPOSITORY",
+        "GITHUB_CREATE_A_PULL_REQUEST",
+        "GITHUB_GET_A_PULL_REQUEST",
+        "GITHUB_APPROVE_WORKFLOW_RUN_FOR_FORK_PULL_REQUEST",
+        "GITHUB_MERGE_A_PULL_REQUEST",
+        "GITHUB_CHECK_IF_PULL_REQUEST_MERGED",
+        "GITHUB_CHECK_IF_PULL_REQUEST_HAS_BEEN_MERGED",
+        "JIRA_GET_TRANSITIONS",
+        "JIRA_TRANSITION_ISSUE"
+      ],
+      "prerequisites_added": 5,
+      "trace": [
+        {
+          "step": 1,
+          "tool_id": "JIRA_GET_PROJECT_BY_KEY",
+          "toolkit": "jira",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 2,
+          "tool_id": "JIRA_LIST_ISSUES",
+          "toolkit": "jira",
+          "status": "BLOCKED",
+          "reason": "requires JIRA_LIST_PROJECTS (data_dependency: project_id)"
+        },
+        {
+          "step": 3,
+          "tool_id": "JIRA_LIST_ISSUES_BY_STATUS",
+          "toolkit": "jira",
+          "status": "BLOCKED",
+          "reason": "requires JIRA_LIST_PROJECTS (data_dependency: project_id)"
+        },
+        {
+          "step": 4,
+          "tool_id": "GITHUB_LIST_PULL_REQUESTS",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 5,
+          "tool_id": "GITHUB_LIST_WORKFLOW_RUNS_FOR_A_REPOSITORY",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 6,
+          "tool_id": "GITHUB_CREATE_A_PULL_REQUEST",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 7,
+          "tool_id": "GITHUB_GET_A_PULL_REQUEST",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 8,
+          "tool_id": "GITHUB_APPROVE_WORKFLOW_RUN_FOR_FORK_PULL_REQUEST",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 9,
+          "tool_id": "GITHUB_MERGE_A_PULL_REQUEST",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 10,
+          "tool_id": "GITHUB_CHECK_IF_PULL_REQUEST_MERGED",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 11,
+          "tool_id": "GITHUB_CHECK_IF_PULL_REQUEST_HAS_BEEN_MERGED",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 12,
+          "tool_id": "JIRA_GET_TRANSITIONS",
+          "toolkit": "jira",
+          "status": "BLOCKED",
+          "reason": "requires JIRA_LIST_ISSUES (data_dependency: issue_key)"
+        },
+        {
+          "step": 13,
+          "tool_id": "JIRA_TRANSITION_ISSUE",
+          "toolkit": "jira",
+          "status": "BLOCKED",
+          "reason": "requires JIRA_LIST_ISSUES (data_dependency: issue_key); requires JIRA_GET_TRANSITIONS (data_dependency: transition_id)"
+        }
+      ]
+    },
+    {
+      "workflow_id": "wf2",
+      "pass": true,
+      "steps": [
+        "JIRA_ADD_COMMENT",
+        "JIRA_LIST_COMMENTS",
+        "JIRA_LIST_PROJECTS",
+        "JIRA_ASSIGN_ISSUE",
+        "GITHUB_LIST_REPOSITORY_ISSUES",
+        "GITHUB_CREATE_A_PULL_REQUEST",
+        "JIRA_LIST_ISSUES",
+        "GITHUB_CREATE_AN_ISSUE_COMMENT",
+        "GITHUB_LIST_ISSUE_COMMENTS",
+        "GITHUB_CHECK_IF_USER_CAN_BE_ASSIGNED_TO_ISSUE",
+        "GITHUB_ADD_ASSIGNEES_TO_AN_ISSUE"
+      ],
+      "prerequisites_added": 3,
+      "trace": [
+        {
+          "step": 1,
+          "tool_id": "JIRA_ADD_COMMENT",
+          "toolkit": "jira",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 2,
+          "tool_id": "JIRA_LIST_COMMENTS",
+          "toolkit": "jira",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 3,
+          "tool_id": "JIRA_LIST_PROJECTS",
+          "toolkit": "jira",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 4,
+          "tool_id": "JIRA_ASSIGN_ISSUE",
+          "toolkit": "jira",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 5,
+          "tool_id": "GITHUB_LIST_REPOSITORY_ISSUES",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 6,
+          "tool_id": "GITHUB_CREATE_A_PULL_REQUEST",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 7,
+          "tool_id": "JIRA_LIST_ISSUES",
+          "toolkit": "jira",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 8,
+          "tool_id": "GITHUB_CREATE_AN_ISSUE_COMMENT",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 9,
+          "tool_id": "GITHUB_LIST_ISSUE_COMMENTS",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 10,
+          "tool_id": "GITHUB_CHECK_IF_USER_CAN_BE_ASSIGNED_TO_ISSUE",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 11,
+          "tool_id": "GITHUB_ADD_ASSIGNEES_TO_AN_ISSUE",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow_id": "wf3",
+      "pass": true,
+      "steps": [
+        "SLACK_ADMIN_CONVERSATIONS_EKM_LISTORIGINALCONNECTEDCHANNELINFO",
+        "SLACK_CONVERSATIONS_HISTORY",
+        "SLACK_ADMIN_CONVERSATIONS_CREATE",
+        "SLACK_CHAT_POSTMESSAGE",
+        "SLACK_CONVERSATIONS_CREATE",
+        "SLACK_ADMIN_CONVERSATIONS_GETTEAMS",
+        "SLACK_ADMIN_CONVERSATIONS_SETCONVERSATIONPREFS",
+        "GITHUB_LIST_REPOSITORIES_FOR_THE_AUTHENTICATED_USER",
+        "GITHUB_GET_THE_AUTHENTICATED_USER",
+        "GITHUB_ADD_USERS_TO_CODESPACES_ACCESS_FOR_ORGANIZATION",
+        "GITHUB_CREATE_A_REPOSITORY_FOR_THE_AUTHENTICATED_USER",
+        "GITHUB_CREATE_A_CODESPACE_FOR_THE_AUTHENTICATED_USER"
+      ],
+      "prerequisites_added": 4,
+      "trace": [
+        {
+          "step": 1,
+          "tool_id": "SLACK_ADMIN_CONVERSATIONS_EKM_LISTORIGINALCONNECTEDCHANNELINFO",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "ok"
+          ]
+        },
+        {
+          "step": 2,
+          "tool_id": "SLACK_CONVERSATIONS_HISTORY",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "channel_actions_count",
+            "channel_actions_ts",
+            "has_more",
+            "messages",
+            "ok",
+            "pin_count"
+          ]
+        },
+        {
+          "step": 3,
+          "tool_id": "SLACK_ADMIN_CONVERSATIONS_CREATE",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "channel_id",
+            "ok"
+          ]
+        },
+        {
+          "step": 4,
+          "tool_id": "SLACK_CHAT_POSTMESSAGE",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "channel",
+            "message",
+            "ok",
+            "ts"
+          ]
+        },
+        {
+          "step": 5,
+          "tool_id": "SLACK_CONVERSATIONS_CREATE",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "channel",
+            "ok"
+          ]
+        },
+        {
+          "step": 6,
+          "tool_id": "SLACK_ADMIN_CONVERSATIONS_GETTEAMS",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "ok",
+            "response_metadata",
+            "team_ids"
+          ]
+        },
+        {
+          "step": 7,
+          "tool_id": "SLACK_ADMIN_CONVERSATIONS_SETCONVERSATIONPREFS",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "ok"
+          ]
+        },
+        {
+          "step": 8,
+          "tool_id": "GITHUB_LIST_REPOSITORIES_FOR_THE_AUTHENTICATED_USER",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 9,
+          "tool_id": "GITHUB_GET_THE_AUTHENTICATED_USER",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 10,
+          "tool_id": "GITHUB_ADD_USERS_TO_CODESPACES_ACCESS_FOR_ORGANIZATION",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 11,
+          "tool_id": "GITHUB_CREATE_A_REPOSITORY_FOR_THE_AUTHENTICATED_USER",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 12,
+          "tool_id": "GITHUB_CREATE_A_CODESPACE_FOR_THE_AUTHENTICATED_USER",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        }
+      ]
+    }
+  ]
+}

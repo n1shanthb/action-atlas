@@ -1,0 +1,508 @@
+{
+  "predicted_edge_count": 638,
+  "structural_precision": 1.0,
+  "equiv_recall": "5/35",
+  "equiv_hits": 5,
+  "equiv_total": 35,
+  "cross_toolkit_recall": "0/4",
+  "cross_hits": 0,
+  "cross_total": 4,
+  "conditional_prereq_hits": 1,
+  "conditional_prereq_total": 3,
+  "false_edge_traps_triggered": 0,
+  "false_edge_traps_total": 8,
+  "workflow_passes": 2,
+  "workflow_total": 3,
+  "workflow_details": [
+    {
+      "workflow_id": "wf1",
+      "pass": true,
+      "steps": [
+        "JIRA_GET_TRANSITIONS",
+        "GITHUB_CHECK_IF_PULL_REQUEST_MERGED",
+        "GITHUB_MERGE_A_PULL_REQUEST",
+        "JIRA_TRANSITION_ISSUE",
+        "GITHUB_CHECK_IF_PULL_REQUEST_HAS_BEEN_MERGED",
+        "GITHUB_GET_A_PULL_REQUEST",
+        "JIRA_GET_PROJECT_BY_KEY",
+        "GITHUB_APPROVE_WORKFLOW_RUN_FOR_FORK_PULL_REQUEST"
+      ],
+      "prerequisites_added": 0,
+      "trace": [
+        {
+          "step": 1,
+          "tool_id": "JIRA_GET_TRANSITIONS",
+          "toolkit": "jira",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 2,
+          "tool_id": "GITHUB_CHECK_IF_PULL_REQUEST_MERGED",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 3,
+          "tool_id": "GITHUB_MERGE_A_PULL_REQUEST",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 4,
+          "tool_id": "JIRA_TRANSITION_ISSUE",
+          "toolkit": "jira",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 5,
+          "tool_id": "GITHUB_CHECK_IF_PULL_REQUEST_HAS_BEEN_MERGED",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 6,
+          "tool_id": "GITHUB_GET_A_PULL_REQUEST",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 7,
+          "tool_id": "JIRA_GET_PROJECT_BY_KEY",
+          "toolkit": "jira",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 8,
+          "tool_id": "GITHUB_APPROVE_WORKFLOW_RUN_FOR_FORK_PULL_REQUEST",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow_id": "wf2",
+      "pass": true,
+      "steps": [
+        "GITHUB_ADD_ASSIGNEES_TO_AN_ISSUE",
+        "JIRA_LIST_ISSUES",
+        "GITHUB_CREATE_AN_ISSUE_COMMENT",
+        "JIRA_ADD_COMMENT",
+        "JIRA_LIST_COMMENTS",
+        "JIRA_LIST_PROJECTS",
+        "GITHUB_LIST_ISSUE_COMMENTS",
+        "JIRA_ASSIGN_ISSUE"
+      ],
+      "prerequisites_added": 0,
+      "trace": [
+        {
+          "step": 1,
+          "tool_id": "GITHUB_ADD_ASSIGNEES_TO_AN_ISSUE",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 2,
+          "tool_id": "JIRA_LIST_ISSUES",
+          "toolkit": "jira",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 3,
+          "tool_id": "GITHUB_CREATE_AN_ISSUE_COMMENT",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 4,
+          "tool_id": "JIRA_ADD_COMMENT",
+          "toolkit": "jira",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 5,
+          "tool_id": "JIRA_LIST_COMMENTS",
+          "toolkit": "jira",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 6,
+          "tool_id": "JIRA_LIST_PROJECTS",
+          "toolkit": "jira",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 7,
+          "tool_id": "GITHUB_LIST_ISSUE_COMMENTS",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 8,
+          "tool_id": "JIRA_ASSIGN_ISSUE",
+          "toolkit": "jira",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow_id": "wf3",
+      "pass": false,
+      "steps": [
+        "SLACK_ADMIN_CONVERSATIONS_EKM_LISTORIGINALCONNECTEDCHANNELINFO",
+        "SLACK_CONVERSATIONS_CREATE",
+        "GITHUB_CREATE_A_CODESPACE_FOR_THE_AUTHENTICATED_USER",
+        "SLACK_APPS_PERMISSIONS_INFO",
+        "SLACK_APPS_PERMISSIONS_SCOPES_LIST",
+        "SLACK_AUTH_TEST",
+        "SLACK_CONVERSATIONS_HISTORY",
+        "SLACK_ADMIN_CONVERSATIONS_CREATE",
+        "SLACK_CHAT_POSTMESSAGE",
+        "SLACK_ADMIN_CONVERSATIONS_GETTEAMS",
+        "SLACK_ADMIN_CONVERSATIONS_SETCONVERSATIONPREFS",
+        "SLACK_CHAT_DELETE",
+        "SLACK_CHAT_UPDATE",
+        "SLACK_CONVERSATIONS_INFO",
+        "SLACK_CONVERSATIONS_JOIN",
+        "SLACK_CHAT_GETPERMALINK",
+        "SLACK_CHAT_MEMESSAGE",
+        "SLACK_CHAT_SCHEDULEMESSAGE",
+        "SLACK_CONVERSATIONS_INVITE",
+        "SLACK_CONVERSATIONS_OPEN",
+        "SLACK_CONVERSATIONS_RENAME",
+        "SLACK_CONVERSATIONS_SETPURPOSE",
+        "SLACK_CONVERSATIONS_SETTOPIC",
+        "SLACK_CHAT_SCHEDULEDMESSAGES_LIST"
+      ],
+      "prerequisites_added": 16,
+      "trace": [
+        {
+          "step": 1,
+          "tool_id": "SLACK_ADMIN_CONVERSATIONS_EKM_LISTORIGINALCONNECTEDCHANNELINFO",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "ok"
+          ]
+        },
+        {
+          "step": 2,
+          "tool_id": "SLACK_CONVERSATIONS_CREATE",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "channel",
+            "ok"
+          ]
+        },
+        {
+          "step": 3,
+          "tool_id": "GITHUB_CREATE_A_CODESPACE_FOR_THE_AUTHENTICATED_USER",
+          "toolkit": "github",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "data",
+            "error",
+            "successful"
+          ]
+        },
+        {
+          "step": 4,
+          "tool_id": "SLACK_APPS_PERMISSIONS_INFO",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "info",
+            "ok"
+          ]
+        },
+        {
+          "step": 5,
+          "tool_id": "SLACK_APPS_PERMISSIONS_SCOPES_LIST",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "ok",
+            "scopes"
+          ]
+        },
+        {
+          "step": 6,
+          "tool_id": "SLACK_AUTH_TEST",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "bot_id",
+            "is_enterprise_install",
+            "ok",
+            "team",
+            "team_id",
+            "url",
+            "user",
+            "user_id"
+          ]
+        },
+        {
+          "step": 7,
+          "tool_id": "SLACK_CONVERSATIONS_HISTORY",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "channel_actions_count",
+            "channel_actions_ts",
+            "has_more",
+            "messages",
+            "ok",
+            "pin_count"
+          ]
+        },
+        {
+          "step": 8,
+          "tool_id": "SLACK_ADMIN_CONVERSATIONS_CREATE",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "channel_id",
+            "ok"
+          ]
+        },
+        {
+          "step": 9,
+          "tool_id": "SLACK_CHAT_POSTMESSAGE",
+          "toolkit": "slack",
+          "status": "BLOCKED",
+          "reason": "requires SLACK_CHAT_SCHEDULEMESSAGE (data_dependency: username)"
+        },
+        {
+          "step": 10,
+          "tool_id": "SLACK_ADMIN_CONVERSATIONS_GETTEAMS",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "ok",
+            "response_metadata",
+            "team_ids"
+          ]
+        },
+        {
+          "step": 11,
+          "tool_id": "SLACK_ADMIN_CONVERSATIONS_SETCONVERSATIONPREFS",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "ok"
+          ]
+        },
+        {
+          "step": 12,
+          "tool_id": "SLACK_CHAT_DELETE",
+          "toolkit": "slack",
+          "status": "BLOCKED",
+          "reason": "requires SLACK_CHAT_POSTMESSAGE (data_dependency: ts); requires SLACK_CHAT_UPDATE (data_dependency: ts); requires SLACK_CHAT_MEMESSAGE (data_dependency: ts)"
+        },
+        {
+          "step": 13,
+          "tool_id": "SLACK_CHAT_UPDATE",
+          "toolkit": "slack",
+          "status": "BLOCKED",
+          "reason": "requires SLACK_CHAT_DELETE (data_dependency: ts); requires SLACK_CHAT_POSTMESSAGE (data_dependency: ts); requires SLACK_CHAT_MEMESSAGE (data_dependency: ts)"
+        },
+        {
+          "step": 14,
+          "tool_id": "SLACK_CONVERSATIONS_INFO",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "channel",
+            "ok"
+          ]
+        },
+        {
+          "step": 15,
+          "tool_id": "SLACK_CONVERSATIONS_JOIN",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "channel",
+            "ok",
+            "response_metadata",
+            "warning"
+          ]
+        },
+        {
+          "step": 16,
+          "tool_id": "SLACK_CHAT_GETPERMALINK",
+          "toolkit": "slack",
+          "status": "BLOCKED",
+          "reason": "requires SLACK_CHAT_POSTEPHEMERAL (data_dependency: message_ts)"
+        },
+        {
+          "step": 17,
+          "tool_id": "SLACK_CHAT_MEMESSAGE",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "channel",
+            "ok",
+            "ts"
+          ]
+        },
+        {
+          "step": 18,
+          "tool_id": "SLACK_CHAT_SCHEDULEMESSAGE",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "channel",
+            "message",
+            "ok",
+            "post_at",
+            "scheduled_message_id"
+          ]
+        },
+        {
+          "step": 19,
+          "tool_id": "SLACK_CONVERSATIONS_INVITE",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "channel",
+            "ok"
+          ]
+        },
+        {
+          "step": 20,
+          "tool_id": "SLACK_CONVERSATIONS_OPEN",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "already_open",
+            "channel",
+            "no_op",
+            "ok"
+          ]
+        },
+        {
+          "step": 21,
+          "tool_id": "SLACK_CONVERSATIONS_RENAME",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "channel",
+            "ok"
+          ]
+        },
+        {
+          "step": 22,
+          "tool_id": "SLACK_CONVERSATIONS_SETPURPOSE",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "channel",
+            "ok"
+          ]
+        },
+        {
+          "step": 23,
+          "tool_id": "SLACK_CONVERSATIONS_SETTOPIC",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "channel",
+            "ok"
+          ]
+        },
+        {
+          "step": 24,
+          "tool_id": "SLACK_CHAT_SCHEDULEDMESSAGES_LIST",
+          "toolkit": "slack",
+          "status": "OK_SANDBOX",
+          "produced_fields": [
+            "ok",
+            "response_metadata",
+            "scheduled_messages"
+          ]
+        }
+      ]
+    }
+  ]
+}

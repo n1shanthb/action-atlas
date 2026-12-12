@@ -1,0 +1,28 @@
+{
+  "label": "jgs-hybrid-01_b2",
+  "prompt_bytes": 120566,
+  "max_output_tokens": 30000,
+  "strict": true,
+  "status": "completed",
+  "http": 200,
+  "headers_s": 0.775,
+  "x_request_id": "req_proxy_mxj9qjo7_396qi4",
+  "first_event_s": 0.775,
+  "request_id": "resp_01a2662e4c0971c2a4614b8772087796",
+  "reasoning_started_s": 1.391,
+  "first_answer_token_s": 68.449,
+  "output": "{\"targets\":[{\"target_id\":\"SLACK_CHAT_UPDATE\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"standalone: no upstream tool in CATALOG is needed to call it; channel and ts identify an existing message.\"}]}",
+  "usage": {
+    "input_tokens": 37645,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 6127,
+    "output_tokens_details": {
+      "reasoning_tokens": 6052
+    },
+    "total_tokens": 43772
+  },
+  "finish_reason": "completed",
+  "elapsed_s": 68.918
+}

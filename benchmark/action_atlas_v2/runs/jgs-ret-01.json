@@ -1,0 +1,10 @@
+{
+  "label": "jgs-ret-01",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 23986,
+    "output_tokens": 23922,
+    "reasoning_tokens": 14701
+  },
+  "elapsed_s": 167.701
+}

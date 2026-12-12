@@ -1,0 +1,28 @@
+{
+  "label": "full2376-focused-01_intra_prereqs",
+  "prompt_bytes": 1243020,
+  "max_output_tokens": 30000,
+  "strict": true,
+  "status": "completed",
+  "http": 200,
+  "headers_s": 0.715,
+  "x_request_id": "req_proxy_mxj7dp8d_y1wvg6",
+  "first_event_s": 0.716,
+  "request_id": "resp_01a265f1e58d798cb238c5f1eb3dde7b",
+  "reasoning_started_s": 14.256,
+  "first_answer_token_s": 279.646,
+  "output": "{\n  \"edges\": [\n    {\n      \"certainty\": \"inferred\",\n      \"condition\": \"receiver must have an active inbound transfer in a cancelable state\",\n      \"evidence\": \"PAGERDUTY_CREATESERVICEINTEGRATION req includes id:string (service path) and its description says it creates an integration belonging to a Service; PAGERDUTY_CREATESERVICE creates a service.\",\n      \"field\": \"id\",\n      \"from\": \"PAGERDUTY_CREATESERVICE\",\n      \"to\": \"PAGERDUTY_CREATESERVICEINTEGRATION\"\n   ,\n      \"transformation\": \"service id -> service path id\"\n    , \"type\": \"data_dependency\" },\n    {\n      \"certainty\": \"inferred\",\n      \"condition\": \"incident must exist\",\n      \"evidence\": \"PAGERDUTY_CREATEINCIDENTNOTE req includes id:string (incident path); PAGERDUTY_CREATEINCIDENT creates an incident.\",\n      \"field\": \"id\",\n      \"from\": \"PAGERDUTY_CREATEINCIDENT\",\n      \"to\": \"PAGERDUTY_CREATEINCIDENTNOTE\"\n    , \"transformation\": \"incident id -> incident path id\"\n    , \"type\": \"data_dependency\" },\n    {\n      \"certainty\": \"inferred\",\n      \"condition\": \"incident must exist\",\n      \"evidence\": \"PAGERDUTY_UPDATEINCIDENT req includes id:string; PAGERDUTY_CREATEINCIDENT creates an incident.\",\n      \"field\": \"id\",\n      \"from\": \"PAGERDUTY_CREATEINCIDENT\",\n      \"to\": \"PAGERDUTY_UPDATEINCIDENT\"\n    , \"transformation\": \"incident id -> incident path id\"\n    , \"type\": \"data_dependency\" },\n    {\n      \"certainty\": \"inferred\",\n      \"condition\": \"schedule must exist\",\n      \"evidence\": \"PAGERDUTY_CREATESCHEDULEOVERRIDE req includes id:string (schedule path); PAGERDUTY_CREATESCHEDULE creates a schedule.\",\n      \"field\": \"id\",\n      \"from\": \"PAGERDUTY_CREATESCHEDULE\",\n      \"to\": \"PAGERDUTY_CREATESCHEDULEOVERRIDE\"\n    , \"transformation\": \"schedule id -> schedule path id\"\n    , \"type\": \"data_dependency\" },\n    {\n      \"certainty\": \"inferred\",\n      \"condition\": \"incident workflow must exist\",\n      \"evidence\": \"PAGERDUTY_CREATEINCIDENTWORKFLOWINSTANCE req includes id:string (workflow path); PAGERDUTY_CREATEINCIDENTWORKFLOW creates an incident workflow.\",\n      \"field\": \"id\",\n      \"from\": \"PAGERDUTY_CREATEINCIDENTWORKFLOW\",\n      \"to\": \"PAGERDUTY_CREATEINCIDENTWORKFLOWINSTANCE\"\n    , \"transformation\": \"workflow id -> workflow path id\"\n    , \"type\": \"data_dependency\" }\n  ],\n  \"notes\": [\n    \"All producer->consumer links are within one toolkit and use exact CATALOG tool IDs.\",\n    \"Where the producer output is schema-typed (for example Slack channel_id), certainty is explicit; where only data:any is documented, certainty is inferred or uncertain.\"\n  ]\n}",
+  "usage": {
+    "input_tokens": 374546,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 20216,
+    "output_tokens_details": {
+      "reasoning_tokens": 19442
+    },
+    "total_tokens": 394762
+  },
+  "finish_reason": "completed",
+  "elapsed_s": 295.384
+}

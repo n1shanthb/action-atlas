@@ -1,0 +1,33 @@
+{
+  "label": "jgs-chunk-01",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 83924,
+    "cached_tokens": 0,
+    "output_tokens": 64618,
+    "reasoning_tokens": 43750
+  },
+  "elapsed_s": 972.735,
+  "metadata": {
+    "compiler": "chunk_plus_global_linker",
+    "total_usage": {
+      "input_tokens": 83924,
+      "cached_tokens": 0,
+      "output_tokens": 64618,
+      "reasoning_tokens": 43750
+    },
+    "elapsed_s": 972.735,
+    "coverage_ledger": {
+      "tools_ingested": 284,
+      "tools_inspected": 284,
+      "tools_compiled": 190,
+      "tools_with_validated_dependencies": 122,
+      "tools_with_uncertain_relationships": 108,
+      "tools_not_yet_inspected": 0,
+      "edges_by_mechanism": {
+        "savant_chunk": 147,
+        "savant_global_linker": 44
+      }
+    }
+  }
+}

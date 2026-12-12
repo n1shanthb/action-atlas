@@ -1,0 +1,47 @@
+{
+  "label": "jgs-focused-01",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 110320,
+    "cached_tokens": 0,
+    "cache_hit_rate": 0.0,
+    "output_tokens": 50351,
+    "reasoning_tokens": 34778
+  },
+  "elapsed_s": 511.574,
+  "passes": [
+    {
+      "pass": "intra_prereqs",
+      "status": "completed",
+      "finish_reason": "completed",
+      "input_tokens": 36772,
+      "cached_tokens": 0,
+      "output_tokens": 22181,
+      "reasoning_tokens": 15703,
+      "elapsed_s": 172.903,
+      "raw_edges": 55
+    },
+    {
+      "pass": "cross_platform",
+      "status": "completed",
+      "finish_reason": "completed",
+      "input_tokens": 36778,
+      "cached_tokens": 0,
+      "output_tokens": 14418,
+      "reasoning_tokens": 9720,
+      "elapsed_s": 259.787,
+      "raw_edges": 31
+    },
+    {
+      "pass": "verify_recover",
+      "status": "completed",
+      "finish_reason": "completed",
+      "input_tokens": 36770,
+      "cached_tokens": 0,
+      "output_tokens": 13752,
+      "reasoning_tokens": 9355,
+      "elapsed_s": 78.884,
+      "raw_edges": 45
+    }
+  ]
+}

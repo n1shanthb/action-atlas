@@ -1,0 +1,73 @@
+{
+  "label": "jgs-tgt-full-01",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 110969,
+    "cached_tokens": 0,
+    "cache_hit_rate": 0.0,
+    "output_tokens": 19731,
+    "reasoning_tokens": 11897
+  },
+  "elapsed_s": 184.233,
+  "metadata": {
+    "compiler": "savant_targeted",
+    "run_id": "jgs-tgt-full-01",
+    "batches": [
+      {
+        "batch": "jgs-tgt-full-01_b0",
+        "targets_requested": 12,
+        "targets_returned": 12,
+        "status": "completed",
+        "finish_reason": "completed",
+        "input_tokens": 37034,
+        "cached_tokens": 0,
+        "output_tokens": 9665,
+        "reasoning_tokens": 3254,
+        "elapsed_s": 81.461
+      },
+      {
+        "batch": "jgs-tgt-full-01_b1",
+        "targets_requested": 12,
+        "targets_returned": 12,
+        "status": "completed",
+        "finish_reason": "completed",
+        "input_tokens": 37005,
+        "cached_tokens": 0,
+        "output_tokens": 5558,
+        "reasoning_tokens": 4667,
+        "elapsed_s": 52.486
+      },
+      {
+        "batch": "jgs-tgt-full-01_b2",
+        "targets_requested": 4,
+        "targets_returned": 4,
+        "status": "completed",
+        "finish_reason": "completed",
+        "input_tokens": 36930,
+        "cached_tokens": 0,
+        "output_tokens": 4508,
+        "reasoning_tokens": 3976,
+        "elapsed_s": 50.286
+      }
+    ],
+    "total_usage": {
+      "input_tokens": 110969,
+      "cached_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "output_tokens": 19731,
+      "reasoning_tokens": 11897
+    },
+    "elapsed_s": 184.233,
+    "coverage_ledger": {
+      "tools_ingested": 284,
+      "tools_inspected": 27,
+      "tools_compiled": 29,
+      "tools_with_validated_dependencies": 0,
+      "tools_with_uncertain_relationships": 29,
+      "tools_not_yet_inspected": 257,
+      "edges_by_mechanism": {
+        "savant_targeted": 59
+      }
+    }
+  }
+}

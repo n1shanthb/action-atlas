@@ -1,0 +1,40 @@
+{
+  "label": "jgs-hybrid-ret-01",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 42821,
+    "cached_tokens": 0,
+    "cache_hit_rate": 0.0,
+    "output_tokens": 36037,
+    "reasoning_tokens": 22780
+  },
+  "elapsed_s": 309.643,
+  "metadata": {
+    "compiler": "hybrid_deterministic_plus_retrieval",
+    "run_id": "jgs-hybrid-ret-01",
+    "retrieved_tools": 99,
+    "deterministic_edge_count": 638,
+    "savant_edge_count": 111,
+    "total_usage": {
+      "input_tokens": 42821,
+      "cached_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "output_tokens": 36037,
+      "reasoning_tokens": 22780
+    },
+    "elapsed_s": 309.643,
+    "coverage_ledger": {
+      "tools_ingested": 284,
+      "tools_inspected": 159,
+      "targets_assigned": 99,
+      "tools_compiled": 125,
+      "tools_with_validated_dependencies": 89,
+      "tools_with_uncertain_relationships": 45,
+      "tools_not_yet_inspected": 125,
+      "edges_by_mechanism": {
+        "deterministic_schema": 638,
+        "savant_hybrid_retrieval": 111
+      }
+    }
+  }
+}

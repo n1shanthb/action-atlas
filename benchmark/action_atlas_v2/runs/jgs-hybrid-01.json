@@ -1,0 +1,38 @@
+{
+  "label": "jgs-hybrid-01",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 112974,
+    "cached_tokens": 37376,
+    "cache_hit_rate": 0.331,
+    "output_tokens": 52039,
+    "reasoning_tokens": 34826
+  },
+  "elapsed_s": 885.09,
+  "metadata": {
+    "compiler": "hybrid_deterministic_plus_savant",
+    "run_id": "jgs-hybrid-01",
+    "deterministic_edge_count": 638,
+    "savant_edge_count": 122,
+    "total_usage": {
+      "input_tokens": 112974,
+      "cached_tokens": 37376,
+      "cache_hit_rate": 0.331,
+      "output_tokens": 52039,
+      "reasoning_tokens": 34826
+    },
+    "elapsed_s": 885.09,
+    "coverage_ledger": {
+      "tools_ingested": 284,
+      "tools_inspected": 284,
+      "tools_compiled": 130,
+      "tools_with_validated_dependencies": 109,
+      "tools_with_uncertain_relationships": 45,
+      "tools_not_yet_inspected": 0,
+      "edges_by_mechanism": {
+        "deterministic_schema": 638,
+        "savant_hybrid_refinement": 122
+      }
+    }
+  }
+}

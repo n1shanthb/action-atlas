@@ -1,0 +1,28 @@
+{
+  "label": "full2376-focused-01_verify_recover",
+  "prompt_bytes": 1242980,
+  "max_output_tokens": 30000,
+  "strict": true,
+  "status": "completed",
+  "http": 200,
+  "headers_s": 3.93,
+  "x_request_id": "req_proxy_mxj7ny75_vcac6t",
+  "first_event_s": 3.93,
+  "request_id": "resp_01a265f93bb37dd8a7fbb0a539c8542d",
+  "reasoning_started_s": 13.378,
+  "first_answer_token_s": 232.647,
+  "output": "{\"edges\":[{\"certainty\":\"inferred\",\"condition\":\"\" ,\"evidence\":\"JIRA_ADD_COMMENT requires issue_key and body and is mut=true; JIRA_LIST_COMMENTS requires issue_key and lists comments on an issue.\",\"field\":\"\" ,\"from\":\"JIRA_ADD_COMMENT\",\"to\":\"JIRA_LIST_COMMENTS\",\"transformation\":\"\" ,\"type\":\"verification\"}] ,\"notes\":[]}",
+  "usage": {
+    "input_tokens": 374544,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 14529,
+    "output_tokens_details": {
+      "reasoning_tokens": 14428
+    },
+    "total_tokens": 389073
+  },
+  "finish_reason": "completed",
+  "elapsed_s": 233.934
+}

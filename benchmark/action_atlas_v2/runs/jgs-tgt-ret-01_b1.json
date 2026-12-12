@@ -1,0 +1,29 @@
+{
+  "label": "jgs-tgt-ret-01_b1",
+  "prompt_bytes": 43830,
+  "max_output_tokens": 30000,
+  "strict": true,
+  "status": "completed",
+  "http": 200,
+  "headers_s": 0.295,
+  "x_request_id": "req_proxy_mxj9betd_kwch0x",
+  "first_event_s": 0.295,
+  "request_id": "resp_01a2662384dc77eda9591ed41c7233e4",
+  "reasoning_started_s": 0.645,
+  "first_reasoning_token_s": 0.658,
+  "first_answer_token_s": 197.843,
+  "output": "{\"targets\":[{\"target_id\":\"JIRA_DELETE_COMMENT\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone mutation: CATALOG requires only cloud_id:string and comment_id:string; no upstream tool output is required by the signature.\"},{\"target_id\":\"JIRA_GET_ISSUE\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone read: CATALOG requires only cloud_id:string and issue_key:string; no upstream tool output is required by the signature.\"},{\"target_id\":\"JIRA_GET_PROJECT_BY_KEY\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone read: CATALOG requires only cloud_id:string and project_key:string; no upstream tool output is required by the signature.\"},{\"target_id\":\"JIRA_GET_TRANSITIONS\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone read: CATALOG requires only cloud_id:string and issue_key:string; no upstream tool output is required by the signature.\"},{\"target_id\":\"JIRA_LIST_SPRINTS\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone read: CATALOG requires only cloud_id:string and project_id:string; no upstream tool output is required by the signature.\"},{\"target_id\":\"JIRA_LIST_USERS\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone read: CATALOG requires only cloud_id:string and optional max_results:integer; no upstream tool output is required by the signature.\"},{\"target_id\":\"JIRA_MOVE_ISSUES_TO_SPRINT\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone mutation: CATALOG requires cloud_id:string, sprint_id:integer, and issue_keys:array; no upstream tool output is required by the signature.\"},{\"target_id\":\"JIRA_TRANSITION_ISSUE\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone mutation: CATALOG requires cloud_id:string, issue_key:string, and transition_id:string; no upstream tool output is required by the signature.\"},{\"target_id\":\"JIRA_UPDATE_COMMENT\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone mutation: CATALOG requires cloud_id:string, issue_key:string, comment_id:string, and body:string; no upstream tool output is required by the signature.\"},{\"target_id\":\"JIRA_UPDATE_ISSUE\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone mutation: CATALOG requires cloud_id:string, issue_id:string, and summary:string; no upstream tool output is required by the signature.\"},{\"target_id\":\"SLACK_CHAT_DELETE\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone mutation: CATALOG requires no parameters; channel:string, ts:number, and as_user:boolean are optional, so no upstream tool output is required by the signature.\"},{\"target_id\":\"SLACK_CHAT_POSTMESSAGE\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone mutation: CATALOG requires only channel:string; all message-content parameters are optional, so no upstream tool output is required by the signature.\"}]}",
+  "usage": {
+    "input_tokens": 13504,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 12072,
+    "output_tokens_details": {
+      "reasoning_tokens": 11169
+    },
+    "total_tokens": 25576
+  },
+  "finish_reason": "completed",
+  "elapsed_s": 212.136
+}

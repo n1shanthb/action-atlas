@@ -1,0 +1,28 @@
+{
+  "label": "jgs-tgt-full-01_b2",
+  "prompt_bytes": 118426,
+  "max_output_tokens": 30000,
+  "strict": true,
+  "status": "completed",
+  "http": 200,
+  "headers_s": 0.556,
+  "x_request_id": "req_proxy_mxj9bmhu_gj7vcb",
+  "first_event_s": 0.556,
+  "request_id": "resp_01a26623ac55797ab28d43d91e098b18",
+  "reasoning_started_s": 1.372,
+  "first_answer_token_s": 45.425,
+  "output": "{\"targets\":[{\"target_id\":\"SLACK_CHAT_UPDATE\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Undocumented mapping: SLACK_CHAT_UPDATE requires channel:string and ts:string, but CATALOG does not document that any listed tool output can be used as ts:string for this target. SLACK_CHAT_POSTMESSAGE outputs ts:string, but linking it would be an undocumented org mapping; mark certainty='uncertain'. SLACK_CHAT_UPDATE desc: 'Updates a message.' req: channel:string, ts:string.\"},{\"target_id\":\"SLACK_CONVERSATIONS_HISTORY\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Undocumented mapping: SLACK_CONVERSATIONS_HISTORY opt includes channel:string, but channel is not required. CATALOG does not document a required upstream producer for this target. desc: 'Fetches a conversation's history of messages and events.' out includes messages:array, has_more:boolean, ok:boolean; mark certainty='uncertain' for any channel-source mapping.\"},{\"target_id\":\"SLACK_CONVERSATIONS_OPEN\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Undocumented mapping: SLACK_CONVERSATIONS_OPEN opt includes channel:string and users:string; CATALOG does not document a required producer for either. desc: 'Opens or resumes a direct message or multi-person direct message.' out includes channel:any, already_open:boolean, no_op:boolean, ok:boolean. Linking SLACK_USERS_LOOKUPBYEMAIL user:any to users:string would be an undocumented org mapping; mark certainty='uncertain'.\"},{\"target_id\":\"SLACK_USERS_LOOKUPBYEMAIL\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone lookup input: SLACK_USERS_LOOKUPBYEMAIL req includes email:string and desc: 'Find a user with an email address.' No CATALOG tool documents an email:string output, so no compatible producer can be confirmed. out includes user:any, which does not document an id field for downstream tools; mark certainty='uncertain' for any user-id mapping.\"}]}",
+  "usage": {
+    "input_tokens": 36930,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 4508,
+    "output_tokens_details": {
+      "reasoning_tokens": 3976
+    },
+    "total_tokens": 41438
+  },
+  "finish_reason": "completed",
+  "elapsed_s": 50.286
+}

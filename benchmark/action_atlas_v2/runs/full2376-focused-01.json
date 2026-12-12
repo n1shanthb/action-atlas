@@ -1,0 +1,52 @@
+{
+  "label": "full2376-focused-01",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 1123712,
+    "cached_tokens": 0,
+    "cache_hit_rate": 0.0,
+    "output_tokens": 45702,
+    "reasoning_tokens": 40552
+  },
+  "elapsed_s": 711.603,
+  "passes": [
+    {
+      "pass": "intra_prereqs",
+      "status": "completed",
+      "finish_reason": "completed",
+      "input_tokens": 374546,
+      "cached_tokens": 0,
+      "output_tokens": 20216,
+      "reasoning_tokens": 19442,
+      "elapsed_s": 295.384,
+      "raw_edges": 5
+    },
+    {
+      "pass": "cross_platform",
+      "status": "completed",
+      "finish_reason": "completed",
+      "input_tokens": 374622,
+      "cached_tokens": 0,
+      "output_tokens": 10957,
+      "reasoning_tokens": 6682,
+      "elapsed_s": 182.285,
+      "raw_edges": 30
+    },
+    {
+      "pass": "verify_recover",
+      "status": "completed",
+      "finish_reason": "completed",
+      "input_tokens": 374544,
+      "cached_tokens": 0,
+      "output_tokens": 14529,
+      "reasoning_tokens": 14428,
+      "elapsed_s": 233.934,
+      "raw_edges": 1
+    }
+  ],
+  "node_count": 2376,
+  "edge_count": 35,
+  "cross_toolkit_edge_count": 30,
+  "compiled_connected_tools": 42,
+  "compilation_coverage": 0.0177
+}

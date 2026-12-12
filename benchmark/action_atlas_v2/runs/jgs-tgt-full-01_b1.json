@@ -1,0 +1,28 @@
+{
+  "label": "jgs-tgt-full-01_b1",
+  "prompt_bytes": 118596,
+  "max_output_tokens": 30000,
+  "strict": true,
+  "status": "completed",
+  "http": 200,
+  "headers_s": 0.612,
+  "x_request_id": "req_proxy_mxj9ahxx_t163sh",
+  "first_event_s": 0.612,
+  "request_id": "resp_01a26622df4d766b943b15b8f0fdfb98",
+  "reasoning_started_s": 1.207,
+  "first_answer_token_s": 47.181,
+  "output": "{\"targets\":[{\"target_id\":\"JIRA_DELETE_COMMENT\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone: the assigned target is not in the CATALOG, so no catalog-backed producers, prerequisites, or verification actions can be cited.\"},{\"target_id\":\"JIRA_GET_ISSUE\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone: the assigned target is not in the CATALOG, so no catalog-backed producers, prerequisites, or verification actions can be cited.\"},{\"target_id\":\"JIRA_GET_PROJECT_BY_KEY\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone: the assigned target is not in the CATALOG, so no catalog-backed producers, prerequisites, or verification actions can be cited.\"},{\"target_id\":\"JIRA_GET_TRANSITIONS\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone: the assigned target is not in the CATALOG, so no catalog-backed producers, prerequisites, or verification actions can be cited.\"},{\"target_id\":\"JIRA_LIST_SPRINTS\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone: the assigned target is not in the CATALOG, so no catalog-backed producers, prerequisites, or verification actions can be cited.\"},{\"target_id\":\"JIRA_LIST_USERS\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone: the assigned target is not in the CATALOG, so no catalog-backed producers, prerequisites, or verification actions can be cited.\"},{\"target_id\":\"JIRA_MOVE_ISSUES_TO_SPRINT\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone: the assigned target is not in the CATALOG, so no catalog-backed producers, prerequisites, or verification actions can be cited.\"},{\"target_id\":\"JIRA_TRANSITION_ISSUE\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone: the assigned target is not in the CATALOG, so no catalog-backed producers, prerequisites, or verification actions can be cited.\"},{\"target_id\":\"JIRA_UPDATE_COMMENT\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone: the assigned target is not in the CATALOG, so no catalog-backed producers, prerequisites, or verification actions can be cited.\"},{\"target_id\":\"JIRA_UPDATE_ISSUE\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone: the assigned target is not in the CATALOG, so no catalog-backed producers, prerequisites, or verification actions can be cited.\"},{\"target_id\":\"SLACK_CHAT_DELETE\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone: the assigned target is not in the CATALOG, so no catalog-backed producers, prerequisites, or verification actions can be cited.\"},{\"target_id\":\"SLACK_CHAT_POSTMESSAGE\",\"compatible_producers\":[],\"conditional_prerequisites\":[],\"verification_actions\":[],\"missing_evidence\":[],\"no_dependency_reason\":\"Standalone: the assigned target is not in the CATALOG, so no catalog-backed producers, prerequisites, or verification actions can be cited.\"}]}",
+  "usage": {
+    "input_tokens": 37005,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 5558,
+    "output_tokens_details": {
+      "reasoning_tokens": 4667
+    },
+    "total_tokens": 42563
+  },
+  "finish_reason": "completed",
+  "elapsed_s": 52.486
+}
