@@ -1,0 +1,46 @@
+{
+  "objective_id": "obj4_reuse_pr_jira_slack_twilio",
+  "raw_steps": 8,
+  "valid_tool_steps": 8,
+  "valid_tool_rate": 1.0,
+  "overall_status": "INCOMPLETE_PLAN",
+  "tool_selection_valid": true,
+  "required_params_available": false,
+  "step_feasibility_ok": true,
+  "dependency_and_prereq_satisfied": false,
+  "objective_milestones_met": false,
+  "milestones_hit": 3,
+  "milestones_total": 4,
+  "prereq_ordered_hits": 4,
+  "prereq_ordered_total": 5,
+  "sandbox_pass": false,
+  "sandbox_executed": 8,
+  "sandbox_total": 8,
+  "reused_edges_total": 6,
+  "reused_savant_edges": 4,
+  "steps": [
+    "GITHUB_CHECK_IF_PULL_REQUEST_HAS_BEEN_MERGED",
+    "JIRA_GET_TRANSITIONS",
+    "JIRA_TRANSITION_ISSUE",
+    "SLACK_CONVERSATIONS_LIST",
+    "SLACK_CONVERSATIONS_JOIN",
+    "SLACK_CHAT_POSTMESSAGE",
+    "TWILIO_CREATEMESSAGE",
+    "TWILIO_FETCHMESSAGE"
+  ],
+  "mode": "compact_reuse",
+  "usage": {
+    "input_tokens": 10066,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 3619,
+    "output_tokens_details": {
+      "reasoning_tokens": 3479
+    },
+    "total_tokens": 13685
+  },
+  "elapsed_s": 53.56,
+  "prerequisites_added_by_graph": 0,
+  "missing_inputs_count": 10
+}

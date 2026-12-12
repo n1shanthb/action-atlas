@@ -1,0 +1,28 @@
+{
+  "label": "compact-reuse-obj1",
+  "prompt_bytes": 40918,
+  "max_output_tokens": 10000,
+  "strict": true,
+  "status": "completed",
+  "http": 200,
+  "headers_s": 0.372,
+  "x_request_id": "req_proxy_mxjyg0fs_89hlx2",
+  "first_event_s": 0.372,
+  "request_id": "resp_01a268a78450777687d7d4dc33d1c906",
+  "reasoning_started_s": 0.862,
+  "first_answer_token_s": 17.687,
+  "output": "{\"target_tools\":[\"STRIPE_GETCHARGES\",\"STRIPE_GETCHARGESCHARGE\",\"GITHUB_LIST_PULL_REQUESTS\",\"PAGERDUTY_LISTSERVICES\",\"PAGERDUTY_LISTONCALLS\",\"PAGERDUTY_LISTUSERS\",\"SLACK_USERS_LOOKUPBYEMAIL\",\"SLACK_CONVERSATIONS_LIST\",\"SLACK_CONVERSATIONS_JOIN\",\"SLACK_CHAT_POSTMESSAGE\",\"PAGERDUTY_CREATEINCIDENT\",\"JIRA_LIST_PROJECTS\",\"JIRA_CREATE_ISSUE\",\"TWILIO_LISTINCOMINGPHONENUMBER\",\"TWILIO_CREATEMESSAGE\",\"TWILIO_FETCHMESSAGE\",\"STRIPE_POSTCHARGESCHARGEREFUND\",\"STRIPE_GETCHARGESCHARGEREFUNDS\",\"STRIPE_GETCHARGESCHARGEREFUNDSREFUND\"]  ,\"rationale\":\"Selected tools cover charge lookup, PR listing, PagerDuty service/on-call/user lookup and incident creation, Slack email lookup/channel list/join/message, Jira project list/issue creation, Twilio number lookup/SMS send/delivery fetch, and Stripe refund creation plus refund/charge verification.\"}",
+  "usage": {
+    "input_tokens": 12409,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 2473,
+    "output_tokens_details": {
+      "reasoning_tokens": 2192
+    },
+    "total_tokens": 14882
+  },
+  "finish_reason": "completed",
+  "elapsed_s": 19.234
+}

@@ -1,0 +1,29 @@
+{
+  "label": "compact-reuse-obj4",
+  "prompt_bytes": 34150,
+  "max_output_tokens": 10000,
+  "strict": true,
+  "status": "completed",
+  "http": 200,
+  "headers_s": 0.424,
+  "x_request_id": "req_proxy_mxjyg340_xoe7wg",
+  "first_event_s": 0.424,
+  "request_id": "resp_01a268a791e67bea8f2470bcb6cfd05e",
+  "reasoning_started_s": 0.871,
+  "first_reasoning_token_s": 0.884,
+  "first_answer_token_s": 51.621,
+  "output": "{\"target_tools\":[\"GITHUB_CHECK_IF_PULL_REQUEST_HAS_BEEN_MERGED\",\"JIRA_GET_TRANSITIONS\",\"JIRA_TRANSITION_ISSUE\",\"SLACK_CONVERSATIONS_LIST\",\"SLACK_CONVERSATIONS_JOIN\",\"SLACK_CHAT_POSTMESSAGE\",\"TWILIO_CREATEMESSAGE\",\"TWILIO_FETCHMESSAGE\"]\t\t,\t\t\"rationale\":\"Verify the GitHub PR merge, look up and apply the Jira Done transition, resolve/join the Slack channel and post the release note, then send the Twilio SMS and fetch it to verify delivery status.\"}",
+  "usage": {
+    "input_tokens": 10066,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 3619,
+    "output_tokens_details": {
+      "reasoning_tokens": 3479
+    },
+    "total_tokens": 13685
+  },
+  "finish_reason": "completed",
+  "elapsed_s": 53.514
+}
