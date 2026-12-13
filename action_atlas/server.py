@@ -238,6 +238,15 @@ class AtlasHandler(http.server.BaseHTTPRequestHandler):
                 self._send_json({'error': str(exc)}, code=400)
             return
 
+        if parsed.path == '/api/contract':
+            goal = data.get('goal', '')
+            known = data.get('known_inputs') or {}
+            org_cfg = data.get('org_config') or {}
+            auths = data.get('authorizations') or {}
+            proposed = planner.propose_user_contract(CURRENT_GRAPH, goal, known_inputs=known, org_config=org_cfg, authorizations=auths)
+            self._send_json({'contract': proposed})
+            return
+
         if parsed.path == '/api/plan':
             goal = data.get('goal', '')
             known = data.get('known_inputs') or {}
@@ -317,7 +326,12 @@ class AtlasHandler(http.server.BaseHTTPRequestHandler):
                 contract=plan['objective_contract'],
                 cycle_detected=plan.get('cycle_detected'),
             )
-            self._send_json({'plan': plan, 'sandbox': sim, 'planning_meta': planning_meta})
+            self._send_json({
+                'plan': plan,
+                'sandbox': sim,
+                'planning_meta': planning_meta,
+                'contract_provenance': data.get('contract_provenance', 'benchmark_ground_truth' if exp_ms else 'unconfirmed'),
+            })
             return
 
         self.send_error(404)

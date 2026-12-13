@@ -73,6 +73,73 @@ def build_objective_contract(
     }
 
 
+def propose_user_contract(
+    graph: ActionGraph,
+    goal: str,
+    known_inputs: dict[str, Any] | None = None,
+    org_config: dict[str, Any] | None = None,
+    authorizations: dict[str, bool] | None = None,
+) -> dict:
+    """Propose an editable, user-confirmable objective contract from goal clauses (never derived from final plan)."""
+    base = build_objective_contract(graph, goal, known_inputs=known_inputs, org_config=org_config, authorizations=authorizations)
+    all_toolkits = {n.get('toolkit', '').lower() for n in graph.nodes_by_id.values() if n.get('toolkit')}
+    clauses = _split_clauses(goal) or ([goal.strip()] if goal.strip() else [])
+    proposed_milestones: dict[str, list[str]] = {}
+    proposed_req_inputs: set[str] = set()
+    conditional_reqs: list[str] = []
+    auth_reqs: set[str] = set()
+
+    if not base['missing_services']:
+        for idx, clause in enumerate(clauses):
+            cl_l = clause.lower()
+            cl_toks = _tokenize(cl_l)
+            if not cl_toks:
+                continue
+            mentioned = [tk for tk in all_toolkits if re.search(rf'\b{re.escape(tk)}\b', cl_l)]
+            target_tks = set(mentioned) if mentioned else (set(base['required_services']) or all_toolkits)
+            scored = []
+            for nid, node in graph.nodes_by_id.items():
+                tk = (node.get('toolkit') or '').lower()
+                if tk not in target_tks:
+                    continue
+                nid_l = nid.lower()
+                desc_l = (node.get('description') or '').lower()
+                hits = sum(4.0 for t in cl_toks if t in nid_l) + sum(1.2 for t in cl_toks if t in desc_l)
+                if hits <= 2.0:
+                    continue
+                if any(ns in nid_l for ns in NOISY_SUBSTRINGS):
+                    hits -= 6.0
+                scored.append((hits - len(nid) * 0.03, nid))
+            scored.sort(key=lambda x: (-x[0], x[1]))
+            cands = [nid for _, nid in scored[:3]]
+            if cands:
+                ms_key = f"clause_{idx + 1}_{re.sub(r'[^a-z0-9]+', '_', cl_l)[:24].strip('_')}"
+                proposed_milestones[ms_key] = cands
+                top_node = graph.nodes_by_id[cands[0]]
+                proposed_req_inputs |= set(((top_node.get('input_schema') or {}).get('required') or []))
+                for e in graph.prerequisites_for(cands[0]):
+                    if e['type'] in {'conditional_prerequisite', 'permission_state_prerequisite'}:
+                        conditional_reqs.append(f"{e['from']} -> {cands[0]} ({e['type']})")
+                nid_l = cands[0].lower()
+                tk_l = (top_node.get('toolkit') or '').lower()
+                if 'refund' in nid_l:
+                    auth_reqs.add('refund_approval')
+                elif 'twilio' in tk_l and 'create' in nid_l:
+                    auth_reqs.add('customer_notification_approval')
+                elif any(k in nid_l for k in ('delete', 'close', 'merge')):
+                    auth_reqs.add('mutation_approval')
+
+    return {
+        **base,
+        'proposed_milestones': proposed_milestones,
+        'proposed_required_inputs': sorted(proposed_req_inputs),
+        'proposed_prereqs': [],
+        'conditional_requirements': sorted(set(conditional_reqs)),
+        'authorization_requirements': sorted(auth_reqs),
+        'contract_provenance': 'proposed_from_goal_clauses',
+    }
+
+
 def resolve_goal_offline(
     graph: ActionGraph,
     goal: str,
