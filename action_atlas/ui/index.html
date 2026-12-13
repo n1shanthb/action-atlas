@@ -7,73 +7,104 @@
     :root { --bg:#090d1a; --panel:#11182c; --card:#0d1324; --border:#233054; --text:#e6ecff; --muted:#8fa3cf; --accent:#5b8cff; --ok:#2dd4bf; --warn:#fbbf24; --bad:#f87171; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; }
-    header { padding: 10px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--panel); }
+    header { padding: 10px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--panel); gap: 12px; flex-wrap: wrap; }
     header h1 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 10px; }
     .pill { padding: 3px 9px; border-radius: 999px; background: #192444; border: 1px solid var(--border); font-size: 11px; color: var(--muted); }
     .tabs { display: flex; gap: 8px; }
     .tab { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; }
     .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    main { flex: 1; display: grid; grid-template-columns: 440px 1fr; overflow: hidden; }
+    main { flex: 1; display: grid; grid-template-columns: 470px 1fr; overflow: hidden; }
     .left-pane { padding: 14px; overflow-y: auto; background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px; }
     .right-pane { position: relative; display: flex; flex-direction: column; overflow: hidden; }
-    .toolbar { padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--panel); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .canvas-wrap { flex: 1; position: relative; overflow: hidden; }
+    .toolbar { padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--panel); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .canvas-wrap { flex: 1; position: relative; overflow: hidden; cursor: grab; }
+    .canvas-wrap:active { cursor: grabbing; }
     canvas { width: 100%; height: 100%; display: block; }
     .card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: var(--card); }
     .card h3 { margin: 0 0 8px 0; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
-    select, input, textarea, button { background: #0a1020; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 12px; }
+    select, input, textarea, button { background: #0a1020; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font-size: 12px; }
     button.primary { background: var(--accent); border-color: var(--accent); cursor: pointer; font-weight: 600; color: #fff; }
     button.ghost { background: #16203c; cursor: pointer; font-size: 11px; padding: 4px 8px; }
     .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
     .edge-item { padding: 8px; border-bottom: 1px solid var(--border); font-size: 12px; }
-    .badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-left: 4px; }
-    .confirmed { background: #0f3a36; color: var(--ok); }
-    .inferred { background: #1d2d57; color: #93c5fd; }
-    .uncertain { background: #3f2f12; color: var(--warn); }
-    .evidence-drawer { height: 210px; border-top: 1px solid var(--border); background: var(--panel); padding: 10px 14px; overflow-y: auto; }
-    #view-bench { display: none; padding: 20px; overflow-y: auto; grid-column: 1 / -1; }
-    #view-bench.active { display: block; }
+    .badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-left: 4px; display: inline-block; }
+    .confirmed, .documented_dependency { background: #0f3a36; color: var(--ok); }
+    .inferred, .inferred_semantic, .conditional_dependency { background: #1d2d57; color: #93c5fd; }
+    .uncertain, .unverified { background: #3f2f12; color: var(--warn); }
+    .rejected, .bad { background: #3f181c; color: var(--bad); }
+    .evidence-drawer { height: 225px; border-top: 1px solid var(--border); background: var(--panel); padding: 10px 14px; overflow-y: auto; }
+    .full-view { display: none; padding: 18px 22px; overflow-y: auto; grid-column: 1 / -1; }
+    .full-view.active { display: block; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
     pre { white-space: pre-wrap; font-size: 11px; color: var(--muted); margin: 4px 0 0 0; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .err-box { margin-top: 6px; padding: 8px; border-radius: 6px; background: #3f181c; border: 1px solid var(--bad); color: #fecaca; font-size: 11px; }
+    .notice-box { padding: 6px 8px; border-radius: 6px; background: #16203c; border: 1px solid var(--border); color: var(--muted); font-size: 11px; margin-bottom: 6px; }
   </style>
 </head>
 <body>
 <header>
   <h1>Action Atlas <span class="pill" id="hdr-metrics">Loading graph...</span></h1>
   <div class="tabs">
-    <button class="tab active" onclick="switchTab('main', this)">Workflow Synthesis &amp; Graph</button>
-    <button class="tab" onclick="switchTab('bench', this)">Benchmark Comparison</button>
+    <button class="tab active" onclick="switchTab('main', this)">Workflow &amp; Graph</button>
+    <button class="tab" onclick="switchTab('catalog', this)">Tool Catalog</button>
+    <button class="tab" onclick="switchTab('bench', this)">Benchmark Lab</button>
   </div>
 </header>
 <main>
   <div id="view-main" style="display:contents">
     <div class="left-pane">
       <div class="card">
-        <h3>1. Natural-Language Workflow Synthesis (Primary)</h3>
+        <h3>1. Active Graph &amp; Overview</h3>
+        <div style="display:flex;gap:6px;margin-bottom:6px;">
+          <select id="graph-select" style="flex:1" onchange="selectGraph()"></select>
+        </div>
+        <div id="compile-metrics" style="font-size:12px;color:var(--muted);line-height:1.5;"></div>
+      </div>
+
+      <div class="card">
+        <h3>2. Workflow Planning Workspace</h3>
         <div class="preset-row">
           <button class="ghost" onclick="setScenario('pr')">PR &rarr; Jira &rarr; Slack</button>
-          <button class="ghost" onclick="setScenario('incident')">Stripe Refund &rarr; PagerDuty &rarr; Twilio</button>
+          <button class="ghost" onclick="setScenario('incident')">6-Service Incident &amp; Refund</button>
           <button class="ghost" onclick="setScenario('slack')">Slack Create &rarr; Post &rarr; Verify</button>
         </div>
-        <textarea id="goal-input" rows="3" style="width:100%">Find the pull request for branch feat/PROJ-42-fix, merge it, verify merge status, get transitions and transition Jira issue PROJ-42 to Done, and join #deployments to post a Slack message.</textarea>
-        <input id="known-inputs" style="width:100%;margin-top:6px" value="owner,repo,issue_key,project_id" placeholder="Comma-separated known inputs" />
+        <textarea id="goal-input" rows="3" style="width:100%">List Stripe charges, inspect the target charge, refund it, notify Slack, create a Jira issue and PagerDuty incident, list GitHub pull requests, and send a Twilio SMS alert.</textarea>
+        <div class="grid2" style="margin-top:6px;">
+          <select id="plan-mode">
+            <option value="offline">Offline Graph Planning (0 tokens)</option>
+            <option value="savant">Savant-Assisted Graph Planning (Live)</option>
+          </select>
+          <input id="api-key-input" type="password" placeholder="Optional SUBQ_API_KEY (live mode)" autocomplete="off" />
+        </div>
+        <input id="known-inputs" style="width:100%;margin-top:6px" value="email,Text,charge,owner,repo,summary,To,incident" placeholder="Known user inputs (comma-separated)" />
+        <input id="org-config-inputs" style="width:100%;margin-top:6px" value="cloud_id,AccountSid,From,Accept,Content-Type" placeholder="Org config keys (comma-separated)" />
+        <label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-top:6px;">
+          <input type="checkbox" id="auth-refund" checked /> Simulated User Authorization (`refund_approval`, `customer_notification_approval`)
+        </label>
         <button class="primary" style="margin-top:8px;width:100%" onclick="runPlanner()">Synthesize Plan &amp; Verify in Sandbox</button>
         <div id="plan-out" style="margin-top:10px;font-size:12px;"></div>
       </div>
 
       <div class="card">
-        <h3>2. Catalog Import &amp; Compilation Metrics</h3>
+        <h3>3. Custom Catalog Import &amp; Compilation</h3>
         <div style="display:flex;gap:6px;margin-bottom:6px;">
           <select id="catalog-select" style="flex:1"></select>
-          <button class="primary" onclick="loadCatalog('deterministic')">Import &amp; Compile</button>
+          <select id="compile-mode">
+            <option value="deterministic">Deterministic</option>
+            <option value="hybrid">Hybrid (Det + Savant)</option>
+            <option value="savant">Savant Semantic</option>
+          </select>
+          <button class="primary" onclick="loadCatalog()">Compile</button>
         </div>
-        <div id="compile-metrics" style="font-size:12px;color:var(--muted);line-height:1.5;"></div>
-        <details style="margin-top:6px;">
-          <summary style="font-size:11px;color:var(--muted);cursor:pointer;">Paste custom OpenAPI / MCP JSON</summary>
-          <textarea id="custom-json" rows="3" style="width:100%;margin-top:6px;" placeholder='{"tools":[...]} or {"openapi":"3.0.0",...}'></textarea>
-          <button style="margin-top:4px;width:100%" onclick="ingestCustom()">Compile Custom Spec</button>
+        <details>
+          <summary style="font-size:11px;color:var(--muted);cursor:pointer;">Paste or upload custom OpenAPI / MCP / Catalog JSON</summary>
+          <input type="file" id="custom-file" accept=".json" style="width:100%;margin-top:6px;" onchange="readCustomFile(this)" />
+          <textarea id="custom-json" rows="4" style="width:100%;margin-top:6px;" placeholder='{"tools":[...]} or {"openapi":"3.0.0",...}'></textarea>
+          <button style="margin-top:4px;width:100%" onclick="ingestCustom()">Compile Isolated Custom Graph</button>
         </details>
+        <div id="ingest-err"></div>
       </div>
     </div>
 
@@ -83,65 +114,144 @@
           <option value="tools">Tool-Level Graph</option>
           <option value="services">Service-Level Overview</option>
         </select>
+        <input id="graph-search" style="width:150px" placeholder="Search tool ID..." oninput="renderGraph()" />
         <select id="filter-toolkit" onchange="renderGraph()"><option value="">All Toolkits</option></select>
         <select id="filter-type" onchange="renderGraph()"><option value="">All Edge Types</option></select>
-        <label style="font-size:12px;display:flex;align-items:center;gap:4px;"><input type="checkbox" id="only-connected" checked onchange="renderGraph()"> Connected only</label>
+        <select id="filter-epistemic" onchange="renderGraph()">
+          <option value="">All Epistemic</option>
+          <option value="documented_dependency">Documented</option>
+          <option value="inferred_semantic">Inferred Semantic</option>
+          <option value="conditional_dependency">Conditional</option>
+          <option value="unverified">Unverified</option>
+        </select>
+        <label style="font-size:11px;display:flex;align-items:center;gap:4px;"><input type="checkbox" id="only-connected" checked onchange="renderGraph()"> Connected</label>
+        <label style="font-size:11px;display:flex;align-items:center;gap:4px;"><input type="checkbox" id="only-plan" onchange="renderGraph()"> Plan Subgraph</label>
+        <button class="ghost" onclick="resetZoom()">Reset View</button>
         <span id="graph-stats" class="pill"></span>
       </div>
-      <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+      <div class="canvas-wrap" id="canvas-wrap"><canvas id="canvas"></canvas></div>
       <div class="evidence-drawer">
-        <h3 style="margin:0 0 6px 0;font-size:11px;color:var(--muted);text-transform:uppercase;">Dependency Evidence &amp; Uncertainty Inspector</h3>
+        <h3 style="margin:0 0 6px 0;font-size:11px;color:var(--muted);text-transform:uppercase;">Semantic Relationship &amp; Node Inspector <span id="selected-node-pill" class="pill" style="display:none"></span></h3>
         <div id="edge-list"></div>
       </div>
     </div>
   </div>
 
-  <div id="view-bench">
-    <h2>Full-Context Savant vs. Retrieval &amp; Baselines</h2>
-    <p style="color:var(--muted);font-size:13px;">Live measurements from <code>benchmark/action_atlas/runs</code> and <code>benchmark/action_atlas_v2/runs</code> (zero fabricated numbers).</p>
+  <div id="view-catalog" class="full-view">
+    <h2>Tool Catalog &amp; Schema Inspector</h2>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <input id="cat-search" style="width:280px" placeholder="Filter by tool ID, path, or description..." oninput="renderCatalogTable()" />
+      <select id="cat-toolkit" onchange="renderCatalogTable()"><option value="">All Toolkits</option></select>
+      <span id="cat-count" class="pill"></span>
+    </div>
+    <div class="grid2" style="grid-template-columns: 1.4fr 1fr; gap: 14px; align-items: start;">
+      <table>
+        <thead><tr><th>Tool ID</th><th>Toolkit</th><th>Method</th><th>Path</th><th>Required Inputs</th></tr></thead>
+        <tbody id="cat-tbody"></tbody>
+      </table>
+      <div class="card" id="cat-schema-inspector">
+        <h3>Selected Tool Schema</h3>
+        <pre>Click any tool row to inspect input_schema and output_schema.</pre>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-bench" class="full-view">
+    <h2>Benchmark Laboratory (Normalized Experiment Adapters)</h2>
+    <p style="color:var(--muted);font-size:13px;">Direct 1.19M-token Savant flagship runs are explicitly separated from Action Atlas compiler &amp; graph-reuse runs. Historical results are preserved verbatim.</p>
+    <div style="margin-bottom:10px;display:flex;gap:8px;align-items:center;">
+      <select id="bench-filter" onchange="renderBenchTable()">
+        <option value="">All Experiment Types</option>
+        <option value="direct_savant_flagship">Direct One-Shot Savant Flagship</option>
+        <option value="global_atlas_compile">Global Action Atlas Compile</option>
+        <option value="offline_graph_reuse">Offline Graph Reuse (0 tokens)</option>
+        <option value="compact_savant_reuse">Compact Savant-Assisted Reuse</option>
+        <option value="strong_adaptive_retrieval">Strong Adaptive Retrieval</option>
+        <option value="deterministic_compile">Deterministic Compile</option>
+      </select>
+    </div>
     <table id="bench-table">
-      <thead><tr><th>Suite</th><th>Run ID</th><th>Status</th><th>Input Tokens</th><th>Reasoning / Out</th><th>Elapsed (s)</th><th>Recall</th><th>Cross-Toolkit</th><th>False Traps</th><th>Workflows</th></tr></thead>
+      <thead><tr><th>Suite</th><th>Run ID</th><th>Type</th><th>Input Tokens</th><th>Reasoning / Out</th><th>Elapsed (s)</th><th>Recall / Milestones</th><th>Cross-Toolkit</th><th>Workflow / Status</th><th>Notes</th></tr></thead>
       <tbody></tbody>
     </table>
   </div>
 </main>
 <script>
 let GRAPH = {nodes:[], edges:[], metadata:{}};
+let LAST_PLAN_IDS = new Set();
+let BENCH_ROWS = [];
+let SELECTED_NODE_ID = null;
+let VIEW = { zoom: 1, panX: 0, panY: 0, dragging: false, lastX: 0, lastY: 0, nodePositions: [] };
 
 function switchTab(name, btn) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   btn.classList.add('active');
-  if (name === 'main') {
-    document.getElementById('view-main').style.display = 'contents';
-    document.getElementById('view-bench').classList.remove('active');
-    renderGraph();
-  } else {
-    document.getElementById('view-main').style.display = 'none';
-    document.getElementById('view-bench').classList.add('active');
-    loadBenchmarks();
-  }
+  document.getElementById('view-main').style.display = name === 'main' ? 'contents' : 'none';
+  document.getElementById('view-catalog').classList.toggle('active', name === 'catalog');
+  document.getElementById('view-bench').classList.toggle('active', name === 'bench');
+  if (name === 'main') renderGraph();
+  if (name === 'catalog') renderCatalogTable();
+  if (name === 'bench') loadBenchmarks();
 }
 
 function setScenario(key) {
   const g = document.getElementById('goal-input');
   const k = document.getElementById('known-inputs');
+  const o = document.getElementById('org-config-inputs');
   if (key === 'pr') {
     g.value = 'Find the pull request for branch feat/PROJ-42-fix, merge it, verify merge status, get transitions and transition Jira issue PROJ-42 to Done, and join #deployments to post a Slack message.';
-    k.value = 'owner,repo,issue_key,project_id';
+    k.value = 'owner,repo,issue_key,project_id,pull_number';
+    o.value = 'cloud_id';
   } else if (key === 'incident') {
-    g.value = 'List Stripe charges, refund a failed charge, verify the charge status, list PagerDuty services to create an incident, and send an SMS alert via Twilio.';
-    k.value = 'charge,service,To,From,Body';
+    g.value = 'List Stripe charges, inspect the target charge, refund it, notify Slack, create a Jira issue and PagerDuty incident, list GitHub pull requests, and send a Twilio SMS alert.';
+    k.value = 'email,Text,charge,owner,repo,summary,To,incident';
+    o.value = 'cloud_id,AccountSid,From,Accept,Content-Type';
   } else {
     g.value = 'Create a Slack channel, post an announcement message, update it with the returned ts, and verify via conversation history.';
     k.value = 'name,text';
+    o.value = '';
   }
 }
 
 async function init() {
-  const cats = await (await fetch('/api/catalogs')).json();
-  const sel = document.getElementById('catalog-select');
-  cats.catalogs.forEach(c => { const o = document.createElement('option'); o.value = c.name; o.textContent = `${c.name} (${Math.round(c.bytes/1024)} KB)`; sel.appendChild(o); });
-  GRAPH = await (await fetch('/api/graph')).json();
+  const [graphsRes, catsRes, graphRes] = await Promise.all([
+    fetch('/api/graphs').then(r => r.json()),
+    fetch('/api/catalogs').then(r => r.json()),
+    fetch('/api/graph').then(r => r.json()),
+  ]);
+  const gsel = document.getElementById('graph-select');
+  gsel.innerHTML = '';
+  graphsRes.graphs.forEach(gr => {
+    const o = document.createElement('option');
+    o.value = gr.id;
+    o.textContent = gr.available ? `${gr.name} (${gr.node_count} tools, ${gr.edge_count} edges)` : `${gr.name} [MISSING]`;
+    if (gr.id === graphsRes.active_graph_id) o.selected = true;
+    gsel.appendChild(o);
+  });
+
+  const csel = document.getElementById('catalog-select');
+  csel.innerHTML = '';
+  catsRes.catalogs.forEach(c => {
+    const o = document.createElement('option');
+    o.value = c.name;
+    o.textContent = `[${c.suite}] ${c.name} (${Math.round(c.bytes/1024)} KB)`;
+    csel.appendChild(o);
+  });
+
+  GRAPH = graphRes;
+  populateFilters();
+  renderGraph();
+  setupCanvasInteraction();
+}
+
+async function selectGraph() {
+  const gid = document.getElementById('graph-select').value;
+  const res = await fetch('/api/graphs/select', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ graph_id: gid }) });
+  const data = await res.json();
+  if (!res.ok) { alert(data.error || 'Failed to load graph'); return; }
+  GRAPH = data.graph;
+  LAST_PLAN_IDS.clear();
+  SELECTED_NODE_ID = null;
   populateFilters();
   renderGraph();
 }
@@ -149,20 +259,54 @@ async function init() {
 function populateFilters() {
   const tks = [...new Set(GRAPH.nodes.map(n => n.toolkit))].sort();
   const types = [...new Set(GRAPH.edges.map(e => e.type))].sort();
-  document.getElementById('filter-toolkit').innerHTML = '<option value="">All Toolkits (' + tks.length + ')</option>' + tks.map(t => `<option>${t}</option>`).join('');
+  document.getElementById('filter-toolkit').innerHTML = `<option value="">All Toolkits (${tks.length})</option>` + tks.map(t => `<option>${t}</option>`).join('');
+  document.getElementById('cat-toolkit').innerHTML = `<option value="">All Toolkits (${tks.length})</option>` + tks.map(t => `<option>${t}</option>`).join('');
   document.getElementById('filter-type').innerHTML = '<option value="">All Edge Types</option>' + types.map(t => `<option>${t}</option>`).join('');
 
   const m = GRAPH.metadata || {};
-  const cov = m.compilation_coverage !== undefined ? ` | Coverage: ${(m.compilation_coverage*100).toFixed(1)}% (${m.compiled_connected_tools} connected)` : '';
-  document.getElementById('hdr-metrics').textContent = `${GRAPH.nodes.length} tools | ${GRAPH.edges.length} edges | ${m.cross_toolkit_edge_count||0} cross-platform${cov}`;
-  document.getElementById('graph-stats').textContent = `Compiler: ${m.compiler || 'unknown'}`;
+  const gb = m.grounding_breakdown || {};
+  const semG = gb.semantic_only ? `${gb.semantic_only.grounded}/${gb.semantic_only.total} (${gb.semantic_only.rate})` : '-';
+  const aggG = gb.aggregate ? `${gb.aggregate.grounded}/${gb.aggregate.total} (${gb.aggregate.rate})` : '-';
+  document.getElementById('hdr-metrics').textContent = `${GRAPH.nodes.length} tools | ${GRAPH.edges.length} edges | ${tks.length} services`;
 
   const tu = m.total_usage || m.usage || {};
   document.getElementById('compile-metrics').innerHTML = `
-    <div><b>Ingested Tools:</b> ${GRAPH.nodes.length} across ${tks.length} services</div>
-    <div><b>Compiled Edges:</b> ${GRAPH.edges.length} (${m.cross_toolkit_edge_count||0} cross-toolkit, ${m.uncertain_edge_count||0} uncertain)</div>
-    ${tu.input_tokens ? `<div><b>Tokens:</b> ${tu.input_tokens.toLocaleString()} in (${(tu.cached_tokens||0).toLocaleString()} cached), ${(tu.output_tokens||0).toLocaleString()} out | ${m.elapsed_s||'-'}s</div>` : ''}
+    <div><b>Graph:</b> ${m.graph_name || m.graph_id || 'Custom'} | <b>Compiler:</b> ${m.compiler || 'unknown'}</div>
+    <div><b>Grounding:</b> Semantic ${semG} | Aggregate ${aggG}</div>
+    <div><b>Cross-Toolkit:</b> ${m.cross_toolkit_edge_count||0} | <b>Uncertain:</b> ${m.uncertain_edge_count||0} | <b>Fingerprint:</b> <code>${m.catalog_fingerprint||'-'}</code></div>
+    ${tu.input_tokens ? `<div><b>Compile Usage:</b> ${tu.input_tokens.toLocaleString()} in, ${(tu.output_tokens||0).toLocaleString()} out | ${m.elapsed_s||'-'}s</div>` : ''}
   `;
+}
+
+function resetZoom() { VIEW.zoom = 1; VIEW.panX = 0; VIEW.panY = 0; SELECTED_NODE_ID = null; document.getElementById('selected-node-pill').style.display='none'; renderGraph(); }
+
+function setupCanvasInteraction() {
+  const wrap = document.getElementById('canvas-wrap');
+  wrap.addEventListener('wheel', e => {
+    e.preventDefault();
+    VIEW.zoom = Math.max(0.4, Math.min(4.0, VIEW.zoom * (e.deltaY < 0 ? 1.12 : 0.89)));
+    renderGraph();
+  }, { passive: false });
+  wrap.addEventListener('mousedown', e => { VIEW.dragging = true; VIEW.lastX = e.clientX; VIEW.lastY = e.clientY; });
+  window.addEventListener('mouseup', () => { VIEW.dragging = false; });
+  window.addEventListener('mousemove', e => {
+    if (!VIEW.dragging) return;
+    VIEW.panX += e.clientX - VIEW.lastX; VIEW.panY += e.clientY - VIEW.lastY;
+    VIEW.lastX = e.clientX; VIEW.lastY = e.clientY;
+    renderGraph();
+  });
+  wrap.addEventListener('click', e => {
+    const rect = wrap.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    const hit = VIEW.nodePositions.find(p => Math.hypot(p.sx - mx, p.sy - my) <= 9);
+    if (hit) {
+      SELECTED_NODE_ID = (SELECTED_NODE_ID === hit.id) ? null : hit.id;
+      const pill = document.getElementById('selected-node-pill');
+      if (SELECTED_NODE_ID) { pill.style.display = 'inline-block'; pill.textContent = `Focus: ${SELECTED_NODE_ID}`; }
+      else { pill.style.display = 'none'; }
+      renderGraph();
+    }
+  });
 }
 
 function renderGraph() {
@@ -171,20 +315,27 @@ function renderGraph() {
   canvas.width = rect.width; canvas.height = rect.height;
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  VIEW.nodePositions = [];
 
   const mode = document.getElementById('view-mode').value;
   const ftk = document.getElementById('filter-toolkit').value;
   const fty = document.getElementById('filter-type').value;
+  const fep = document.getElementById('filter-epistemic').value;
+  const q = document.getElementById('graph-search').value.trim().toLowerCase();
   const onlyConn = document.getElementById('only-connected').checked;
+  const onlyPlan = document.getElementById('only-plan').checked;
   const colors = { jira:'#38bdf8', github:'#a78bfa', slack:'#34d399', stripe:'#fbbf24', pagerduty:'#f87171', twilio:'#f472b6' };
 
-  let edges = GRAPH.edges.filter(e => (!fty || e.type === fty));
   const nodeMap = Object.fromEntries(GRAPH.nodes.map(n => [n.id, n]));
+  let edges = GRAPH.edges.filter(e => (!fty || e.type === fty) && (!fep || e.epistemic_status === fep));
   if (ftk) edges = edges.filter(e => nodeMap[e.from]?.toolkit === ftk || nodeMap[e.to]?.toolkit === ftk);
+  if (onlyPlan && LAST_PLAN_IDS.size > 0) edges = edges.filter(e => LAST_PLAN_IDS.has(e.from) && LAST_PLAN_IDS.has(e.to));
+  if (SELECTED_NODE_ID) edges = edges.filter(e => e.from === SELECTED_NODE_ID || e.to === SELECTED_NODE_ID);
+  if (q) edges = edges.filter(e => e.from.toLowerCase().includes(q) || e.to.toLowerCase().includes(q));
 
   if (mode === 'services') {
     const tks = [...new Set(GRAPH.nodes.map(n => n.toolkit))].sort();
-    const cx = canvas.width / 2, cy = canvas.height / 2, rad = Math.min(cx, cy) - 70;
+    const cx = canvas.width / 2 + VIEW.panX, cy = canvas.height / 2 + VIEW.panY, rad = (Math.min(canvas.width, canvas.height) / 2 - 70) * VIEW.zoom;
     const spos = {};
     tks.forEach((tk, i) => {
       const a = (2 * Math.PI * i) / Math.max(1, tks.length);
@@ -208,17 +359,28 @@ function renderGraph() {
       ctx.fillStyle = '#e6ecff'; ctx.font = 'bold 12px sans-serif';
       ctx.fillText(`${tk} (${cnt})`, p.x - 24, p.y + 32);
     });
+    document.getElementById('graph-stats').textContent = `Services: ${tks.length} | Edges: ${edges.length}`;
   } else {
     const connIds = new Set(); edges.forEach(e => { connIds.add(e.from); connIds.add(e.to); });
-    let nodes = GRAPH.nodes.filter(n => (!ftk || n.toolkit === ftk || connIds.has(n.id)) && (!onlyConn || connIds.has(n.id)));
-    nodes = nodes.slice(0, 140);
+    let nodes = GRAPH.nodes.filter(n => {
+      if (onlyPlan && LAST_PLAN_IDS.size > 0 && !LAST_PLAN_IDS.has(n.id)) return false;
+      if (SELECTED_NODE_ID && n.id !== SELECTED_NODE_ID && !connIds.has(n.id)) return false;
+      if (q && !n.id.toLowerCase().includes(q) && !connIds.has(n.id)) return false;
+      if (ftk && n.toolkit !== ftk && !connIds.has(n.id)) return false;
+      if (onlyConn && !connIds.has(n.id)) return false;
+      return true;
+    });
+    const totalMatched = nodes.length;
+    nodes = nodes.slice(0, 120);
     const visIds = new Set(nodes.map(n => n.id));
     const visEdges = edges.filter(e => visIds.has(e.from) && visIds.has(e.to));
-    const cx = canvas.width / 2, cy = canvas.height / 2, rad = Math.min(cx, cy) - 65;
+    const cx = canvas.width / 2 + VIEW.panX, cy = canvas.height / 2 + VIEW.panY, rad = (Math.min(canvas.width, canvas.height) / 2 - 70) * VIEW.zoom;
     const pos = {};
     nodes.forEach((n, i) => {
       const a = (2 * Math.PI * i) / Math.max(1, nodes.length);
-      pos[n.id] = { x: cx + rad * Math.cos(a), y: cy + rad * Math.sin(a) };
+      const sx = cx + rad * Math.cos(a), sy = cy + rad * Math.sin(a);
+      pos[n.id] = { x: sx, y: sy };
+      VIEW.nodePositions.push({ id: n.id, sx, sy });
     });
     visEdges.forEach(e => {
       const p1 = pos[e.from], p2 = pos[e.to];
@@ -228,58 +390,148 @@ function renderGraph() {
     });
     nodes.forEach(n => {
       const p = pos[n.id];
-      ctx.fillStyle = colors[n.toolkit] || '#60a5fa';
-      ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = n.id === SELECTED_NODE_ID ? '#fff' : (colors[n.toolkit] || '#60a5fa');
+      ctx.beginPath(); ctx.arc(p.x, p.y, n.id === SELECTED_NODE_ID ? 7 : 5, 0, 2 * Math.PI); ctx.fill();
       ctx.fillStyle = '#cbd5e1'; ctx.font = '10px sans-serif';
-      ctx.fillText(n.id.slice(0, 26), p.x + 7, p.y + 3);
+      ctx.fillText(n.id.slice(0, 24), p.x + 7, p.y + 3);
     });
+    document.getElementById('graph-stats').textContent = `Showing ${nodes.length}/${totalMatched} matched tools (${GRAPH.nodes.length} total) | ${visEdges.length}/${edges.length} edges`;
   }
 
   document.getElementById('edge-list').innerHTML = edges.slice(0, 80).map(e => `
     <div class="edge-item">
-      <div><b>${e.from}</b> &rarr; <b>${e.to}</b> <span class="badge ${e.certainty}">${e.certainty}</span> ${e.cross_toolkit ? '<span class="badge uncertain">cross-platform</span>' : ''}</div>
+      <div><b>${e.from}</b> &rarr; <b>${e.to}</b> <span class="badge ${e.epistemic_status||e.certainty}">${e.epistemic_status||e.certainty}</span> <span class="badge">${e.source_mechanism||'unknown'}</span></div>
       <div style="color:var(--muted)">${e.type} | field: <code>${e.field || '-'}</code> ${e.transformation ? `| transform: <code>${e.transformation}</code>` : ''} ${e.condition ? `| cond: <i>${e.condition}</i>` : ''}</div>
       <pre>${e.evidence || 'No documentation evidence cited'}</pre>
     </div>
   `).join('') || '<div style="color:var(--muted);font-size:12px;">No edges match filter.</div>';
 }
 
-async function loadCatalog(mode) {
+function readCustomFile(input) {
+  const f = input.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { document.getElementById('custom-json').value = r.result; };
+  r.readAsText(f);
+}
+
+async function loadCatalog() {
   const name = document.getElementById('catalog-select').value;
-  GRAPH = await (await fetch('/api/ingest', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ catalog_name: name, mode }) })).json();
-  populateFilters(); renderGraph();
+  const mode = document.getElementById('compile-mode').value;
+  const apiKey = document.getElementById('api-key-input').value.trim();
+  const errBox = document.getElementById('ingest-err');
+  errBox.innerHTML = '';
+  const res = await fetch('/api/ingest', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ catalog_name: name, mode, api_key: apiKey || undefined }) });
+  const data = await res.json();
+  if (!res.ok) { errBox.innerHTML = `<div class="err-box">${data.error || 'Compilation failed'}</div>`; return; }
+  GRAPH = data;
+  await init();
 }
 
 async function ingestCustom() {
-  const payload = JSON.parse(document.getElementById('custom-json').value);
-  GRAPH = await (await fetch('/api/ingest', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ payload, mode:'deterministic' }) })).json();
-  populateFilters(); renderGraph();
+  const errBox = document.getElementById('ingest-err');
+  errBox.innerHTML = '';
+  let payload;
+  try { payload = JSON.parse(document.getElementById('custom-json').value); }
+  catch (e) { errBox.innerHTML = `<div class="err-box">Malformed JSON: ${e.message}</div>`; return; }
+  const mode = document.getElementById('compile-mode').value;
+  const apiKey = document.getElementById('api-key-input').value.trim();
+  const res = await fetch('/api/ingest', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ payload, mode, api_key: apiKey || undefined, graph_name: 'Custom Spec' }) });
+  const data = await res.json();
+  if (!res.ok) { errBox.innerHTML = `<div class="err-box">${data.error || 'Ingestion failed'}</div>`; return; }
+  GRAPH = data;
+  await init();
 }
 
 async function runPlanner() {
   const goal = document.getElementById('goal-input').value;
-  const known = {};
+  const mode = document.getElementById('plan-mode').value;
+  const apiKey = document.getElementById('api-key-input').value.trim();
+  const known = {}, orgCfg = {};
   document.getElementById('known-inputs').value.split(',').map(s=>s.trim()).filter(Boolean).forEach(k => known[k] = 'provided');
-  const res = await (await fetch('/api/plan', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ goal, known_inputs: known }) })).json();
-  const p = res.plan, s = res.sandbox;
+  document.getElementById('org-config-inputs').value.split(',').map(s=>s.trim()).filter(Boolean).forEach(k => orgCfg[k] = 'configured');
+  const authOn = document.getElementById('auth-refund').checked;
+  const auths = { refund_approval: authOn, customer_notification_approval: authOn, mutation_approval: authOn };
+
+  document.getElementById('plan-out').innerHTML = '<div class="notice-box">Planning and running contract simulation...</div>';
+  const resp = await fetch('/api/plan', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ goal, mode, api_key: apiKey || undefined, known_inputs: known, org_config: orgCfg, authorizations: auths })
+  });
+  const res = await resp.json();
+  if (!resp.ok) {
+    document.getElementById('plan-out').innerHTML = `<div class="err-box">${res.error || 'Planning failed'}</div>`;
+    return;
+  }
+  const p = res.plan, s = res.sandbox, pm = res.planning_meta || {};
+  LAST_PLAN_IDS = new Set(p.ordered_steps || []);
+  const statusColor = s.overall_status === 'COMPLETED_OBJECTIVE' ? 'var(--ok)' : (s.overall_status === 'UNVERIFIED_OBJECTIVE' ? 'var(--warn)' : 'var(--bad)');
+
   document.getElementById('plan-out').innerHTML = `
-    <div style="margin-bottom:6px;"><b>Sandbox:</b> <span style="color:${s.pass?'var(--ok)':'var(--bad)'}">${s.pass?'PASS':'BLOCKED'}</span> (${s.steps_executed}/${s.steps_total} steps) | <b>Prerequisites Added:</b> ${p.prerequisites_added.length}</div>
-    <div style="margin-bottom:6px;"><b>Missing Inputs:</b> ${p.missing_inputs.slice(0,6).map(m=>`<code>${m.tool}.${m.parameter}</code>`).join(', ') || 'None'}</div>
-    <ol style="padding-left:18px;margin:4px 0;">${s.trace.map(t=>`<li><code>${t.tool_id}</code> (${t.toolkit||'-'}) — <b>${t.status}</b> ${t.reason||''}</li>`).join('')}</ol>
+    <div class="notice-box">${s.simulation_notice}</div>
+    <div style="margin-bottom:6px;">
+      <b>Status:</b> <span style="color:${statusColor};font-weight:700">${s.overall_status}</span>
+      (${s.steps_executed}/${s.steps_total} steps)
+    </div>
+    <div style="color:var(--muted);margin-bottom:6px;">${s.objective_completion_assessment}</div>
+    <div style="margin-bottom:6px;">
+      <b>Mode:</b> ${pm.mode} (${pm.model}) | <b>Tokens:</b> ${pm.usage?.input_tokens||0} in / ${pm.usage?.output_tokens||0} out | <b>Time:</b> ${pm.elapsed_s||0}s
+    </div>
+    <div style="margin-bottom:6px;">
+      <b>Reused Edges:</b> ${p.reused_semantic_edges.length} semantic + ${p.reused_deterministic_edges.length} deterministic | <b>Prereqs Added:</b> ${p.prerequisites_added.length}
+    </div>
+    <div style="margin-bottom:6px;">
+      <b>Missing Bindings:</b> ${s.missing_bindings.map(m=>`<code>${m.tool_id}.${m.parameter}</code>`).join(', ') || 'None'}
+    </div>
+    <ol style="padding-left:18px;margin:4px 0;">
+      ${s.trace.map(t => {
+        const bstr = (t.bindings||[]).map(b => `${b.parameter}:${b.classification}${b.resolved?'':'(UNRESOLVED)'}`).join(', ');
+        return `<li><code>${t.tool_id}</code> (${t.toolkit||'-'}) — <b>${t.status}</b> ${t.reason||''}<div style="color:var(--muted);font-size:10px;">${bstr}</div></li>`;
+      }).join('')}
+    </ol>
   `;
+  if (document.getElementById('only-plan').checked) renderGraph();
+}
+
+function renderCatalogTable() {
+  const q = document.getElementById('cat-search').value.trim().toLowerCase();
+  const ftk = document.getElementById('cat-toolkit').value;
+  const rows = GRAPH.nodes.filter(n => (!ftk || n.toolkit === ftk) && (!q || n.id.toLowerCase().includes(q) || (n.description||'').toLowerCase().includes(q) || (n.path||'').toLowerCase().includes(q)));
+  document.getElementById('cat-count').textContent = `${rows.length} / ${GRAPH.nodes.length} tools`;
+  document.getElementById('cat-tbody').innerHTML = rows.slice(0, 150).map(n => `
+    <tr style="cursor:pointer" onclick="inspectTool('${n.id}')">
+      <td><code>${n.id}</code></td><td>${n.toolkit}</td><td>${n.method||'-'}</td><td><code>${n.path||'-'}</code></td>
+      <td>${((n.input_schema||{}).required||[]).join(', ') || '-'}</td>
+    </tr>
+  `).join('');
+}
+
+function inspectTool(id) {
+  const n = GRAPH.nodes.find(x => x.id === id);
+  if (!n) return;
+  document.getElementById('cat-schema-inspector').innerHTML = `<h3>${n.id} (${n.toolkit})</h3><pre>${JSON.stringify(n, null, 2)}</pre>`;
 }
 
 async function loadBenchmarks() {
   const data = await (await fetch('/api/benchmarks')).json();
-  const tb = document.querySelector('#bench-table tbody');
-  tb.innerHTML = data.runs.map(r => `
+  BENCH_ROWS = data.runs || [];
+  renderBenchTable();
+}
+
+function renderBenchTable() {
+  const f = document.getElementById('bench-filter').value;
+  const rows = BENCH_ROWS.filter(r => !f || r.experiment_type === f);
+  document.querySelector('#bench-table tbody').innerHTML = rows.map(r => `
     <tr>
-      <td>${r.suite}</td><td>${r.run_id}</td><td>${r.status}</td>
-      <td>${r.input_tokens}</td><td>${r.reasoning_tokens} / ${r.output_tokens}</td><td>${r.elapsed_s}</td>
-      <td>${r.score.equiv_recall || r.score.positive_recall || '-'}</td>
-      <td>${r.score.cross_toolkit_recall || '-'}</td>
-      <td>${r.score.false_edge_traps_triggered ?? '-'}</td>
-      <td>${r.score.workflow_passes !== undefined ? `${r.score.workflow_passes}/${r.score.workflow_total}` : '-'}</td>
+      <td>${r.suite}</td>
+      <td><code>${r.run_id}</code> ${r.is_standalone_direct ? '<span class="badge uncertain">STANDALONE DIRECT</span>' : ''}</td>
+      <td>${r.experiment_type}</td>
+      <td>${(r.input_tokens||0).toLocaleString()}</td>
+      <td>${(r.reasoning_tokens||0).toLocaleString()} / ${(r.output_tokens||0).toLocaleString()}</td>
+      <td>${r.elapsed_s}</td>
+      <td>${r.recall_display}</td>
+      <td>${r.cross_toolkit_display}</td>
+      <td>${r.workflow_display}</td>
+      <td style="color:var(--muted);font-size:11px;">${r.limitations}</td>
     </tr>
   `).join('');
 }
