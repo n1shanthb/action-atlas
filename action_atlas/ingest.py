@@ -7,8 +7,38 @@ from pathlib import Path
 from typing import Any
 
 
+def extract_nested_schema_paths(schema: Any, prefix: str = '', depth: int = 0) -> list[dict]:
+    """Bounded nested schema representation preserving field paths, array element types, and resource ID semantics."""
+    if depth > 3 or not isinstance(schema, dict):
+        return []
+    paths: list[dict] = []
+    props = schema.get('properties') or {}
+    if isinstance(props, dict):
+        for k, v in list(props.items())[:25]:
+            p = f'{prefix}.{k}' if prefix else k
+            t = v.get('type', 'any') if isinstance(v, dict) else 'any'
+            is_arr = (t == 'array') or (isinstance(v, dict) and 'items' in v)
+            elem_type = None
+            if is_arr and isinstance(v, dict) and isinstance(v.get('items'), dict):
+                elem_type = v['items'].get('type', 'object')
+            paths.append({
+                'path': p,
+                'type': t,
+                'is_array': is_arr,
+                'element_type': elem_type,
+                'is_resource_id': any(h in k.lower() for h in ID_HINTS),
+                'requires_selection': is_arr,
+            })
+            if isinstance(v, dict):
+                paths.extend(extract_nested_schema_paths(v, p, depth + 1))
+    items = schema.get('items')
+    if isinstance(items, dict):
+        paths.extend(extract_nested_schema_paths(items, f'{prefix}[]' if prefix else '[]', depth + 1))
+    return paths[:40]
+
+
 def compact_schema(s: Any, depth: int = 0) -> dict:
-    if depth > 2 or not isinstance(s, dict):
+    if depth > 3 or not isinstance(s, dict):
         return {}
     out: dict[str, Any] = {}
     if 'type' in s:

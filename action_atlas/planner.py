@@ -7,6 +7,7 @@ from typing import Any
 
 from graph import ActionGraph
 import compiler
+import ingest
 
 STOPWORDS = {
     'the', 'and', 'for', 'with', 'that', 'this', 'from', 'into', 'then', 'when',
@@ -22,6 +23,7 @@ KNOWN_SERVICE_NAMES = {
 }
 AMBIGUOUS_BARE_FIELDS = {'id', 'key', 'name', 'type', 'status', 'url'}
 VALIDATED_TRANSFORMATIONS = {
+    'passthrough',
     'extract_first_id',
     'data[].id -> charge',
     'sid -> AccountSid',
@@ -145,6 +147,7 @@ def resolve_goal_offline(
     goal: str,
     max_seed_tools: int = 16,
     contract: dict | None = None,
+    ranking_bonus: float = 1.5,
 ) -> list[str]:
     """Zero-token clause-based goal resolver; refuses to substitute unrelated toolkits when required services are missing."""
     c = contract or build_objective_contract(graph, goal)
@@ -192,8 +195,8 @@ def resolve_goal_offline(
             score = id_hits * 4.0 + desc_hits * 1.2
             if not want_noisy and any(ns in nid_l for ns in NOISY_SUBSTRINGS):
                 score -= 6.0
-            if nid in semantic_nodes:
-                score += 1.5
+            if nid in semantic_nodes and ranking_bonus:
+                score += ranking_bonus
             score -= len(nid) * 0.03
             best.append((score, nid))
 
@@ -322,13 +325,15 @@ def _resolve_step_bindings(
     known_inputs: dict[str, Any],
     org_config: dict[str, Any],
     authorizations: dict[str, bool],
+    selection_rules: dict[str, str] | None = None,
 ) -> list[dict]:
-    """Classify every required parameter with typed provenance."""
+    """Classify every required parameter with typed provenance and explicit array-selection guards."""
     node = graph.nodes_by_id[nid]
     tk = node.get('toolkit')
     req = (node.get('input_schema') or {}).get('required') or []
     in_props = (node.get('input_schema') or {}).get('properties') or {}
     executed_set = set(executed_steps)
+    sel_rules = dict(selection_rules or {})
 
     bindings: list[dict] = []
     for param in req:
@@ -366,10 +371,21 @@ def _resolve_step_bindings(
 
         if resolved_edge:
             trans = (resolved_edge.get('transformation') or '').strip()
+            src_paths = ingest.extract_nested_schema_paths((graph.nodes_by_id.get(resolved_edge['from']) or {}).get('output_schema') or {})
+            src_has_array = any(sp['is_array'] for sp in src_paths)
+            if (trans == 'extract_first_id' or src_has_array and '[]' in (resolved_edge.get('field') or '')) and param not in sel_rules:
+                bindings.append({
+                    'parameter': param,
+                    'expected_type': expected_type,
+                    'classification': 'unsupported_binding',
+                    'source': f"Ambiguous array selection from {resolved_edge['from']}: requires explicit selection_rule",
+                    'resolved': False,
+                })
+                continue
             bindings.append({
                 'parameter': param,
                 'expected_type': expected_type,
-                'classification': 'verified_transformation' if trans else 'previous_step_output',
+                'classification': 'verified_transformation' if (trans and trans != 'passthrough') else 'previous_step_output',
                 'source': resolved_edge['from'],
                 'edge_type': resolved_edge['type'],
                 'transformation': trans,
@@ -443,6 +459,8 @@ def plan_workflow(
     expected_milestones: dict[str, list[str]] | None = None,
     expected_prereqs: list[list[list[str]]] | None = None,
     mode: str = 'offline',
+    ranking_bonus: float = 1.5,
+    selection_rules: dict[str, str] | None = None,
 ) -> dict:
     """Deterministic ActionGraph closure, producer selection, cycle-safe DAG ordering, and typed binding resolution."""
     known = dict(known_inputs or {})
@@ -481,7 +499,7 @@ def plan_workflow(
     seed_ids = (
         [s for s in seed_override if s in graph.nodes_by_id]
         if seed_override is not None
-        else resolve_goal_offline(graph, goal, max_seed_tools=max_seed_tools, contract=contract)
+        else resolve_goal_offline(graph, goal, max_seed_tools=max_seed_tools, contract=contract, ranking_bonus=ranking_bonus)
     )
 
     sub_nodes, sub_edges = graph.closure(seed_ids, max_hops=1)
@@ -570,7 +588,7 @@ def plan_workflow(
         for nid in ordered:
             node = graph.nodes_by_id[nid]
             req = (node.get('input_schema') or {}).get('required') or []
-            bindings = _resolve_step_bindings(graph, nid, executed_so_far, known, org_cfg, auths)
+            bindings = _resolve_step_bindings(graph, nid, executed_so_far, known, org_cfg, auths, selection_rules=selection_rules)
             step_missing = [b['parameter'] for b in bindings if not b['resolved'] and b['classification'] == 'missing_input']
             step_unsupported = [b for b in bindings if not b['resolved'] and b['classification'] == 'unsupported_binding']
             for m in step_missing:

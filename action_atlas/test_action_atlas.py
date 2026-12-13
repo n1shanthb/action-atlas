@@ -284,6 +284,69 @@ class ActionAtlasCoreTests(unittest.TestCase):
         self.assertEqual(c['required_services'], ['github', 'jira'])
         self.assertEqual(len(c['proposed_milestones']), 2)
 
+    def test_21_nested_schema_paths_and_det_v2(self):
+        schema = {
+            'type': 'object',
+            'properties': {
+                'data': {'type': 'array', 'items': {'type': 'object', 'properties': {'charge_id': {'type': 'string'}}}},
+            },
+        }
+        paths = ingest.extract_nested_schema_paths(schema)
+        self.assertTrue(any(p['path'] == 'data' and p['is_array'] and p['requires_selection'] for p in paths))
+        self.assertTrue(any(p['path'] == 'data[].charge_id' and p['is_resource_id'] for p in paths))
+        nodes = [
+            {'id': 'P_LIST', 'toolkit': 's', 'input_schema': {'properties': {}}, 'output_schema': schema},
+            {'id': 'C_GET', 'toolkit': 's', 'input_schema': {'properties': {'charge_id': {'type': 'string'}}, 'required': ['charge_id']}, 'output_schema': {}},
+        ]
+        g2 = compiler.compile_deterministic_v2(nodes)
+        self.assertEqual(len(g2.edges), 1)
+
+    def test_22_ambiguous_array_selection_blocked_without_rule(self):
+        nodes = [
+            {'id': 'LIST_CHARGES', 'toolkit': 'stripe', 'input_schema': {'properties': {}}, 'output_schema': {'type': 'object', 'properties': {'data': {'type': 'array', 'items': {'type': 'object', 'properties': {'id': {'type': 'string'}}}}}}},
+            {'id': 'REFUND_CHARGE', 'toolkit': 'stripe', 'input_schema': {'properties': {'charge': {'type': 'string'}}, 'required': ['charge']}, 'output_schema': {}},
+        ]
+        g = ActionGraph(nodes, [
+            {'from': 'LIST_CHARGES', 'to': 'REFUND_CHARGE', 'type': 'data_dependency', 'field': 'data[].id->charge', 'transformation': 'extract_first_id', 'certainty': 'confirmed', 'evidence': 'charge list'},
+        ])
+        sim_blocked = sandbox.simulate_plan(g, ['LIST_CHARGES', 'REFUND_CHARGE'], expected_milestones={'r': ['REFUND_CHARGE']}, expected_prereqs=[])
+        self.assertEqual(sim_blocked['overall_status'], 'BLOCKED_PLAN')
+        self.assertIn('Ambiguous array selection', sim_blocked['unsupported_bindings'][0]['reason'])
+        sim_ok = sandbox.simulate_plan(g, ['LIST_CHARGES', 'REFUND_CHARGE'], expected_milestones={'r': ['REFUND_CHARGE']}, expected_prereqs=[], selection_rules={'charge': 'explicit_user_pick'})
+        self.assertEqual(sim_ok['overall_status'], 'COMPLETED_OBJECTIVE')
+
+    def test_23_versioned_equivalence_evaluator_and_non_equiv_exclusion(self):
+        g = ActionGraph([
+            {'id': 'STRIPE_GETCHARGES', 'toolkit': 'stripe', 'input_schema': {}, 'output_schema': {}},
+            {'id': 'STRIPE_POSTCHARGESCHARGEREFUNDS', 'toolkit': 'stripe', 'input_schema': {'properties': {'charge': {'type': 'string'}}, 'required': ['charge']}, 'output_schema': {}},
+        ], [])
+        sim = sandbox.simulate_plan(
+            g, ['STRIPE_GETCHARGES', 'STRIPE_POSTCHARGESCHARGEREFUNDS'],
+            initial_context={'charge': 'ch_1'},
+            authorizations={'refund_approval': True},
+            expected_milestones={'refund': ['STRIPE_POSTREFUNDS', 'STRIPE_POSTCHARGESCHARGEREFUNDS']},
+            expected_prereqs=[[['STRIPE_GETCHARGES'], ['STRIPE_POSTREFUNDS']]],
+            equivalence_rules=sandbox.EQUIVALENCE_REGISTRY_V1,
+        )
+        self.assertEqual(sim['prereqs_hit'], 0)
+        self.assertEqual(sim['overall_status'], 'INCOMPLETE_PLAN')
+        self.assertEqual(sim['equiv_prereqs_hit'], 1)
+        self.assertEqual(sim['equiv_overall_status'], 'COMPLETED_OBJECTIVE')
+        self.assertIn('STRIPE_POSTCHARGESCHARGEREFUND', sandbox.EQUIVALENCE_REGISTRY_V1['STRIPE_POSTREFUNDS']['non_equivalent_excluded'])
+
+    def test_24_semantic_edge_causal_ablation_without_ranking_bonus(self):
+        nodes = [
+            {'id': 'TWILIO_CREATEQUEUE', 'toolkit': 'twilio', 'description': 'Create queue', 'input_schema': {'properties': {'FriendlyName': {'type': 'string'}}, 'required': ['FriendlyName']}, 'output_schema': {'properties': {'sid': {'type': 'string'}}}},
+            {'id': 'TWILIO_LISTMEMBER', 'toolkit': 'twilio', 'description': 'List queue members', 'input_schema': {'properties': {'QueueSid': {'type': 'string'}}, 'required': ['QueueSid']}, 'output_schema': {}},
+        ]
+        edge = {'from': 'TWILIO_CREATEQUEUE', 'to': 'TWILIO_LISTMEMBER', 'type': 'data_dependency', 'field': 'QueueSid', 'transformation': 'passthrough', 'certainty': 'confirmed', 'evidence': ':sid', 'source_mechanism': 'savant_global_1m'}
+        g_sav = ActionGraph(nodes, [edge])
+        g_det = compiler.compile_deterministic(nodes)
+        for gr, expected_status in [(g_det, 'BLOCKED_PLAN'), (g_sav, 'COMPLETED_OBJECTIVE')]:
+            pl = planner.plan_workflow(gr, 'Create a Twilio queue and list members in that queue.', known_inputs={'FriendlyName': 'q1'}, expected_milestones={'c': ['TWILIO_CREATEQUEUE'], 'm': ['TWILIO_LISTMEMBER']}, expected_prereqs=[[['TWILIO_CREATEQUEUE'], ['TWILIO_LISTMEMBER']]], ranking_bonus=0.0)
+            sm = sandbox.simulate_plan(gr, pl['ordered_steps'], initial_context={'FriendlyName': 'q1'}, expected_milestones={'c': ['TWILIO_CREATEQUEUE'], 'm': ['TWILIO_LISTMEMBER']}, expected_prereqs=[[['TWILIO_CREATEQUEUE'], ['TWILIO_LISTMEMBER']]], contract=pl['objective_contract'])
+            self.assertEqual(sm['overall_status'], expected_status)
+
 
 if __name__ == '__main__':
     unittest.main()

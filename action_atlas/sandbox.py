@@ -5,6 +5,18 @@ from typing import Any
 from graph import ActionGraph
 import planner
 
+EQUIVALENCE_REGISTRY_V1: dict[str, dict] = {
+    'STRIPE_POSTREFUNDS': {
+        'equivalent_tools': ['STRIPE_POSTCHARGESCHARGEREFUNDS'],
+        'reason': 'Both POST /v1/refunds and POST /v1/charges/{charge}/refunds create a Refund object for a charge under refund_approval.',
+        'non_equivalent_excluded': {'STRIPE_POSTCHARGESCHARGEREFUND': 'Returns Charge object instead of Refund object'},
+    },
+    'STRIPE_GETREFUNDSREFUND': {
+        'equivalent_tools': ['STRIPE_GETCHARGESCHARGEREFUNDSREFUND'],
+        'reason': 'Both GET /v1/refunds/{refund} and GET /v1/charges/{charge}/refunds/{refund} retrieve an existing Refund object.',
+    },
+}
+
 
 def simulate_plan(
     graph: ActionGraph,
@@ -16,6 +28,8 @@ def simulate_plan(
     authorizations: dict[str, bool] | None = None,
     contract: dict | None = None,
     cycle_detected: list[str] | None = None,
+    selection_rules: dict[str, str] | None = None,
+    equivalence_rules: dict[str, dict] | None = None,
 ) -> dict:
     """Simulate executing ordered_steps and separate tool validity, bindings, prereqs, cycles, milestones, and objective assessment."""
     known = dict(initial_context or {})
@@ -112,7 +126,7 @@ def simulate_plan(
             continue
         attempted_steps += 1
 
-        bindings = planner._resolve_step_bindings(graph, tool_id, executed_list, known, org_cfg, auths)
+        bindings = planner._resolve_step_bindings(graph, tool_id, executed_list, known, org_cfg, auths, selection_rules=selection_rules)
         step_missing = [b for b in bindings if not b['resolved'] and b['classification'] == 'missing_input']
         step_unsupported = [b for b in bindings if not b['resolved'] and b['classification'] == 'unsupported_binding']
         step_unauth = [b for b in bindings if not b['resolved'] and b['classification'] == 'explicit_authorization']
@@ -197,9 +211,21 @@ def simulate_plan(
             if any(s in pos and d in pos and pos[s] < pos[d] for s in srcs for d in dsts)
         )
         prereqs_ok = (prereqs_hit == prereqs_total)
+        equiv_prereqs_hit = prereqs_hit
+        if equivalence_rules:
+            def _expand(tids: list[str]) -> set[str]:
+                out = set(tids)
+                for tid in tids:
+                    out.update((equivalence_rules.get(tid) or {}).get('equivalent_tools', []))
+                return out
+            equiv_prereqs_hit = sum(
+                1 for srcs, dsts in expected_prereqs
+                if any(s in pos and d in pos and pos[s] < pos[d] for s in _expand(srcs) for d in _expand(dsts))
+            )
     else:
         prereqs_total = None
         prereqs_hit = None
+        equiv_prereqs_hit = None
         prereqs_ok = True
 
     params_ok = (len(missing_bindings) == 0) and (len(unsupported_bindings) == 0) and (len(missing_authorizations) == 0)
@@ -245,7 +271,9 @@ def simulate_plan(
         'milestones_hit': simulated_completed_milestones,
         'milestones_total': milestones_total,
         'prereqs_hit': prereqs_hit,
+        'equiv_prereqs_hit': equiv_prereqs_hit,
         'prereqs_total': prereqs_total,
+        'equiv_overall_status': 'COMPLETED_OBJECTIVE' if (milestones_known and milestones_ok and params_ok and not blocked_steps and not invalid_tools and (equiv_prereqs_hit == prereqs_total)) else overall_status,
         'unsatisfied_prerequisites': unsatisfied_prerequisites,
         'invalid_tool_references': invalid_tools,
         'blocked_steps': blocked_steps,

@@ -121,6 +121,53 @@ def compile_deterministic(nodes: list[dict]) -> ActionGraph:
     )
 
 
+def compile_deterministic_v2(nodes: list[dict]) -> ActionGraph:
+    """Improved deterministic compiler using bounded nested schema paths (excluding ambiguous bare IDs)."""
+    base = compile_deterministic(nodes)
+    edges = list(base.edges)
+    in_fields: dict[str, set[str]] = {}
+    out_nested: dict[str, set[str]] = {}
+    for n in nodes:
+        nid = n['id']
+        in_fields[nid] = {
+            k.lower() for k in ((n.get('input_schema') or {}).get('properties') or {}).keys()
+            if k.lower() not in {'id', 'key', 'number', 'owner', 'repo', 'name', 'type', 'status'}
+        }
+        paths = ingest.extract_nested_schema_paths(n.get('output_schema') or {})
+        out_nested[nid] = {
+            p['path'].split('.')[-1].lower()
+            for p in paths
+            if p['is_resource_id'] and not p['is_array']
+            and p['path'].split('.')[-1].lower() not in {'id', 'key', 'number', 'owner', 'repo', 'name', 'type', 'status'}
+        }
+    for p in nodes:
+        for c in nodes:
+            if p['id'] == c['id'] or p['toolkit'] != c['toolkit']:
+                continue
+            for f in sorted(out_nested[p['id']] & in_fields[c['id']]):
+                edges.append({
+                    'from': p['id'],
+                    'to': c['id'],
+                    'type': 'data_dependency',
+                    'field': f,
+                    'transformation': '',
+                    'condition': '',
+                    'certainty': 'inferred',
+                    'source_mechanism': 'deterministic_schema_v2',
+                    'evidence': f'Nested schema path {f} within toolkit {p["toolkit"]}',
+                })
+    return ActionGraph(
+        nodes,
+        edges,
+        metadata={
+            'compiler': 'deterministic_schema_v2',
+            'model': 'none (deterministic_v2)',
+            'catalog_fingerprint': ingest.catalog_fingerprint(nodes),
+            'compilation_config': {'mode': 'deterministic_v2'},
+        },
+    )
+
+
 def compile_with_savant(
     nodes: list[dict],
     output_dir: Path,
