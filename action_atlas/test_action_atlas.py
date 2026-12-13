@@ -261,6 +261,29 @@ class ActionAtlasCoreTests(unittest.TestCase):
         self.assertTrue(row['is_standalone_direct'])
         self.assertEqual(row['recall_display'], '8/8 milestones')
 
+    def test_19_step_count_semantics_blocks_missing_input(self):
+        g = ActionGraph([
+            {'id': 'STEP_OK', 'toolkit': 't', 'input_schema': {'properties': {}, 'required': []}, 'output_schema': {'properties': {}}},
+            {'id': 'STEP_MISS', 'toolkit': 't', 'input_schema': {'properties': {'req_x': {'type': 'string'}}, 'required': ['req_x']}, 'output_schema': {'properties': {}}},
+        ], [])
+        sim = sandbox.simulate_plan(g, ['STEP_OK', 'STEP_MISS'], expected_milestones={'m1': ['STEP_OK'], 'm2': ['STEP_MISS']}, expected_prereqs=[])
+        self.assertEqual(sim['overall_status'], 'BLOCKED_PLAN')
+        self.assertEqual(sim['steps_visited'], 2)
+        self.assertEqual(sim['steps_attempted'], 2)
+        self.assertEqual(sim['steps_blocked'], 1)
+        self.assertEqual(sim['steps_successfully_simulated'], 1)
+        self.assertEqual(sim['steps_executed'], 1)
+
+    def test_20_propose_user_contract_and_endpoint(self):
+        g = ActionGraph([
+            {'id': 'GITHUB_LIST_PULL_REQUESTS', 'toolkit': 'github', 'description': 'List pull requests', 'input_schema': {'properties': {'owner': {'type': 'string'}}, 'required': ['owner']}, 'output_schema': {'properties': {}}},
+            {'id': 'JIRA_LIST_PROJECTS', 'toolkit': 'jira', 'description': 'List projects', 'input_schema': {'properties': {'cloud_id': {'type': 'string'}}, 'required': ['cloud_id']}, 'output_schema': {'properties': {}}},
+        ], [])
+        c = planner.propose_user_contract(g, 'List GitHub pull requests and list Jira projects.')
+        self.assertEqual(c['contract_provenance'], 'proposed_from_goal_clauses')
+        self.assertEqual(c['required_services'], ['github', 'jira'])
+        self.assertEqual(len(c['proposed_milestones']), 2)
+
 
 if __name__ == '__main__':
     unittest.main()
