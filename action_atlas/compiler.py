@@ -40,6 +40,12 @@ def _load_transport():
     return mod
 
 
+def _resolve_api_key(api_key: str | None = None) -> str:
+    if api_key and api_key.strip():
+        return api_key.strip()
+    return _load_api_key()
+
+
 def _load_api_key() -> str:
     if not os.environ.get('SUBQ_API_KEY'):
         for p in (Path('.env'), Path(__file__).resolve().parent.parent / '.env'):
@@ -103,7 +109,16 @@ def compile_deterministic(nodes: list[dict]) -> ActionGraph:
                     'source_mechanism': 'deterministic_schema',
                     'evidence': f'Shared schema field {f} within toolkit {p["toolkit"]}',
                 })
-    return ActionGraph(nodes, edges, metadata={'compiler': 'deterministic_schema'})
+    return ActionGraph(
+        nodes,
+        edges,
+        metadata={
+            'compiler': 'deterministic_schema',
+            'model': 'none (deterministic)',
+            'catalog_fingerprint': ingest.catalog_fingerprint(nodes),
+            'compilation_config': {'mode': 'deterministic'},
+        },
+    )
 
 
 def compile_with_savant(
@@ -113,9 +128,10 @@ def compile_with_savant(
     max_edges: int = 60,
     max_output_tokens: int = 30000,
     hard_timeout: int = 660,
+    api_key: str | None = None,
 ) -> tuple[ActionGraph, dict]:
     """Offline global semantic compilation using Savant + deterministic graph assembly."""
-    key = _load_api_key()
+    key = _resolve_api_key(api_key)
     transport = _load_transport()
     output_dir.mkdir(parents=True, exist_ok=True)
     transport.OUTPUT = output_dir
@@ -158,7 +174,10 @@ def compile_with_savant(
         edges,
         metadata={
             'compiler': 'subq-savant-1.4',
+            'model': 'subq-savant-1.4',
             'run_id': run_id,
+            'catalog_fingerprint': ingest.catalog_fingerprint(nodes),
+            'compilation_config': {'mode': 'savant', 'max_edges': max_edges, 'max_output_tokens': max_output_tokens},
             'usage': res.get('usage'),
             'elapsed_s': res.get('elapsed_s'),
             'status': res.get('status'),
@@ -355,9 +374,10 @@ def compile_targeted_batches(
     extra_context: str = '',
     max_output_tokens: int = 30000,
     hard_timeout: int = 660,
+    api_key: str | None = None,
 ) -> tuple[ActionGraph, dict]:
     """Targeted global-context compilation: Savant sees full catalog but evaluates explicit target consumer batches."""
-    key = _load_api_key()
+    key = _resolve_api_key(api_key)
     transport = _load_transport()
     output_dir.mkdir(parents=True, exist_ok=True)
     transport.OUTPUT = output_dir
@@ -454,13 +474,16 @@ def compile_targeted_batches(
 
 def compile_hybrid(
     nodes: list[dict],
-    target_ids: list[str],
+    target_ids: list[str] | None,
     output_dir: Path,
     run_id: str = 'hybrid-01',
     batch_size: int = 12,
+    api_key: str | None = None,
 ) -> tuple[ActionGraph, dict]:
     """Priority 3 Hybrid Compiler: deterministic schema edges + global Savant semantic refinement."""
     det_graph = compile_deterministic(nodes)
+    if not target_ids:
+        target_ids = [n['id'] for n in nodes[:max(batch_size, 24)]]
     det_pairs = [(e['from'], e['to'], e['field']) for e in det_graph.edges if e['to'] in set(target_ids)]
     extra_ctx = (
         f"DETERMINISTIC SCHEMA CANDIDATES ALREADY FOUND ({len(det_pairs)} sample): "
@@ -470,11 +493,14 @@ def compile_hybrid(
     )
     sav_graph, stats = compile_targeted_batches(
         nodes, target_ids, output_dir, run_id=run_id, batch_size=batch_size,
-        source_mechanism='savant_hybrid_refinement', extra_context=extra_ctx,
+        source_mechanism='savant_hybrid_refinement', extra_context=extra_ctx, api_key=api_key,
     )
     merged = ActionGraph(nodes, det_graph.edges + sav_graph.edges, metadata={
         'compiler': 'hybrid_deterministic_plus_savant',
+        'model': 'subq-savant-1.4',
         'run_id': run_id,
+        'catalog_fingerprint': ingest.catalog_fingerprint(nodes),
+        'compilation_config': {'mode': 'hybrid', 'batch_size': batch_size, 'targets_assigned': len(target_ids)},
         'deterministic_edge_count': len(det_graph.edges),
         'savant_edge_count': len(sav_graph.edges),
         'total_usage': sav_graph.metadata['total_usage'],
