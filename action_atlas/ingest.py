@@ -185,18 +185,49 @@ def ingest_catalog_list(items: list[dict], toolkit_override: str | None = None) 
 
 
 def ingest_file(path: Path, toolkit_name: str | None = None, max_tools: int | None = None) -> list[dict]:
-    raw = json.loads(path.read_text(encoding='utf-8'))
+    if not path.is_file():
+        raise FileNotFoundError(f'Catalog file not found: {path}')
+    try:
+        raw = json.loads(path.read_text(encoding='utf-8'))
+    except json.JSONDecodeError as exc:
+        raise ValueError(f'Malformed JSON in {path.name}: {exc}') from exc
     return ingest_payload(raw, toolkit_name=toolkit_name or path.stem, max_tools=max_tools)
 
 
 def ingest_payload(raw: Any, toolkit_name: str = 'service', max_tools: int | None = None) -> list[dict]:
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f'Malformed JSON specification: {exc}') from exc
     if isinstance(raw, dict) and ('openapi' in raw or 'swagger' in raw or 'paths' in raw):
-        return ingest_openapi(raw, toolkit_name=toolkit_name, max_tools=max_tools)
+        if not isinstance(raw.get('paths'), dict) or not raw['paths']:
+            raise ValueError('OpenAPI specification must include a non-empty "paths" object')
+        tools = ingest_openapi(raw, toolkit_name=toolkit_name, max_tools=max_tools)
+        if not tools:
+            raise ValueError('OpenAPI specification contained no supported HTTP operations (GET/POST/PUT/PATCH/DELETE)')
+        return tools
     if isinstance(raw, dict) and 'tools' in raw and isinstance(raw['tools'], list):
+        if not raw['tools']:
+            raise ValueError('MCP specification "tools" array is empty')
+        for idx, t in enumerate(raw['tools']):
+            if not isinstance(t, dict) or not t.get('name'):
+                raise ValueError(f'MCP tool at index {idx} is missing required "name" field')
         return ingest_mcp(raw, toolkit_name=toolkit_name)[:max_tools]
     if isinstance(raw, list):
+        if not raw:
+            raise ValueError('Tool catalog list is empty')
+        for idx, t in enumerate(raw):
+            if not isinstance(t, dict) or not (t.get('id') or t.get('slug') or t.get('name')):
+                raise ValueError(f'Catalog tool at index {idx} must be an object with "id", "slug", or "name"')
         return ingest_catalog_list(raw, toolkit_override=None)[:max_tools]
-    raise ValueError('Unsupported specification format: expected OpenAPI, MCP tools/list, or tool catalog list')
+    raise ValueError('Unsupported specification format: expected OpenAPI (paths), MCP (tools), or tool catalog list')
+
+
+def catalog_fingerprint(nodes: list[dict]) -> str:
+    """Compute deterministic SHA-256 fingerprint over normalized catalog nodes."""
+    canonical = [{'id': n.get('id'), 'toolkit': n.get('toolkit'), 'digest': n.get('source_digest')} for n in sorted(nodes, key=lambda x: x.get('id', ''))]
+    return hashlib.sha256(json.dumps(canonical, sort_keys=True).encode('utf-8')).hexdigest()[:16]
 
 
 MUTATING_VERBS = ('create', 'update', 'delete', 'post', 'put', 'patch', 'merge', 'transition', 'cancel', 'refund', 'join', 'assign', 'add', 'remove', 'archive', 'send')
