@@ -83,7 +83,22 @@
         <label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-top:6px;">
           <input type="checkbox" id="auth-refund" checked /> Simulated User Authorization (`refund_approval`, `customer_notification_approval`)
         </label>
-        <button class="primary" style="margin-top:8px;width:100%" onclick="runPlanner()">Synthesize Plan &amp; Verify in Sandbox</button>
+        <div class="grid2" style="margin-top:8px;">
+          <button class="ghost" style="width:100%;padding:7px;" onclick="interpretContract()">1. Interpret Contract</button>
+          <button class="primary" style="width:100%" onclick="runPlanner(false)">Synthesize (Unconfirmed)</button>
+        </div>
+        <div id="contract-box" style="display:none;margin-top:8px;padding:8px;border:1px solid var(--border);border-radius:6px;background:#091022;font-size:11px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <b>Confirm Objective Contract</b>
+            <span class="badge inferred">user_confirmed_intent (≠ benchmark GT)</span>
+          </div>
+          <div id="contract-summary" style="color:var(--muted);margin-bottom:4px;"></div>
+          <label style="color:var(--muted);display:block;margin-top:4px;">Required Services (comma-separated):</label>
+          <input id="contract-services" style="width:100%;margin-top:2px;" />
+          <label style="color:var(--muted);display:block;margin-top:4px;">Intended Milestones (editable JSON map):</label>
+          <textarea id="contract-milestones" rows="3" style="width:100%;margin-top:2px;font-family:monospace;font-size:11px;"></textarea>
+          <button class="primary" style="margin-top:6px;width:100%" onclick="runPlanner(true)">2. Confirm Contract &amp; Simulate</button>
+        </div>
         <div id="plan-out" style="margin-top:10px;font-size:12px;"></div>
       </div>
 
@@ -158,7 +173,7 @@
 
   <div id="view-bench" class="full-view">
     <h2>Benchmark Laboratory (Normalized Experiment Adapters)</h2>
-    <p style="color:var(--muted);font-size:13px;">Direct 1.19M-token Savant flagship runs are explicitly separated from Action Atlas compiler &amp; graph-reuse runs. Historical results are preserved verbatim.</p>
+    <p style="color:var(--muted);font-size:13px;">Direct 1.19M-token Savant flagship runs are explicitly separated from Action Atlas compiler &amp; graph-reuse runs. Initial offline compilation cost (1.19M tokens, 197.13s) is reported separately from repeated online planning; token ratios (e.g. ~10K–12.4K vs 1.19M) are not presented as matched cost/accuracy equivalence. Historical results are preserved verbatim.</p>
     <div style="margin-bottom:10px;display:flex;gap:8px;align-items:center;">
       <select id="bench-filter" onchange="renderBenchTable()">
         <option value="">All Experiment Types</option>
@@ -442,7 +457,31 @@ async function ingestCustom() {
   await init();
 }
 
-async function runPlanner() {
+async function interpretContract() {
+  const goal = document.getElementById('goal-input').value;
+  const known = {}, orgCfg = {};
+  document.getElementById('known-inputs').value.split(',').map(s=>s.trim()).filter(Boolean).forEach(k => known[k] = 'provided');
+  document.getElementById('org-config-inputs').value.split(',').map(s=>s.trim()).filter(Boolean).forEach(k => orgCfg[k] = 'configured');
+  const authOn = document.getElementById('auth-refund').checked;
+  const auths = { refund_approval: authOn, customer_notification_approval: authOn, mutation_approval: authOn };
+
+  const resp = await fetch('/api/contract', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ goal, known_inputs: known, org_config: orgCfg, authorizations: auths })
+  });
+  const data = await resp.json();
+  const c = data.contract;
+  document.getElementById('contract-box').style.display = 'block';
+  document.getElementById('contract-services').value = (c.required_services || []).join(', ');
+  document.getElementById('contract-milestones').value = JSON.stringify(c.proposed_milestones || {}, null, 2);
+  document.getElementById('contract-summary').innerHTML = `
+    <div><b>Objective:</b> ${c.objective}</div>
+    <div><b>Missing Services:</b> ${(c.missing_services||[]).join(', ') || 'None'} | <b>Required Inputs:</b> ${(c.proposed_required_inputs||[]).join(', ') || 'None'}</div>
+    <div><b>Conditional Prereqs:</b> ${(c.conditional_requirements||[]).join('; ') || 'None'} | <b>Auths:</b> ${(c.authorization_requirements||[]).join(', ') || 'None'}</div>
+  `;
+}
+
+async function runPlanner(useConfirmed) {
   const goal = document.getElementById('goal-input').value;
   const mode = document.getElementById('plan-mode').value;
   const apiKey = document.getElementById('api-key-input').value.trim();
@@ -452,10 +491,23 @@ async function runPlanner() {
   const authOn = document.getElementById('auth-refund').checked;
   const auths = { refund_approval: authOn, customer_notification_approval: authOn, mutation_approval: authOn };
 
+  let reqSvcs = null, expMs = null, expPre = null, prov = 'unconfirmed';
+  if (useConfirmed) {
+    reqSvcs = document.getElementById('contract-services').value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
+    try { expMs = JSON.parse(document.getElementById('contract-milestones').value || '{}'); }
+    catch (e) { document.getElementById('plan-out').innerHTML = `<div class="err-box">Invalid contract milestones JSON: ${e.message}</div>`; return; }
+    expPre = [];
+    prov = 'user_confirmed_intent';
+  }
+
   document.getElementById('plan-out').innerHTML = '<div class="notice-box">Planning and running contract simulation...</div>';
   const resp = await fetch('/api/plan', {
     method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({ goal, mode, api_key: apiKey || undefined, known_inputs: known, org_config: orgCfg, authorizations: auths })
+    body: JSON.stringify({
+      goal, mode, api_key: apiKey || undefined,
+      known_inputs: known, org_config: orgCfg, authorizations: auths,
+      required_services: reqSvcs, expected_milestones: expMs, expected_prereqs: expPre, contract_provenance: prov
+    })
   });
   const res = await resp.json();
   if (!resp.ok) {
@@ -470,7 +522,8 @@ async function runPlanner() {
     <div class="notice-box">${s.simulation_notice}</div>
     <div style="margin-bottom:6px;">
       <b>Status:</b> <span style="color:${statusColor};font-weight:700">${s.overall_status}</span>
-      (${s.steps_executed}/${s.steps_total} steps)
+      (${s.steps_successfully_simulated}/${s.steps_total} simulated ok | ${s.steps_visited} visited, ${s.steps_attempted} attempted, ${s.steps_blocked} blocked)
+      <span class="badge inferred">${res.contract_provenance || 'unconfirmed'}</span>
     </div>
     <div style="color:var(--muted);margin-bottom:6px;">${s.objective_completion_assessment}</div>
     <div style="margin-bottom:6px;">
