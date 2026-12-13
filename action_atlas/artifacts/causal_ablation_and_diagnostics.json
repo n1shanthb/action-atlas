@@ -1,0 +1,474 @@
+{
+  "flagship_simulation": {
+    "run_id": "compact-reuse-obj1 (repaired simulation)",
+    "initial_compile_tokens": 1186006,
+    "initial_compile_elapsed_s": 197.132,
+    "online_plan_tokens": 12409,
+    "steps_visited": 20,
+    "steps_attempted": 20,
+    "steps_blocked": 0,
+    "steps_successfully_simulated": 20,
+    "steps_total": 20,
+    "milestones_hit": 8,
+    "milestones_total": 8,
+    "exact_prereqs_hit": 6,
+    "exact_overall_status": "INCOMPLETE_PLAN",
+    "equiv_prereqs_hit": 8,
+    "equiv_overall_status": "COMPLETED_OBJECTIVE",
+    "prereqs_total": 8,
+    "missing_required_params_count": 0,
+    "equivalence_note": "STRIPE_POSTCHARGESCHARGEREFUNDS == STRIPE_POSTREFUNDS (Refund output); STRIPE_POSTCHARGESCHARGEREFUND excluded (Charge output)."
+  },
+  "causal_ablation_5_arms": [
+    {
+      "objective_id": "S1_twilio_renamed_media",
+      "mechanism_classification": "Combined Dependency + Ranking",
+      "arm": "A_det_v1",
+      "overall_status": "BLOCKED_PLAN",
+      "milestones": "0/2",
+      "prereqs": "0/1",
+      "simulated_ok": "0/2",
+      "missing_inputs": 2,
+      "semantic_edges_used": 0,
+      "online_tokens": 0,
+      "latency_ms": 5.7,
+      "steps": [
+        "TWILIO_CREATEMESSAGEFEEDBACK",
+        "TWILIO_LISTMEDIA"
+      ]
+    },
+    {
+      "objective_id": "S1_twilio_renamed_media",
+      "mechanism_classification": "Combined Dependency + Ranking",
+      "arm": "B_det_v2",
+      "overall_status": "BLOCKED_PLAN",
+      "milestones": "0/2",
+      "prereqs": "0/1",
+      "simulated_ok": "0/2",
+      "missing_inputs": 3,
+      "semantic_edges_used": 0,
+      "online_tokens": 0,
+      "latency_ms": 58.8,
+      "steps": [
+        "TWILIO_CREATEUSERDEFINEDMESSAGE",
+        "TWILIO_LISTMEDIA"
+      ]
+    },
+    {
+      "objective_id": "S1_twilio_renamed_media",
+      "mechanism_classification": "Combined Dependency + Ranking",
+      "arm": "C_savant_global",
+      "overall_status": "COMPLETED_OBJECTIVE",
+      "milestones": "2/2",
+      "prereqs": "1/1",
+      "simulated_ok": "2/2",
+      "missing_inputs": 0,
+      "semantic_edges_used": 1,
+      "online_tokens": 0,
+      "latency_ms": 5.8,
+      "steps": [
+        "TWILIO_CREATEMESSAGE",
+        "TWILIO_LISTMEDIA"
+      ]
+    },
+    {
+      "objective_id": "S1_twilio_renamed_media",
+      "mechanism_classification": "Combined Dependency + Ranking",
+      "arm": "D_savant_edge_removed",
+      "overall_status": "BLOCKED_PLAN",
+      "milestones": "1/2",
+      "prereqs": "0/1",
+      "simulated_ok": "1/2",
+      "missing_inputs": 1,
+      "semantic_edges_used": 0,
+      "online_tokens": 0,
+      "latency_ms": 7.6,
+      "steps": [
+        "TWILIO_CREATEMESSAGE",
+        "TWILIO_LISTMEDIA"
+      ]
+    },
+    {
+      "objective_id": "S1_twilio_renamed_media",
+      "mechanism_classification": "Combined Dependency + Ranking",
+      "arm": "E_savant_no_rank_bonus",
+      "overall_status": "BLOCKED_PLAN",
+      "milestones": "2/2",
+      "prereqs": "1/1",
+      "simulated_ok": "2/3",
+      "missing_inputs": 1,
+      "semantic_edges_used": 1,
+      "online_tokens": 0,
+      "latency_ms": 8.9,
+      "steps": [
+        "TWILIO_CREATEMESSAGEFEEDBACK",
+        "TWILIO_CREATEMESSAGE",
+        "TWILIO_LISTMEDIA"
+      ]
+    },
+    {
+      "objective_id": "S2_twilio_renamed_queue",
+      "mechanism_classification": "Pure Semantic Dependency (:sid -> QueueSid; identical tools across all 5 arms)",
+      "arm": "A_det_v1",
+      "overall_status": "BLOCKED_PLAN",
+      "milestones": "1/2",
+      "prereqs": "0/1",
+      "simulated_ok": "1/2",
+      "missing_inputs": 1,
+      "semantic_edges_used": 0,
+      "online_tokens": 0,
+      "latency_ms": 6.4,
+      "steps": [
+        "TWILIO_CREATEQUEUE",
+        "TWILIO_LISTMEMBER"
+      ]
+    },
+    {
+      "objective_id": "S2_twilio_renamed_queue",
+      "mechanism_classification": "Pure Semantic Dependency (:sid -> QueueSid; identical tools across all 5 arms)",
+      "arm": "B_det_v2",
+      "overall_status": "BLOCKED_PLAN",
+      "milestones": "1/2",
+      "prereqs": "0/1",
+      "simulated_ok": "1/2",
+      "missing_inputs": 1,
+      "semantic_edges_used": 0,
+      "online_tokens": 0,
+      "latency_ms": 43.3,
+      "steps": [
+        "TWILIO_CREATEQUEUE",
+        "TWILIO_LISTMEMBER"
+      ]
+    },
+    {
+      "objective_id": "S2_twilio_renamed_queue",
+      "mechanism_classification": "Pure Semantic Dependency (:sid -> QueueSid; identical tools across all 5 arms)",
+      "arm": "C_savant_global",
+      "overall_status": "COMPLETED_OBJECTIVE",
+      "milestones": "2/2",
+      "prereqs": "1/1",
+      "simulated_ok": "2/2",
+      "missing_inputs": 0,
+      "semantic_edges_used": 1,
+      "online_tokens": 0,
+      "latency_ms": 5.8,
+      "steps": [
+        "TWILIO_CREATEQUEUE",
+        "TWILIO_LISTMEMBER"
+      ]
+    },
+    {
+      "objective_id": "S2_twilio_renamed_queue",
+      "mechanism_classification": "Pure Semantic Dependency (:sid -> QueueSid; identical tools across all 5 arms)",
+      "arm": "D_savant_edge_removed",
+      "overall_status": "BLOCKED_PLAN",
+      "milestones": "1/2",
+      "prereqs": "0/1",
+      "simulated_ok": "1/2",
+      "missing_inputs": 1,
+      "semantic_edges_used": 0,
+      "online_tokens": 0,
+      "latency_ms": 6.9,
+      "steps": [
+        "TWILIO_CREATEQUEUE",
+        "TWILIO_LISTMEMBER"
+      ]
+    },
+    {
+      "objective_id": "S2_twilio_renamed_queue",
+      "mechanism_classification": "Pure Semantic Dependency (:sid -> QueueSid; identical tools across all 5 arms)",
+      "arm": "E_savant_no_rank_bonus",
+      "overall_status": "COMPLETED_OBJECTIVE",
+      "milestones": "2/2",
+      "prereqs": "1/1",
+      "simulated_ok": "2/2",
+      "missing_inputs": 0,
+      "semantic_edges_used": 1,
+      "online_tokens": 0,
+      "latency_ms": 7.6,
+      "steps": [
+        "TWILIO_CREATEQUEUE",
+        "TWILIO_LISTMEMBER"
+      ]
+    },
+    {
+      "objective_id": "S3_cond_auth_ranking",
+      "mechanism_classification": "Pure Ranking Prior (+1.5 semantic_nodes boost)",
+      "arm": "A_det_v1",
+      "overall_status": "BLOCKED_PLAN",
+      "milestones": "2/3",
+      "prereqs": "0/0",
+      "simulated_ok": "2/3",
+      "missing_inputs": 1,
+      "semantic_edges_used": 0,
+      "online_tokens": 0,
+      "latency_ms": 13.5,
+      "steps": [
+        "STRIPE_GETCUSTOMERS",
+        "STRIPE_POSTCHARGESCHARGEREFUND",
+        "TWILIO_CREATEMESSAGEFEEDBACK"
+      ]
+    },
+    {
+      "objective_id": "S3_cond_auth_ranking",
+      "mechanism_classification": "Pure Ranking Prior (+1.5 semantic_nodes boost)",
+      "arm": "B_det_v2",
+      "overall_status": "BLOCKED_PLAN",
+      "milestones": "2/3",
+      "prereqs": "0/0",
+      "simulated_ok": "2/3",
+      "missing_inputs": 2,
+      "semantic_edges_used": 0,
+      "online_tokens": 0,
+      "latency_ms": 57.3,
+      "steps": [
+        "STRIPE_GETCUSTOMERS",
+        "STRIPE_POSTCHARGESCHARGEREFUND",
+        "TWILIO_CREATEUSERDEFINEDMESSAGE"
+      ]
+    },
+    {
+      "objective_id": "S3_cond_auth_ranking",
+      "mechanism_classification": "Pure Ranking Prior (+1.5 semantic_nodes boost)",
+      "arm": "C_savant_global",
+      "overall_status": "COMPLETED_OBJECTIVE",
+      "milestones": "3/3",
+      "prereqs": "0/0",
+      "simulated_ok": "3/3",
+      "missing_inputs": 0,
+      "semantic_edges_used": 0,
+      "online_tokens": 0,
+      "latency_ms": 15.3,
+      "steps": [
+        "STRIPE_GETCUSTOMERS",
+        "STRIPE_POSTCHARGESCHARGEREFUND",
+        "TWILIO_CREATEMESSAGE"
+      ]
+    },
+    {
+      "objective_id": "S3_cond_auth_ranking",
+      "mechanism_classification": "Pure Ranking Prior (+1.5 semantic_nodes boost)",
+      "arm": "D_savant_edge_removed",
+      "overall_status": "BLOCKED_PLAN",
+      "milestones": "2/3",
+      "prereqs": "0/0",
+      "simulated_ok": "2/3",
+      "missing_inputs": 1,
+      "semantic_edges_used": 0,
+      "online_tokens": 0,
+      "latency_ms": 13.1,
+      "steps": [
+        "STRIPE_GETCUSTOMERS",
+        "STRIPE_POSTCHARGESCHARGEREFUND",
+        "TWILIO_CREATEMESSAGEFEEDBACK"
+      ]
+    },
+    {
+      "objective_id": "S3_cond_auth_ranking",
+      "mechanism_classification": "Pure Ranking Prior (+1.5 semantic_nodes boost)",
+      "arm": "E_savant_no_rank_bonus",
+      "overall_status": "BLOCKED_PLAN",
+      "milestones": "2/3",
+      "prereqs": "0/0",
+      "simulated_ok": "2/3",
+      "missing_inputs": 1,
+      "semantic_edges_used": 0,
+      "online_tokens": 0,
+      "latency_ms": 16.0,
+      "steps": [
+        "STRIPE_GETCUSTOMERS",
+        "STRIPE_POSTCHARGESCHARGEREFUND",
+        "TWILIO_CREATEMESSAGEFEEDBACK"
+      ]
+    }
+  ],
+  "unreported_sixth_arm_note": "Arm F (Compact Savant-assisted planning) was not run on S1-S3; not fabricated.",
+  "semantic_diagnostics": {
+    "semantic_only_total": 53,
+    "strict_dual_endpoint_verified": 35,
+    "semantic_audit_token_verified": 42,
+    "failing_strict_count": 18,
+    "failing_strict_edges": [
+      {
+        "from": "JIRA_LIST_PROJECTS",
+        "to": "JIRA_GET_PROJECT",
+        "field": "project_id",
+        "evidence": ":id",
+        "transformation": "passthrough",
+        "src_out_verified": false,
+        "dst_in_verified": true,
+        "classification": "inferred_requires_confirmation"
+      },
+      {
+        "from": "JIRA_LIST_PROJECTS",
+        "to": "JIRA_LIST_ISSUES",
+        "field": "project_id",
+        "evidence": ":id",
+        "transformation": "passthrough",
+        "src_out_verified": false,
+        "dst_in_verified": true,
+        "classification": "inferred_requires_confirmation"
+      },
+      {
+        "from": "JIRA_GET_TRANSITIONS",
+        "to": "JIRA_TRANSITION_ISSUE",
+        "field": "transition_id",
+        "evidence": ":id",
+        "transformation": "passthrough",
+        "src_out_verified": false,
+        "dst_in_verified": true,
+        "classification": "inferred_requires_confirmation"
+      },
+      {
+        "from": "JIRA_LIST_USERS",
+        "to": "JIRA_ASSIGN_ISSUE",
+        "field": "account_id",
+        "evidence": ":accountId",
+        "transformation": "passthrough",
+        "src_out_verified": false,
+        "dst_in_verified": true,
+        "classification": "inferred_requires_confirmation"
+      },
+      {
+        "from": "JIRA_SEARCH_USERS",
+        "to": "JIRA_ASSIGN_ISSUE",
+        "field": "account_id",
+        "evidence": ":accountId",
+        "transformation": "passthrough",
+        "src_out_verified": false,
+        "dst_in_verified": true,
+        "classification": "inferred_requires_confirmation"
+      },
+      {
+        "from": "JIRA_CREATE_SPRINT",
+        "to": "JIRA_MOVE_ISSUES_TO_SPRINT",
+        "field": "sprint_id",
+        "evidence": ":id",
+        "transformation": "passthrough",
+        "src_out_verified": false,
+        "dst_in_verified": true,
+        "classification": "inferred_requires_confirmation"
+      },
+      {
+        "from": "JIRA_ADD_COMMENT",
+        "to": "JIRA_UPDATE_COMMENT",
+        "field": "comment_id",
+        "evidence": ":id",
+        "transformation": "passthrough",
+        "src_out_verified": false,
+        "dst_in_verified": true,
+        "classification": "inferred_requires_confirmation"
+      },
+      {
+        "from": "JIRA_ADD_COMMENT",
+        "to": "JIRA_DELETE_COMMENT",
+        "field": "comment_id",
+        "evidence": ":id",
+        "transformation": "passthrough",
+        "src_out_verified": false,
+        "dst_in_verified": true,
+        "classification": "inferred_requires_confirmation"
+      },
+      {
+        "from": "GITHUB_CREATE_A_PULL_REQUEST",
+        "to": "GITHUB_MERGE_A_PULL_REQUEST",
+        "field": "pull_number",
+        "evidence": ":number",
+        "transformation": "passthrough",
+        "src_out_verified": false,
+        "dst_in_verified": true,
+        "classification": "inferred_requires_confirmation"
+      },
+      {
+        "from": "GITHUB_CREATE_A_PULL_REQUEST",
+        "to": "GITHUB_CLOSE_PULL_REQUEST",
+        "field": "pull_number",
+        "evidence": ":number",
+        "transformation": "passthrough",
+        "src_out_verified": false,
+        "dst_in_verified": true,
+        "classification": "inferred_requires_confirmation"
+      },
+      {
+        "from": "GITHUB_CREATE_AN_ISSUE",
+        "to": "GITHUB_CREATE_AN_ISSUE_COMMENT",
+        "field": "issue_number",
+        "evidence": ":number",
+        "transformation": "passthrough",
+        "src_out_verified": false,
+        "dst_in_verified": true,
+        "classification": "inferred_requires_confirmation"
+      },
+      {
+        "from": "GITHUB_CREATE_AN_ISSUE",
+        "to": "GITHUB_CLOSE_ISSUE",
+        "field": "issue_number",
+        "evidence": ":number",
+        "transformation": "passthrough",
+        "src_out_verified": false,
+        "dst_in_verified": true,
+        "classification": "inferred_requires_confirmation"
+      },
+      {
+        "from": "GITHUB_CREATE_A_RELEASE",
+        "to": "GITHUB_UPLOAD_RELEASE_ASSET",
+        "field": "release_id",
+        "evidence": ":id",
+        "transformation": "passthrough",
+        "src_out_verified": false,
+        "dst_in_verified": true,
+        "classification": "inferred_requires_confirmation"
+      },
+      {
+        "from": "GITHUB_CREATE_A_RELEASE",
+        "to": "GITHUB_DELETE_A_RELEASE",
+        "field": "release_id",
+        "evidence": ":id",
+        "transformation": "passthrough",
+        "src_out_verified": false,
+        "dst_in_verified": true,
+        "classification": "inferred_requires_confirmation"
+      },
+      {
+        "from": "GITHUB_CREATE_A_BLOB",
+        "to": "GITHUB_CREATE_A_TREE",
+        "field": "sha",
+        "evidence": ":sha",
+        "transformation": "passthrough",
+        "src_out_verified": false,
+        "dst_in_verified": true,
+        "classification": "inferred_requires_confirmation"
+      },
+      {
+        "from": "GITHUB_LIST_WORKFLOW_RUNS_FOR_A_REPOSITORY",
+        "to": "GITHUB_GET_A_WORKFLOW_RUN",
+        "field": "run_id",
+        "evidence": ":id",
+        "transformation": "passthrough",
+        "src_out_verified": false,
+        "dst_in_verified": true,
+        "classification": "inferred_requires_confirmation"
+      },
+      {
+        "from": "TWILIO_CREATEMESSAGE",
+        "to": "TWILIO_LISTMEDIA",
+        "field": "MessageSid",
+        "evidence": ":sid",
+        "transformation": "passthrough",
+        "src_out_verified": true,
+        "dst_in_verified": true,
+        "classification": "valid_renamed_identifier"
+      },
+      {
+        "from": "TWILIO_CREATEQUEUE",
+        "to": "TWILIO_LISTMEMBER",
+        "field": "QueueSid",
+        "evidence": ":sid",
+        "transformation": "passthrough",
+        "src_out_verified": true,
+        "dst_in_verified": true,
+        "classification": "valid_renamed_identifier"
+      }
+    ]
+  }
+}

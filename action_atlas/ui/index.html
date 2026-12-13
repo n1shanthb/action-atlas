@@ -68,6 +68,7 @@
         <div class="preset-row">
           <button class="ghost" onclick="setScenario('pr')">PR &rarr; Jira &rarr; Slack</button>
           <button class="ghost" onclick="setScenario('incident')">6-Service Incident &amp; Refund</button>
+          <button class="ghost" onclick="setScenario('s2')">S2 Renamed-ID (QueueSid)</button>
           <button class="ghost" onclick="setScenario('slack')">Slack Create &rarr; Post &rarr; Verify</button>
         </div>
         <textarea id="goal-input" rows="3" style="width:100%">List Stripe charges, inspect the target charge, refund it, notify Slack, create a Jira issue and PagerDuty incident, list GitHub pull requests, and send a Twilio SMS alert.</textarea>
@@ -82,6 +83,9 @@
         <input id="org-config-inputs" style="width:100%;margin-top:6px" value="cloud_id,AccountSid,From,Accept,Content-Type" placeholder="Org config keys (comma-separated)" />
         <label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-top:6px;">
           <input type="checkbox" id="auth-refund" checked /> Simulated User Authorization (`refund_approval`, `customer_notification_approval`)
+        </label>
+        <label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-top:4px;">
+          <input type="checkbox" id="use-equiv" checked /> Evaluate with Equivalence Registry v1 (Stripe Refund)
         </label>
         <div class="grid2" style="margin-top:8px;">
           <button class="ghost" style="width:100%;padding:7px;" onclick="interpretContract()">1. Interpret Contract</button>
@@ -174,6 +178,20 @@
   <div id="view-bench" class="full-view">
     <h2>Benchmark Laboratory (Normalized Experiment Adapters)</h2>
     <p style="color:var(--muted);font-size:13px;">Direct 1.19M-token Savant flagship runs are explicitly separated from Action Atlas compiler &amp; graph-reuse runs. Initial offline compilation cost (1.19M tokens, 197.13s) is reported separately from repeated online planning; token ratios (e.g. ~10K–12.4K vs 1.19M) are not presented as matched cost/accuracy equivalence. Historical results are preserved verbatim.</p>
+    <div id="flagship-diag-card" class="card" style="margin-bottom:14px;"></div>
+    <h3 style="font-size:13px;color:var(--muted);margin:14px 0 6px 0;">5-Arm Causal Ablation (S1, S2, S3 — Ranking Prior vs. True Semantic Dependency)</h3>
+    <p id="ablation-note" style="color:var(--muted);font-size:12px;margin:0 0 8px 0;"></p>
+    <table id="ablation-table" style="margin-bottom:16px;">
+      <thead><tr><th>Objective</th><th>Mechanism</th><th>Arm</th><th>Status</th><th>Milestones</th><th>Prereqs</th><th>Sim OK</th><th>Missing</th><th>Sem Edges</th><th>Latency (ms)</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <h3 style="font-size:13px;color:var(--muted);margin:14px 0 6px 0;">Semantic Edge Verification Diagnostics (53 Savant Edges)</h3>
+    <div id="sem-diag-summary" style="font-size:12px;color:var(--muted);margin-bottom:8px;"></div>
+    <table id="sem-diag-table" style="margin-bottom:18px;">
+      <thead><tr><th>From &rarr; To</th><th>Field</th><th>Evidence</th><th>Src Output</th><th>Dst Input</th><th>Classification</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <h3 style="font-size:13px;color:var(--muted);margin:14px 0 6px 0;">All Saved Benchmark Runs</h3>
     <div style="margin-bottom:10px;display:flex;gap:8px;align-items:center;">
       <select id="bench-filter" onchange="renderBenchTable()">
         <option value="">All Experiment Types</option>
@@ -221,6 +239,10 @@ function setScenario(key) {
     g.value = 'List Stripe charges, inspect the target charge, refund it, notify Slack, create a Jira issue and PagerDuty incident, list GitHub pull requests, and send a Twilio SMS alert.';
     k.value = 'email,Text,charge,owner,repo,summary,To,incident';
     o.value = 'cloud_id,AccountSid,From,Accept,Content-Type';
+  } else if (key === 's2') {
+    g.value = 'Create a Twilio queue and list members in that queue.';
+    k.value = 'FriendlyName';
+    o.value = 'AccountSid';
   } else {
     g.value = 'Create a Slack channel, post an announcement message, update it with the returned ts, and verify via conversation history.';
     k.value = 'name,text';
@@ -375,6 +397,10 @@ function renderGraph() {
       ctx.fillText(`${tk} (${cnt})`, p.x - 24, p.y + 32);
     });
     document.getElementById('graph-stats').textContent = `Services: ${tks.length} | Edges: ${edges.length}`;
+  } else if (key === 's2') {
+    g.value = 'Create a Twilio queue and list members in that queue.';
+    k.value = 'FriendlyName';
+    o.value = 'AccountSid';
   } else {
     const connIds = new Set(); edges.forEach(e => { connIds.add(e.from); connIds.add(e.to); });
     let nodes = GRAPH.nodes.filter(n => {
@@ -489,6 +515,7 @@ async function runPlanner(useConfirmed) {
   document.getElementById('known-inputs').value.split(',').map(s=>s.trim()).filter(Boolean).forEach(k => known[k] = 'provided');
   document.getElementById('org-config-inputs').value.split(',').map(s=>s.trim()).filter(Boolean).forEach(k => orgCfg[k] = 'configured');
   const authOn = document.getElementById('auth-refund').checked;
+  const useEquiv = document.getElementById('use-equiv').checked;
   const auths = { refund_approval: authOn, customer_notification_approval: authOn, mutation_approval: authOn };
 
   let reqSvcs = null, expMs = null, expPre = null, prov = 'unconfirmed';
@@ -505,7 +532,7 @@ async function runPlanner(useConfirmed) {
     method:'POST', headers:{'Content-Type':'application/json'},
     body: JSON.stringify({
       goal, mode, api_key: apiKey || undefined,
-      known_inputs: known, org_config: orgCfg, authorizations: auths,
+      known_inputs: known, org_config: orgCfg, authorizations: auths, use_equivalence: useEquiv,
       required_services: reqSvcs, expected_milestones: expMs, expected_prereqs: expPre, contract_provenance: prov
     })
   });
@@ -567,6 +594,42 @@ function inspectTool(id) {
 async function loadBenchmarks() {
   const data = await (await fetch('/api/benchmarks')).json();
   BENCH_ROWS = data.runs || [];
+  const fs = data.flagship_simulation;
+  if (fs) {
+    document.getElementById('flagship-diag-card').innerHTML = `
+      <h3>Flagship Simulation (${fs.run_id}): Exact vs. Equivalence Registry v1</h3>
+      <div style="font-size:12px;line-height:1.6;">
+        <b>Compile Cost (Offline):</b> ${(fs.initial_compile_tokens||0).toLocaleString()} input tokens (${fs.initial_compile_elapsed_s}s) | <b>Online Plan Tokens:</b> ${(fs.online_plan_tokens||0).toLocaleString()}<br/>
+        <b>Steps:</b> ${fs.steps_successfully_simulated}/${fs.steps_total} simulated ok (${fs.steps_visited} visited, ${fs.steps_attempted} attempted, ${fs.steps_blocked} blocked) | <b>Missing Inputs:</b> ${fs.missing_required_params_count} | <b>Milestones:</b> ${fs.milestones_hit}/${fs.milestones_total}<br/>
+        <b>Exact-Endpoint Score:</b> <span class="badge bad">${fs.exact_overall_status}</span> (${fs.exact_prereqs_hit}/${fs.prereqs_total} prereqs) |
+        <b>Semantic Equivalence v1:</b> <span class="badge confirmed">${fs.equiv_overall_status}</span> (${fs.equiv_prereqs_hit}/${fs.prereqs_total} prereqs)<br/>
+        <span style="color:var(--muted)">${fs.equivalence_note}</span>
+      </div>`;
+  }
+  const ab = data.causal_ablation_5_arms || [];
+  document.getElementById('ablation-note').textContent = data.unreported_sixth_arm_note || '';
+  document.querySelector('#ablation-table tbody').innerHTML = ab.map(r => `
+    <tr>
+      <td><code>${r.objective_id}</code></td>
+      <td style="font-size:11px;color:var(--muted)">${r.mechanism_classification}</td>
+      <td><code>${r.arm}</code></td>
+      <td><span class="badge ${r.overall_status==='COMPLETED_OBJECTIVE'?'confirmed':'bad'}">${r.overall_status}</span></td>
+      <td>${r.milestones}</td><td>${r.prereqs}</td><td>${r.simulated_ok}</td>
+      <td>${r.missing_inputs}</td><td>${r.semantic_edges_used}</td><td>${r.latency_ms}</td>
+    </tr>
+  `).join('');
+  const sd = data.semantic_diagnostics;
+  if (sd) {
+    document.getElementById('sem-diag-summary').textContent = `Strict dual-endpoint verified: ${sd.strict_dual_endpoint_verified}/${sd.semantic_only_total} | semantic_audit.py token-verified: ${sd.semantic_audit_token_verified}/${sd.semantic_only_total} | Failing strict dual-endpoint: ${sd.failing_strict_count}`;
+    document.querySelector('#sem-diag-table tbody').innerHTML = (sd.failing_strict_edges||[]).map(e => `
+      <tr>
+        <td><code>${e.from}</code> &rarr; <code>${e.to}</code></td>
+        <td><code>${e.field}</code></td><td><code>${e.evidence}</code></td>
+        <td>${e.src_out_verified?'Yes':'No (wrapper)'}</td><td>${e.dst_in_verified?'Yes':'No'}</td>
+        <td><span class="badge ${e.classification==='valid_renamed_identifier'?'confirmed':'uncertain'}">${e.classification}</span></td>
+      </tr>
+    `).join('');
+  }
   renderBenchTable();
 }
 

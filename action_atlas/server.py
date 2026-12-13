@@ -175,7 +175,9 @@ class AtlasHandler(http.server.BaseHTTPRequestHandler):
             self._send_json({'active_graph_id': CURRENT_GRAPH_ID, 'graphs': list_registered_graphs()})
             return
         if parsed.path == '/api/benchmarks':
-            self._send_json({'runs': collect_benchmark_results()})
+            diag_path = ROOT / 'artifacts' / 'causal_ablation_and_diagnostics.json'
+            diag = json.loads(diag_path.read_text(encoding='utf-8')) if diag_path.is_file() else {}
+            self._send_json({'runs': collect_benchmark_results(), **diag})
             return
         if parsed.path == '/api/catalogs':
             self._send_json({'catalogs': list_available_catalogs()})
@@ -257,6 +259,8 @@ class AtlasHandler(http.server.BaseHTTPRequestHandler):
             exp_pre = data.get('expected_prereqs')
             mode = data.get('mode', 'offline')
             api_key = data.get('api_key')
+            use_equiv = bool(data.get('use_equivalence', False))
+            ranking_bonus = float(data.get('ranking_bonus', 1.5))
 
             contract = planner.build_objective_contract(
                 CURRENT_GRAPH, goal,
@@ -314,6 +318,7 @@ class AtlasHandler(http.server.BaseHTTPRequestHandler):
                 expected_milestones=exp_ms,
                 expected_prereqs=exp_pre,
                 mode=mode,
+                ranking_bonus=ranking_bonus,
             )
             sim = sandbox.simulate_plan(
                 CURRENT_GRAPH,
@@ -325,6 +330,7 @@ class AtlasHandler(http.server.BaseHTTPRequestHandler):
                 authorizations=auths,
                 contract=plan['objective_contract'],
                 cycle_detected=plan.get('cycle_detected'),
+                equivalence_rules=sandbox.EQUIVALENCE_REGISTRY_V1 if use_equiv else None,
             )
             self._send_json({
                 'plan': plan,
