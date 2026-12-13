@@ -91,7 +91,11 @@ class ActionAtlasCoreTests(unittest.TestCase):
         ])
         plan = planner.plan_workflow(g, 'Update item')
         self.assertEqual(plan['ordered_steps'], ['A_LIST', 'A_UPDATE'])
-        sim = sandbox.simulate_plan(g, plan['ordered_steps'])
+        sim_unverified = sandbox.simulate_plan(g, plan['ordered_steps'])
+        self.assertEqual(sim_unverified['overall_status'], 'UNVERIFIED_OBJECTIVE')
+        self.assertFalse(sim_unverified['pass'])
+        sim = sandbox.simulate_plan(g, plan['ordered_steps'], expected_milestones={'update': ['A_UPDATE']}, expected_prereqs=[])
+        self.assertEqual(sim['overall_status'], 'COMPLETED_OBJECTIVE')
         self.assertTrue(sim['pass'])
 
     def test_06_sandbox_blocks_missing_prerequisite(self):
@@ -162,6 +166,100 @@ class ActionAtlasCoreTests(unittest.TestCase):
         self.assertEqual(ledger['tools_compiled'], 3)
         self.assertEqual(ledger['edges_by_mechanism']['savant_targeted'], 1)
         self.assertEqual(ledger['edges_by_mechanism']['deterministic_schema'], 1)
+
+    def test_12_unavailable_toolkit_refuses_unrelated_fallback(self):
+        jgs = ActionGraph([
+            {'id': 'JIRA_LIST_ISSUES', 'toolkit': 'jira', 'description': 'List issues', 'input_schema': {'properties': {}}, 'output_schema': {'properties': {}}},
+            {'id': 'SLACK_CHAT_POSTMESSAGE', 'toolkit': 'slack', 'description': 'Post message', 'input_schema': {'properties': {}}, 'output_schema': {'properties': {}}},
+        ], [])
+        goal = 'List Stripe charges, refund a charge, create a PagerDuty incident, and send a Twilio SMS.'
+        plan = planner.plan_workflow(jgs, goal)
+        self.assertEqual(plan['contract_status'], 'UNAVAILABLE_SERVICES')
+        self.assertEqual(plan['ordered_steps'], [])
+        self.assertIn('stripe', plan['missing_services'])
+        sim = sandbox.simulate_plan(jgs, plan['ordered_steps'], contract=plan['objective_contract'])
+        self.assertEqual(sim['overall_status'], 'UNAVAILABLE_SERVICES')
+        self.assertFalse(sim['pass'])
+
+    def test_13_missing_milestone_and_missing_param_fail_honestly(self):
+        g = ActionGraph([
+            {'id': 'A_LIST', 'toolkit': 'a', 'description': 'List', 'input_schema': {'properties': {}}, 'output_schema': {'properties': {}}},
+            {'id': 'A_UPDATE', 'toolkit': 'a', 'description': 'Update', 'input_schema': {'properties': {'item_id': {'type': 'string'}}, 'required': ['item_id']}, 'output_schema': {'properties': {}}},
+        ], [])
+        sim_miss_ms = sandbox.simulate_plan(g, ['A_LIST'], expected_milestones={'list': ['A_LIST'], 'update': ['A_UPDATE']}, expected_prereqs=[])
+        self.assertEqual(sim_miss_ms['overall_status'], 'INCOMPLETE_PLAN')
+        self.assertFalse(sim_miss_ms['pass'])
+
+        sim_miss_param = sandbox.simulate_plan(g, ['A_UPDATE'], expected_milestones={'update': ['A_UPDATE']}, expected_prereqs=[])
+        self.assertEqual(sim_miss_param['overall_status'], 'BLOCKED_PLAN')
+        self.assertFalse(sim_miss_param['required_params_available'])
+        self.assertEqual(sim_miss_param['missing_bindings'][0]['parameter'], 'item_id')
+
+    def test_14_bare_id_isolation_and_uncertain_edge_rejection(self):
+        g = ActionGraph([
+            {'id': 'SVC1_GET', 'toolkit': 'svc1', 'input_schema': {'properties': {}}, 'output_schema': {'properties': {'id': {'type': 'string'}}}},
+            {'id': 'SVC2_UPDATE', 'toolkit': 'svc2', 'input_schema': {'properties': {'id': {'type': 'string'}}, 'required': ['id']}, 'output_schema': {'properties': {}}},
+        ], [
+            {'from': 'SVC1_GET', 'to': 'SVC2_UPDATE', 'type': 'data_dependency', 'field': 'id', 'certainty': 'uncertain', 'evidence': ''},
+        ])
+        self.assertFalse(g.is_executable_edge(g.edges[0]))
+        sim = sandbox.simulate_plan(g, ['SVC1_GET', 'SVC2_UPDATE'], expected_milestones={'u': ['SVC2_UPDATE']}, expected_prereqs=[])
+        self.assertEqual(sim['overall_status'], 'BLOCKED_PLAN')
+        self.assertEqual(len(sim['unsupported_bindings']), 1)
+
+    def test_15_missing_authorization_blocks_refund(self):
+        g = ActionGraph([
+            {'id': 'STRIPE_POSTREFUNDS', 'toolkit': 'stripe', 'input_schema': {'properties': {'charge': {'type': 'string'}}, 'required': ['charge']}, 'output_schema': {'properties': {}}},
+        ], [])
+        sim = sandbox.simulate_plan(
+            g, ['STRIPE_POSTREFUNDS'],
+            initial_context={'charge': 'ch_123'},
+            authorizations={'refund_approval': False},
+            expected_milestones={'refund': ['STRIPE_POSTREFUNDS']},
+            expected_prereqs=[],
+        )
+        self.assertEqual(sim['overall_status'], 'BLOCKED_PLAN')
+        self.assertEqual(sim['missing_authorizations'][0]['authorization'], 'refund_approval')
+
+    def test_16_dependency_cycle_detection(self):
+        g = ActionGraph([
+            {'id': 'A', 'toolkit': 't', 'description': 'Step A', 'input_schema': {'properties': {}}, 'output_schema': {'properties': {}}},
+            {'id': 'B', 'toolkit': 't', 'description': 'Step B', 'input_schema': {'properties': {}}, 'output_schema': {'properties': {}}},
+        ], [
+            {'from': 'A', 'to': 'B', 'type': 'conditional_prerequisite', 'field': 'ok', 'certainty': 'confirmed', 'evidence': 'A->B'},
+            {'from': 'B', 'to': 'A', 'type': 'conditional_prerequisite', 'field': 'ok', 'certainty': 'confirmed', 'evidence': 'B->A'},
+        ])
+        plan = planner.plan_workflow(g, 'Step A', seed_override=['A', 'B'])
+        self.assertFalse(plan['dag_valid'])
+        self.assertTrue(len(plan['cycle_detected']) >= 2)
+        sim = sandbox.simulate_plan(g, plan['ordered_steps'], cycle_detected=plan['cycle_detected'])
+        self.assertEqual(sim['overall_status'], 'CYCLE_DETECTED')
+
+    def test_17_default_global_graph_and_missing_artifact_error(self):
+        from graph import DEFAULT_GRAPH_ID, load_registered_graph
+        self.assertEqual(DEFAULT_GRAPH_ID, 'atlas_global_1m')
+        g = load_registered_graph('atlas_global_1m')
+        self.assertEqual(len(g.nodes_by_id), 2376)
+        with self.assertRaises(KeyError):
+            load_registered_graph('nonexistent_graph')
+
+    def test_18_custom_catalog_isolation_and_malformed_errors(self):
+        import server
+        with self.assertRaises(ValueError):
+            ingest.ingest_payload('{"not_valid": true}')
+        custom_mcp = {
+            'tools': [
+                {'name': 'list_invoices', 'description': 'List billing invoices', 'inputSchema': {'type': 'object', 'properties': {}}, 'outputSchema': {'type': 'object', 'properties': {'invoice_id': {'type': 'string'}}}},
+                {'name': 'approve_invoice', 'description': 'Approve billing invoice', 'inputSchema': {'type': 'object', 'properties': {'invoice_id': {'type': 'string'}}, 'required': ['invoice_id']}},
+            ]
+        }
+        nodes = ingest.ingest_payload(custom_mcp, toolkit_name='acme_billing')
+        cg = compiler.compile_deterministic(nodes)
+        self.assertEqual(len(cg.nodes_by_id), 2)
+        self.assertEqual(len(cg.edges), 1)
+        row = server.normalize_benchmark_row('action_atlas_v2', 'flagship-full-1m', {'milestones_hit': 8, 'milestones_total': 8, 'sandbox_pass': True, 'sandbox_executed': 22, 'sandbox_total': 23}, {'usage': {'input_tokens': 1186118, 'output_tokens': 12602}, 'elapsed_s': 132.88})
+        self.assertTrue(row['is_standalone_direct'])
+        self.assertEqual(row['recall_display'], '8/8 milestones')
 
 
 if __name__ == '__main__':
