@@ -48,6 +48,10 @@ def simulate_plan(
             'blocked_steps': [],
             'missing_authorizations': [],
             'cycle_detected': [],
+            'steps_visited': 0,
+            'steps_attempted': 0,
+            'steps_blocked': 0,
+            'steps_successfully_simulated': 0,
             'steps_executed': 0,
             'steps_total': 0,
             'trace': [],
@@ -78,6 +82,10 @@ def simulate_plan(
             'blocked_steps': [],
             'missing_authorizations': [],
             'cycle_detected': cycle_detected,
+            'steps_visited': 0,
+            'steps_attempted': 0,
+            'steps_blocked': 0,
+            'steps_successfully_simulated': 0,
             'steps_executed': 0,
             'steps_total': len(ordered_steps),
             'trace': [],
@@ -85,6 +93,8 @@ def simulate_plan(
 
     executed_list: list[str] = []
     executed: set[str] = set()
+    visited_steps = 0
+    attempted_steps = 0
     trace: list[dict] = []
     invalid_tools: list[str] = []
     blocked_steps: list[dict] = []
@@ -94,11 +104,13 @@ def simulate_plan(
     missing_authorizations: list[dict] = []
 
     for idx, tool_id in enumerate(ordered_steps):
+        visited_steps += 1
         node = graph.nodes_by_id.get(tool_id)
         if not node:
             invalid_tools.append(tool_id)
             trace.append({'step': idx + 1, 'tool_id': tool_id, 'status': 'INVALID_TOOL', 'reason': 'Unknown tool ID'})
             continue
+        attempted_steps += 1
 
         bindings = planner._resolve_step_bindings(graph, tool_id, executed_list, known, org_cfg, auths)
         step_missing = [b for b in bindings if not b['resolved'] and b['classification'] == 'missing_input']
@@ -130,8 +142,13 @@ def simulate_plan(
                     unmet_prereqs.append(msg)
                     unsatisfied_prerequisites.append({'step': idx + 1, 'tool_id': tool_id, 'requires': e['from'], 'type': e['type'], 'field': e['field']})
 
-        if unmet_prereqs or step_unauth:
-            reasons = list(unmet_prereqs) + [f"missing authorization: {a['parameter']}" for a in step_unauth]
+        if unmet_prereqs or step_unauth or step_missing or step_unsupported:
+            reasons = (
+                list(unmet_prereqs)
+                + [f"missing authorization: {a['parameter']}" for a in step_unauth]
+                + [f"missing required input: {m['parameter']}" for m in step_missing]
+                + [f"unsupported binding: {u['parameter']} ({u['source']})" for u in step_unsupported]
+            )
             item = {
                 'step': idx + 1,
                 'tool_id': tool_id,
@@ -234,6 +251,10 @@ def simulate_plan(
         'blocked_steps': blocked_steps,
         'missing_authorizations': missing_authorizations,
         'cycle_detected': [],
+        'steps_visited': visited_steps,
+        'steps_attempted': attempted_steps,
+        'steps_blocked': len(blocked_steps),
+        'steps_successfully_simulated': len(executed),
         'steps_executed': len(executed),
         'steps_total': len(ordered_steps),
         'trace': trace,
