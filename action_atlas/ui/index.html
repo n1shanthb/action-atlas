@@ -397,10 +397,6 @@ function renderGraph() {
       ctx.fillText(`${tk} (${cnt})`, p.x - 24, p.y + 32);
     });
     document.getElementById('graph-stats').textContent = `Services: ${tks.length} | Edges: ${edges.length}`;
-  } else if (key === 's2') {
-    g.value = 'Create a Twilio queue and list members in that queue.';
-    k.value = 'FriendlyName';
-    o.value = 'AccountSid';
   } else {
     const connIds = new Set(); edges.forEach(e => { connIds.add(e.from); connIds.add(e.to); });
     let nodes = GRAPH.nodes.filter(n => {
