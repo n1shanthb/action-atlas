@@ -1,8 +1,9 @@
-"""Generic stateful read-only/sandbox workflow executor with 6-part status separation."""
+"""Generic stateful read-only/contractual sandbox workflow simulator with explicit status & binding provenance."""
 from __future__ import annotations
 from typing import Any
 
 from graph import ActionGraph
+import planner
 
 
 def simulate_plan(
@@ -11,14 +12,86 @@ def simulate_plan(
     initial_context: dict[str, Any] | None = None,
     expected_milestones: dict[str, list[str]] | None = None,
     expected_prereqs: list[list[list[str]]] | None = None,
+    org_config: dict[str, Any] | None = None,
+    authorizations: dict[str, bool] | None = None,
+    contract: dict | None = None,
+    cycle_detected: list[str] | None = None,
 ) -> dict:
-    """Simulate executing ordered_steps and separate tool validity, params, step feasibility, prereqs, milestones, and overall status."""
-    available_fields: set[str] = set((initial_context or {}).keys())
+    """Simulate executing ordered_steps and separate tool validity, bindings, prereqs, cycles, milestones, and objective assessment."""
+    known = dict(initial_context or {})
+    org_cfg = dict(org_config or {})
+    auths = dict(authorizations or {})
+    missing_services = list((contract or {}).get('missing_services') or [])
+
+    if missing_services:
+        return {
+            'simulation_notice': 'SIMULATED_CONTRACT_EXECUTION_ONLY — No live third-party API calls executed.',
+            'overall_status': 'UNAVAILABLE_SERVICES',
+            'pass': False,
+            'objective_completion_assessment': f"Blocked: requested services unavailable in active graph: {', '.join(missing_services)}",
+            'tool_selection_valid': False,
+            'required_params_available': False,
+            'missing_required_params_count': 0,
+            'missing_bindings': [],
+            'unsupported_bindings': [],
+            'step_feasibility_ok': False,
+            'dependency_and_prereq_satisfied': False,
+            'objective_milestones_met': False,
+            'planned_milestones': 0,
+            'simulated_completed_milestones': 0,
+            'milestones_hit': 0,
+            'milestones_total': len(expected_milestones) if expected_milestones else None,
+            'prereqs_hit': 0,
+            'prereqs_total': len(expected_prereqs) if expected_prereqs else None,
+            'unsatisfied_prerequisites': [],
+            'invalid_tool_references': [],
+            'blocked_steps': [],
+            'missing_authorizations': [],
+            'cycle_detected': [],
+            'steps_executed': 0,
+            'steps_total': 0,
+            'trace': [],
+        }
+
+    if cycle_detected:
+        return {
+            'simulation_notice': 'SIMULATED_CONTRACT_EXECUTION_ONLY — No live third-party API calls executed.',
+            'overall_status': 'CYCLE_DETECTED',
+            'pass': False,
+            'objective_completion_assessment': f"Blocked: dependency cycle detected: {' -> '.join(cycle_detected)}",
+            'tool_selection_valid': False,
+            'required_params_available': False,
+            'missing_required_params_count': 0,
+            'missing_bindings': [],
+            'unsupported_bindings': [],
+            'step_feasibility_ok': False,
+            'dependency_and_prereq_satisfied': False,
+            'objective_milestones_met': False,
+            'planned_milestones': 0,
+            'simulated_completed_milestones': 0,
+            'milestones_hit': 0,
+            'milestones_total': len(expected_milestones) if expected_milestones else None,
+            'prereqs_hit': 0,
+            'prereqs_total': len(expected_prereqs) if expected_prereqs else None,
+            'unsatisfied_prerequisites': [],
+            'invalid_tool_references': [],
+            'blocked_steps': [],
+            'missing_authorizations': [],
+            'cycle_detected': cycle_detected,
+            'steps_executed': 0,
+            'steps_total': len(ordered_steps),
+            'trace': [],
+        }
+
+    executed_list: list[str] = []
     executed: set[str] = set()
     trace: list[dict] = []
     invalid_tools: list[str] = []
     blocked_steps: list[dict] = []
-    missing_required_params: list[dict] = []
+    missing_bindings: list[dict] = []
+    unsupported_bindings: list[dict] = []
+    unsatisfied_prerequisites: list[dict] = []
+    missing_authorizations: list[dict] = []
 
     for idx, tool_id in enumerate(ordered_steps):
         node = graph.nodes_by_id.get(tool_id)
@@ -27,63 +100,78 @@ def simulate_plan(
             trace.append({'step': idx + 1, 'tool_id': tool_id, 'status': 'INVALID_TOOL', 'reason': 'Unknown tool ID'})
             continue
 
-        req_inputs = set(((node.get('input_schema') or {}).get('required') or []))
+        bindings = planner._resolve_step_bindings(graph, tool_id, executed_list, known, org_cfg, auths)
+        step_missing = [b for b in bindings if not b['resolved'] and b['classification'] == 'missing_input']
+        step_unsupported = [b for b in bindings if not b['resolved'] and b['classification'] == 'unsupported_binding']
+        step_unauth = [b for b in bindings if not b['resolved'] and b['classification'] == 'explicit_authorization']
+
+        for b in step_missing:
+            missing_bindings.append({'step': idx + 1, 'tool_id': tool_id, 'parameter': b['parameter'], 'classification': b['classification']})
+        for b in step_unsupported:
+            unsupported_bindings.append({'step': idx + 1, 'tool_id': tool_id, 'parameter': b['parameter'], 'reason': b['source']})
+        for b in step_unauth:
+            missing_authorizations.append({'step': idx + 1, 'tool_id': tool_id, 'authorization': b['parameter']})
+
+        resolved_params = {b['parameter'] for b in bindings if b['resolved']}
         unmet_prereqs = []
         for e in graph.prerequisites_for(tool_id):
-            if e['certainty'] == 'uncertain':
+            if not graph.is_executable_edge(e):
                 continue
-            field = e.get('field', '').split('->')[-1]
+            field = (e.get('field') or '').split('->')[-1]
+            req_inputs = set(((node.get('input_schema') or {}).get('required') or []))
             if e['type'] in {'conditional_prerequisite', 'permission_state_prerequisite'}:
-                if e['from'] not in executed and (not field or field not in available_fields):
-                    unmet_prereqs.append(f"requires {e['from']} ({e['type']}: {e['field']})")
-            elif e['type'] in {'data_dependency', 'semantic_id_mapping'}:
-                if e['from'] not in executed and field and field in req_inputs and field not in available_fields:
-                    unmet_prereqs.append(f"requires {e['from']} ({e['type']}: {e['field']})")
+                if e['from'] not in executed and field not in known and field not in org_cfg:
+                    msg = f"requires {e['from']} ({e['type']}: {e['field']})"
+                    unmet_prereqs.append(msg)
+                    unsatisfied_prerequisites.append({'step': idx + 1, 'tool_id': tool_id, 'requires': e['from'], 'type': e['type'], 'field': e['field']})
+            elif e['type'] in {'data_dependency', 'semantic_id_mapping', 'cross_platform_identity', 'cross_platform_semantic'}:
+                if e['from'] not in executed and field and field in req_inputs and field not in resolved_params:
+                    msg = f"requires {e['from']} ({e['type']}: {e['field']})"
+                    unmet_prereqs.append(msg)
+                    unsatisfied_prerequisites.append({'step': idx + 1, 'tool_id': tool_id, 'requires': e['from'], 'type': e['type'], 'field': e['field']})
 
-        missing_req = sorted(r for r in req_inputs if r not in available_fields)
-        for r in missing_req:
-            missing_required_params.append({'step': idx + 1, 'tool_id': tool_id, 'parameter': r})
-
-        if unmet_prereqs:
+        if unmet_prereqs or step_unauth:
+            reasons = list(unmet_prereqs) + [f"missing authorization: {a['parameter']}" for a in step_unauth]
             item = {
                 'step': idx + 1,
                 'tool_id': tool_id,
                 'toolkit': node.get('toolkit'),
                 'status': 'BLOCKED',
-                'reason': '; '.join(unmet_prereqs),
+                'reason': '; '.join(reasons),
+                'bindings': bindings,
             }
             blocked_steps.append(item)
             trace.append(item)
         else:
             executed.add(tool_id)
+            executed_list.append(tool_id)
             out_props = set(((node.get('output_schema') or {}).get('properties') or {}).keys())
-            available_fields |= out_props
-            for e in graph.edges:
-                if e['from'] == tool_id and e['field']:
-                    available_fields.add(e['field'].split('->')[-1])
             trace.append({
                 'step': idx + 1,
                 'tool_id': tool_id,
                 'toolkit': node.get('toolkit'),
                 'status': 'OK_SANDBOX',
                 'produced_fields': sorted(list(out_props))[:8],
+                'bindings': bindings,
             })
 
     tool_selection_valid = (len(invalid_tools) == 0) and (len(ordered_steps) > 0)
     step_feasibility_ok = (len(blocked_steps) == 0) and tool_selection_valid
 
-    # Objective milestones & alternative prerequisite path validation
-    milestones_ok = True
-    milestones_hit = None
-    milestones_total = None
-    if expected_milestones is not None:
+    planned_set = set(ordered_steps)
+    if expected_milestones is not None and len(expected_milestones) > 0:
         milestones_total = len(expected_milestones)
-        milestones_hit = sum(1 for alts in expected_milestones.values() if executed & set(alts))
-        milestones_ok = (milestones_hit == milestones_total)
+        planned_milestones = sum(1 for alts in expected_milestones.values() if planned_set & set(alts))
+        simulated_completed_milestones = sum(1 for alts in expected_milestones.values() if executed & set(alts))
+        milestones_ok = (simulated_completed_milestones == milestones_total)
+        milestones_known = True
+    else:
+        milestones_total = None
+        planned_milestones = None
+        simulated_completed_milestones = None
+        milestones_ok = False
+        milestones_known = False
 
-    prereqs_ok = True
-    prereqs_hit = None
-    prereqs_total = None
     if expected_prereqs is not None:
         pos = {tid: i for i, tid in enumerate(ordered_steps) if tid in executed}
         prereqs_total = len(expected_prereqs)
@@ -92,30 +180,60 @@ def simulate_plan(
             if any(s in pos and d in pos and pos[s] < pos[d] for s in srcs for d in dsts)
         )
         prereqs_ok = (prereqs_hit == prereqs_total)
+    else:
+        prereqs_total = None
+        prereqs_hit = None
+        prereqs_ok = True
+
+    params_ok = (len(missing_bindings) == 0) and (len(unsupported_bindings) == 0) and (len(missing_authorizations) == 0)
 
     if invalid_tools:
         overall_status = 'INVALID_TOOLS'
-    elif blocked_steps:
+        assessment = f"Invalid tool references: {', '.join(invalid_tools)}"
+    elif blocked_steps or missing_authorizations:
         overall_status = 'BLOCKED_PLAN'
-    elif not ordered_steps or not (milestones_ok and prereqs_ok):
+        assessment = f"{len(blocked_steps)} blocked step(s); {len(missing_authorizations)} missing authorization(s)"
+    elif not ordered_steps:
         overall_status = 'INCOMPLETE_PLAN'
+        assessment = 'No executable steps planned'
+    elif not milestones_known:
+        overall_status = 'UNVERIFIED_OBJECTIVE'
+        assessment = 'Steps simulated, but objective milestones are not verified against an explicit contract'
+    elif not (milestones_ok and prereqs_ok):
+        overall_status = 'INCOMPLETE_PLAN'
+        assessment = f"Milestones {simulated_completed_milestones}/{milestones_total}, prereqs {prereqs_hit}/{prereqs_total}"
+    elif not params_ok:
+        overall_status = 'BLOCKED_PLAN'
+        assessment = f"{len(missing_bindings)} missing parameter binding(s), {len(unsupported_bindings)} unsupported binding(s)"
     else:
         overall_status = 'COMPLETED_OBJECTIVE'
+        assessment = f"Simulated objective completed: {simulated_completed_milestones}/{milestones_total} milestones, {prereqs_hit}/{prereqs_total} prereqs, all required bindings resolved"
 
     complete_success = (overall_status == 'COMPLETED_OBJECTIVE')
     return {
+        'simulation_notice': 'SIMULATED_CONTRACT_EXECUTION_ONLY — No live third-party API calls executed.',
         'overall_status': overall_status,
         'pass': complete_success,
+        'objective_completion_assessment': assessment,
         'tool_selection_valid': tool_selection_valid,
-        'required_params_available': len(missing_required_params) == 0,
-        'missing_required_params_count': len(missing_required_params),
+        'required_params_available': params_ok,
+        'missing_required_params_count': len(missing_bindings) + len(unsupported_bindings),
+        'missing_bindings': missing_bindings,
+        'unsupported_bindings': unsupported_bindings,
         'step_feasibility_ok': step_feasibility_ok,
         'dependency_and_prereq_satisfied': (len(blocked_steps) == 0) and prereqs_ok,
         'objective_milestones_met': milestones_ok,
-        'milestones_hit': milestones_hit,
+        'planned_milestones': planned_milestones,
+        'simulated_completed_milestones': simulated_completed_milestones,
+        'milestones_hit': simulated_completed_milestones,
         'milestones_total': milestones_total,
         'prereqs_hit': prereqs_hit,
         'prereqs_total': prereqs_total,
+        'unsatisfied_prerequisites': unsatisfied_prerequisites,
+        'invalid_tool_references': invalid_tools,
+        'blocked_steps': blocked_steps,
+        'missing_authorizations': missing_authorizations,
+        'cycle_detected': [],
         'steps_executed': len(executed),
         'steps_total': len(ordered_steps),
         'trace': trace,
