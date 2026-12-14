@@ -347,6 +347,49 @@ class ActionAtlasCoreTests(unittest.TestCase):
             sm = sandbox.simulate_plan(gr, pl['ordered_steps'], initial_context={'FriendlyName': 'q1'}, expected_milestones={'c': ['TWILIO_CREATEQUEUE'], 'm': ['TWILIO_LISTMEMBER']}, expected_prereqs=[[['TWILIO_CREATEQUEUE'], ['TWILIO_LISTMEMBER']]], contract=pl['objective_contract'])
             self.assertEqual(sm['overall_status'], expected_status)
 
+    def test_25_http_exclude_edges_non_mutating_s2(self):
+        srv = Path(__file__).resolve().parent / 'server.py'
+        p = subprocess.Popen([sys.executable, str(srv), '18767'])
+        try:
+            time.sleep(1.5)
+            base = 'http://127.0.0.1:18767'
+            payload = {
+                'goal': 'Create a Twilio queue and list members in that queue.',
+                'mode': 'offline',
+                'ranking_bonus': 0.0,
+                'known_inputs': {'FriendlyName': 'q1'},
+                'org_config': {'AccountSid': 'AC123'},
+                'expected_milestones': {'c': ['TWILIO_CREATEQUEUE'], 'm': ['TWILIO_LISTMEMBER']},
+                'expected_prereqs': [[['TWILIO_CREATEQUEUE'], ['TWILIO_LISTMEMBER']]],
+            }
+            req1 = urllib.request.Request(f'{base}/api/plan', data=json.dumps(payload).encode(), headers={'Content-Type': 'application/json'}, method='POST')
+            r1 = json.loads(urllib.request.urlopen(req1).read())
+            self.assertEqual(r1['sandbox']['overall_status'], 'COMPLETED_OBJECTIVE')
+
+            req2 = urllib.request.Request(f'{base}/api/plan', data=json.dumps({**payload, 'exclude_edges': [{'from': 'TWILIO_CREATEQUEUE', 'to': 'TWILIO_LISTMEMBER'}]}).encode(), headers={'Content-Type': 'application/json'}, method='POST')
+            r2 = json.loads(urllib.request.urlopen(req2).read())
+            self.assertEqual(r2['sandbox']['overall_status'], 'BLOCKED_PLAN')
+
+            req3 = urllib.request.Request(f'{base}/api/plan', data=json.dumps(payload).encode(), headers={'Content-Type': 'application/json'}, method='POST')
+            r3 = json.loads(urllib.request.urlopen(req3).read())
+            self.assertEqual(r3['sandbox']['overall_status'], 'COMPLETED_OBJECTIVE')
+        finally:
+            p.terminate()
+            p.wait()
+
+    def test_26_http_static_ui_assets_served(self):
+        srv = Path(__file__).resolve().parent / 'server.py'
+        p = subprocess.Popen([sys.executable, str(srv), '18768'])
+        try:
+            time.sleep(1.5)
+            css = urllib.request.urlopen('http://127.0.0.1:18768/styles/tokens.css').read().decode('utf-8')
+            self.assertIn('--canvas: #f7f7f3', css)
+            js = urllib.request.urlopen('http://127.0.0.1:18768/components/app.js').read().decode('utf-8')
+            self.assertIn('hashchange', js)
+        finally:
+            p.terminate()
+            p.wait()
+
 
 if __name__ == '__main__':
     unittest.main()

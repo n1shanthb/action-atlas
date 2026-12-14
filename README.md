@@ -1,56 +1,90 @@
 # Action Atlas — Universal Semantic Action Dependency Compiler
 
-**Subquadratic Contextmaxxing Competition Entry (Architecture Frozen)**  
+**Subquadratic Contextmaxxing Competition Entry (`Best Agent Workflow`)**  
 **Primary Model:** `subq-savant-1.4` (`https://api.subq.ai/v1/responses`)  
-**Fallback Entry Preserved:** Rollout Witness (`benchmark/pgroll/`, `benchmark/stage1-rewrite-check/`)
+**Zero-Dependency Runtime:** Python 3.11+ standard library only (no `pip install` required)
 
 ---
 
-## Architecture
+## Overview & Problem Statement
 
-Action Atlas separates **offline hybrid semantic graph compilation** from **online dependency-aware workflow synthesis and stateful sandbox verification**:
+AI agents operating across large multi-service tool ecosystems (`2,376` tools across GitHub, Stripe, PagerDuty, Twilio, Slack, and Jira) fail when deterministic schema matching (`*_id == *_id`) misses **renamed identifiers** (e.g., Twilio `sid` → `QueueSid`), **conditional/permission prerequisites** (`SLACK_CONVERSATIONS_JOIN` before `SLACK_CHAT_POSTMESSAGE`), and **resource-type boundaries** (bare `id` collisions).
 
-1. **Generic Ingestion (`action_atlas/ingest.py`):** Normalizes OpenAPI v2/v3, MCP `tools/list`, and Composio-style catalogs into a unified `ToolNode` schema with loss-aware signature projection (`project_signature()`), reducing `2,376` tools across 6 services (`github`, `stripe`, `pagerduty`, `twilio`, `slack`, `jira`) from `4.87 MB` to `1.24 MB` (`25.5%`). No providers or dependency rules are hardcoded.
-2. **Hybrid Compiler (`action_atlas/compiler.py`, `action_atlas/graph.py`):**
-   - **Deterministic Schema Pass (`compile_deterministic`):** Extracts straightforward same-toolkit `*_id`/`*_key` schema matches (`source_mechanism="deterministic_schema"`).
-   - **Savant Global Semantic Refinement (`compile_hybrid`):** Gives Savant the complete global projected catalog plus deterministic candidates and assigns explicit batches of consumer tools to discover cross-platform identity resolution, bare-ID mappings, conditional/permission prerequisites, verification actions, and compensation links (`source_mechanism="savant_hybrid_refinement"`).
-   - **Coverage Ledger (`ActionGraph.coverage_ledger`):** Tracks `tools_ingested`, `targets_assigned`, `tools_inspected`, `tools_compiled`, `tools_with_validated_dependencies`, `tools_with_uncertain_relationships`, and `edges_by_mechanism`.
-3. **Online Workflow Planner & Stateful Sandbox (`action_atlas/planner.py`, `action_atlas/sandbox.py`):**
-   - Retrieves relevant subgraphs via keyword scoring + `ActionGraph.closure()`, adds mandatory state/permission prerequisites and missing required inputs, topologically orders steps, and executes plans in a zero-mutation stateful contract sandbox.
-4. **Interactive Competition UI (`action_atlas/server.py`, `action_atlas/ui/index.html`):** Goal-driven workflow synthesis, service-level and tool-level graph explorer, evidence/uncertainty inspector, compilation coverage metrics, and live benchmark dashboard.
+**Action Atlas** separates **one-time offline global semantic compilation** (using Savant's million-token context window over the full catalog) from **zero-token online workflow synthesis, user-confirmable objective contracts, typed parameter binding, and stateful sandbox simulation**.
 
----
-
-## Setup & Launch Commands
-
-- **Prerequisites:** Python 3.11+ (standard library only for core compiler, server, and UI).
-- **Run Unit & Integration Tests (11 tests):**
-  ```powershell
-  python -m unittest discover -s action_atlas -v
-  ```
-- **Run Independent Documentation-Grounding Audit:**
-  ```powershell
-  python benchmark/action_atlas_v2/semantic_audit.py
-  ```
-- **Launch the Competition UI:**
-  ```powershell
-  python action_atlas/server.py 8765
-  ```
-  Open `http://127.0.0.1:8765`. Works completely offline using the compiled `jgs-hybrid-01.graph.json` artifact with zero live credentials or external mutations.
+```mermaid
+flowchart LR
+    A["OpenAPI / MCP / Catalog JSON"] --> B["Generic Ingestion (ingest.py)"]
+    B --> C["Deterministic Schema + 1.19M Savant Global Compile"]
+    C --> D["Persistent ActionGraph (atlas-global-1m.graph.json)"]
+    D --> E["User-Confirmable Objective Contract (planner.py)"]
+    E --> F["Cycle-Safe DAG & Typed Parameter Bindings"]
+    F --> G["7-Status Contract Sandbox Simulator (sandbox.py)"]
+```
 
 ---
 
-## Competition Demo Walkthrough (Actual Compiled Artifacts)
+## Quickstart (No API Key Required)
 
-1. **Evaluated Hybrid Graph vs. 1.19M-Token Flagship Workflow:** By default, the UI loads the evaluated 284-tool hybrid graph (`jgs-hybrid-01.graph.json`: `760` edges = `638` deterministic + `122` Savant refinement edges across Jira, GitHub, and Slack). For the **1.19M-token flagship benchmark** (`flagship-full-1m`), Savant ingested all `2,376` uncompressed tools (`1,186,118` input tokens, `132.88s`) and synthesized a `23`-step, `8/8`-milestone cross-platform workflow across Stripe, PagerDuty, Slack, Jira, and Twilio (`100%` valid tool IDs vs. `3/16` for retrieval).
-2. **Why Structural Matching Alone Fails:** Deterministic matching (`jgs-det-01`) scores `5/35` (14.3%) on Jira/GitHub/Slack and `0/17` (0.0%) on Stripe/PagerDuty/Twilio because bare IDs (`id`, `ts`, `channel`, `charge`) and cross-platform links (`branch → issue_key`, `email → account_id`) do not share `*_id` field names.
-3. **Evidence & Uncertainty Inspection:** Inspect `certainty` (`confirmed` / `inferred` / `uncertain`), `evidence`, `transformation`, and `condition` on every edge in the drawer.
-4. **Goal-Driven Workflow Synthesis & Sandbox Execution:** Select a preset (e.g., **PR → Jira → Slack**), view automatically added prerequisites (`JIRA_GET_TRANSITIONS`, `SLACK_CONVERSATIONS_JOIN`), missing required inputs, and the step-by-step `OK_SANDBOX` / `BLOCKED` trace.
+1. **Prerequisites:** Python 3.11+ (standard library only).
+2. **Run Automated Regression Suite (26 tests):**
+   ```powershell
+   python -m unittest discover -s action_atlas -v
+   ```
+3. **Launch the Web UI (Works 100% Offline):**
+   ```powershell
+   python action_atlas/server.py 8775
+   ```
+   Open `http://127.0.0.1:8775` in your browser. By default, the server loads `atlas_global_1m` (`2,376` tools, `4,466` edges).
+4. **Optional Live Savant Mode:** Click **Settings** in the top bar and paste a `SUBQ_API_KEY` (kept strictly in browser memory, never persisted to disk), or set `SUBQ_API_KEY` in `.env` (excluded from git).
 
 ---
 
-## Sandbox Model & Limitations
+## Savant Integration & Persistent Graph Reuse
 
-- **What the Sandbox Models:** Contractual graph-level feasibility—checking that `conditional_prerequisite` and `permission_state_prerequisite` edges have executed (or their state token is present) and that required `input_schema` parameters on `data_dependency` / `semantic_id_mapping` edges are produced by prior steps or `initial_context`.
-- **What Requires Real Provider Evidence:** Live OAuth scopes, workspace-specific custom fields, rate limits, and actual HTTP side effects are **not** executed in the sandbox; org-dependent cross-platform mappings are tagged `certainty="uncertain"`.
-- **No Credentials Included:** All submission artifacts are free of API keys; keep `.env` out of any shared bundle.
+- **One-Time Global Compilation (`atlas-global-1m`):** `subq-savant-1.4` ingested all `2,376` tools (`1,186,006` input tokens, `22,048` output / `18,008` reasoning tokens, `197.13s`), producing `53` Savant semantic relationships merged with `4,413` deterministic schema edges (`4,466` total edges across `515` connected tools).
+- **Important Epistemic Disclosure:** Not all `4,466` relationships are independently verified by human ground truth. On the `53` Savant edges, `35/53` (`0.660`) pass strict dual-endpoint field matching (`2` Twilio renamed-ID edges verified in full schemas + `16` Jira/GitHub edges classified as `inferred_requires_confirmation` due to generic `{data, error, successful}` output wrappers), and `42/53` (`0.792`) pass token/schema overlap in `semantic_audit.py`. Aggregate grounding (`4,448/4,466 = 0.996`) includes the `4,413` deterministic edges.
+- **Persistent Reuse:** Once compiled into `atlas-global-1m.graph.json`, Workflow Studio and Semantic Lab reuse the graph at **0 online tokens** (offline planner) or **~10K–12.4K tokens** (compact graph-index Savant goal resolver).
+
+---
+
+## Interactive Demonstrations
+
+1. **Signature `S2` Semantic Dependency Experiment (`#semantic`):**
+   - Objective: *"Create a Twilio queue and list members in that queue."* (`TWILIO_CREATEQUEUE` outputs `sid`; `TWILIO_LISTMEMBER` requires `QueueSid`).
+   - Run with `ranking_bonus=0.0`: **Enabled** → `COMPLETED_OBJECTIVE` (`2/2` simulated ok, `QueueSid` bound via `previous_step_output`); **Removed** → `BLOCKED_PLAN` (`1/2`, `QueueSid` missing); **Restored** → `COMPLETED_OBJECTIVE` (`2/2`).
+   - *Scope note:* `S2` establishes reusable semantic relationship utility (`:sid -> QueueSid`), **not** that million-token context was strictly required to discover that single relationship.
+2. **Flagship 6-Service Workflow (`obj1` in `#benchmark`):**
+   - `compact-reuse-obj1` (repaired simulation with fictional `org_config` incl. `project_id="10000"`): **`20/20` steps simulated ok**, `8/8` milestones, `0` missing inputs.
+   - **Exact-endpoint score (preserved):** `6/8` prerequisites → `INCOMPLETE_PLAN`.
+   - **`EQUIVALENCE_REGISTRY_V1`:** `8/8` prerequisites → `COMPLETED_OBJECTIVE` (`STRIPE_POSTCHARGESCHARGEREFUNDS` ≡ `STRIPE_POSTREFUNDS` on `Refund` output; `STRIPE_POSTCHARGESCHARGEREFUND` excluded because it returns `Charge`).
+3. **Custom Catalog Import (`#import`):** Paste or upload any OpenAPI v2/v3, MCP `tools/list`, or catalog JSON to compile an isolated `custom:*` graph without overwriting `atlas_global_1m`.
+
+---
+
+## Actual 5-Arm Causal Ablation Summary (`S1`, `S2`, `S3`)
+
+| Arm | `S1` (Twilio Media) | `S2` (Twilio Queue) | `S3` (Cond Auth) | Total | Mechanism |
+|---|---|---|---|---|---|
+| `A_det_v1` (`4,413` edges) | `BLOCKED_PLAN` | `BLOCKED_PLAN` | `BLOCKED_PLAN` | `0/3` | Deterministic field match only |
+| `B_det_v2` (`33,540` nested edges) | `BLOCKED_PLAN` | `BLOCKED_PLAN` | `BLOCKED_PLAN` | `0/3` | Nested schema paths only |
+| `C_savant_global` (`4,466` edges) | **`COMPLETED_OBJECTIVE`** | **`COMPLETED_OBJECTIVE`** | **`COMPLETED_OBJECTIVE`** | **`3/3`** | Savant edges + ranking |
+| `D_savant_edge_removed` | `BLOCKED_PLAN` | `BLOCKED_PLAN` | `BLOCKED_PLAN` | `0/3` | Relevant Savant edge(s) removed |
+| `E_savant_no_rank_bonus` (`bonus=0`) | `BLOCKED_PLAN` | **`COMPLETED_OBJECTIVE`** | `BLOCKED_PLAN` | `1/3` | Proves `S2` is pure dependency discovery; `S3` is ranking prior |
+
+*(Arm F — Compact Savant-assisted planning — was not run on `S1`–`S3` and is not fabricated.)*
+
+---
+
+## Known Limitations
+
+- **Symbolic Contract Simulation Only:** No real third-party HTTP mutations, OAuth flows, or live provider validations are executed.
+- **Single-User Local Server:** Designed for local single-user evaluation (`127.0.0.1`), not multi-tenant production deployment.
+- **Partial Catalog Connectivity:** `515/2,376` tools are connected in `atlas_global_1m`; comprehensive 2,376-tool semantic coverage requires additional targeted compilation passes.
+
+---
+
+## Licensing & Attribution
+
+- Original Action Atlas source code (`action_atlas/`, original scripts in `benchmark/action_atlas*/`) is licensed under the MIT License ([LICENSE](file:///e:/avent/LICENSE)).
+- Third-party OpenAPI specs and benchmark corpora remain subject to their upstream terms; see [NOTICE.md](file:///e:/avent/NOTICE.md).
