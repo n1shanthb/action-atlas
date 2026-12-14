@@ -19,11 +19,29 @@ const TABS = [
   ['benchmark', 'Benchmark Lab'],
   ['import', 'Custom Import'],
 ];
+const VALID_VIEWS = new Set(TABS.map(([id]) => id));
+
+function viewFromHash() {
+  const h = (window.location.hash || '').replace(/^#\/?/, '').trim();
+  return VALID_VIEWS.has(h) ? h : 'landing';
+}
 
 function navigate(view) {
-  state.view = view;
+  const target = VALID_VIEWS.has(view) ? view : 'landing';
+  state.view = target;
+  if (window.location.hash !== `#${target}`) {
+    window.location.hash = `#${target}`;
+  }
   render();
 }
+
+window.addEventListener('hashchange', () => {
+  const next = viewFromHash();
+  if (state.view !== next) {
+    state.view = next;
+    render();
+  }
+});
 
 function render() {
   const nCount = (state.graph.nodes || []).length;
@@ -42,7 +60,7 @@ function render() {
   document.getElementById('app').innerHTML = `
     <div class="shell">
       <header class="header">
-        <a class="brand" data-nav="landing">
+        <a class="brand" data-nav="landing" href="#landing">
           <span class="brand-mark">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dfffab" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/>
@@ -85,4 +103,5 @@ function render() {
   bindSettingsEvents(render);
 }
 
+state.view = viewFromHash();
 loadInitialData().then(render);

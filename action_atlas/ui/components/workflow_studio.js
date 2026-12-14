@@ -19,7 +19,7 @@ const PRESETS = {
 };
 
 export function renderWorkflowStudio() {
-  if (!state.studioGoal) {
+  if (state.studioGoal === undefined) {
     state.studioGoal = PRESETS.digest.goal;
     state.studioKnown = PRESETS.digest.known;
     state.studioOrg = PRESETS.digest.org;
@@ -39,6 +39,9 @@ export function renderWorkflowStudio() {
     (s.overall_status === 'UNVERIFIED_OBJECTIVE' ? 'warn' : 'bad')
   );
 
+  const knownSet = new Set((state.studioKnown || '').split(',').map(x => x.trim()).filter(Boolean));
+  const orgSet = new Set((state.studioOrg || '').split(',').map(x => x.trim()).filter(Boolean));
+
   return `
     <div class="view-header">
       <div>
@@ -55,7 +58,10 @@ export function renderWorkflowStudio() {
     <div class="studio-grid">
       <div style="display:flex;flex-direction:column;gap:14px;">
         <div class="card">
-          <h3>1. Objective &amp; Planning Mode</h3>
+          <h3>1. Objective &amp; Symbolic Inputs</h3>
+          <p class="muted" style="font-size:11.5px;margin:4px 0 8px;">
+            Symbolic Contract Simulation: validates parameter presence, types, and provenance (does not execute live HTTP calls).
+          </p>
           <label class="field-label">Natural-Language Objective</label>
           <textarea id="st-goal" rows="3">${esc(state.studioGoal)}</textarea>
           <label class="field-label">Planning Mode</label>
@@ -63,9 +69,9 @@ export function renderWorkflowStudio() {
             <option value="offline" ${state.studioMode === 'offline' ? 'selected' : ''}>Offline Graph Planning (0 tokens)</option>
             <option value="savant" ${state.studioMode === 'savant' ? 'selected' : ''}>Savant-Assisted Graph Planning (Live)</option>
           </select>
-          <label class="field-label">Known User Inputs (comma-separated)</label>
+          <label class="field-label">Symbolic User Inputs (comma-separated field names)</label>
           <input id="st-known" value="${esc(state.studioKnown)}" />
-          <label class="field-label">Org Config Keys (comma-separated)</label>
+          <label class="field-label">Symbolic Org Config Keys (comma-separated field names)</label>
           <input id="st-org" value="${esc(state.studioOrg)}" />
           <div style="margin-top:10px;display:grid;gap:6px;font-size:12px;">
             <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="st-auth" style="width:auto;" ${state.studioAuth ? 'checked' : ''} /> Simulated Authorization (refund, notification, mutation)</label>
@@ -78,8 +84,8 @@ export function renderWorkflowStudio() {
         </div>
 
         ${c ? `
-          <div class="card lilac">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div class="card lilac" id="st-contract-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;">
               <h3>2. Confirm Objective Contract</h3>
               <span class="badge violet">user_confirmed_intent (&ne; benchmark GT)</span>
             </div>
@@ -94,7 +100,11 @@ export function renderWorkflowStudio() {
             <textarea id="st-c-ms" rows="4" style="font-family:var(--font-mono);font-size:11px;">${esc(JSON.stringify(c.proposed_milestones || {}, null, 2))}</textarea>
             <button id="st-confirm-run" class="button primary" style="width:100%;margin-top:10px;">Confirm Contract &amp; Simulate &rarr;</button>
           </div>
-        ` : ''}
+        ` : `
+          <div class="card" style="border-style:dashed;">
+            <div class="muted" style="font-size:12px;">Click <b>1. Interpret Contract</b> to review services, milestones, and required inputs before confirmed simulation.</div>
+          </div>
+        `}
       </div>
 
       <div style="display:flex;flex-direction:column;gap:16px;">
@@ -134,24 +144,32 @@ export function renderWorkflowStudio() {
                 <div><b>Step Counts:</b> ${s.steps_visited} visited • ${s.steps_attempted} attempted • ${s.steps_blocked} blocked • <b>${s.steps_successfully_simulated}</b> simulated ok</div>
                 <div><b>Mode &amp; Usage:</b> ${esc(pm.mode)} (${esc(pm.model)}) • ${pm.usage?.input_tokens || 0} in / ${pm.usage?.output_tokens || 0} out • ${pm.elapsed_s || 0}s</div>
                 <div><b>Graph Reuse:</b> ${p.reused_semantic_edges.length} semantic + ${p.reused_deterministic_edges.length} deterministic • ${p.prerequisites_added.length} prereqs added</div>
-                <div><b>Provenance:</b> <span class="badge violet">${esc(res.contract_provenance)}</span></div>
+                <div><b>Provenance:</b> <span class="badge ${res.contract_provenance === 'user_confirmed_intent' ? 'violet' : 'warn'}">${esc(res.contract_provenance)}</span></div>
               </div>
             </div>
             <div class="card">
-              <h3>Parameter Binding Inspector</h3>
-              <table style="margin-top:8px;">
-                <thead><tr><th>Step Tool</th><th>Parameter</th><th>Classification</th><th>Source</th></tr></thead>
-                <tbody>
-                  ${s.trace.flatMap(t => (t.bindings || []).map(b => `
-                    <tr>
-                      <td><code>${esc(t.tool_id)}</code></td>
-                      <td><code>${esc(b.parameter)}</code></td>
-                      <td><span class="badge ${b.resolved ? 'lime' : 'bad'}">${esc(b.classification)}</span></td>
-                      <td><code>${esc(b.source)}</code></td>
-                    </tr>
-                  `)).join('') || '<tr><td colspan="4" class="muted">No required bindings in plan.</td></tr>'}
-                </tbody>
-              </table>
+              <h3>Structured Parameter Binding Inspector</h3>
+              <div class="table-wrap" style="margin-top:8px;">
+                <table>
+                  <thead><tr><th>Step Tool</th><th>Parameter</th><th>Req</th><th>Type</th><th>Symbolic / Value</th><th>Source</th><th>Result</th></tr></thead>
+                  <tbody>
+                    ${s.trace.flatMap(t => (t.bindings || []).map(b => {
+                      const symVal = knownSet.has(b.parameter) ? 'user_provided' : (orgSet.has(b.parameter) ? 'org_configured' : (b.resolved ? 'derived_from_step' : 'absent'));
+                      return `
+                        <tr>
+                          <td><code>${esc(t.tool_id)}</code></td>
+                          <td><code>${esc(b.parameter)}</code></td>
+                          <td>Required</td>
+                          <td><code>${esc(b.expected_type || 'any')}</code></td>
+                          <td><code>${symVal}</code></td>
+                          <td><code>${esc(b.source)}</code></td>
+                          <td><span class="badge ${b.resolved ? 'lime' : 'bad'}">${esc(b.classification)}</span></td>
+                        </tr>
+                      `;
+                    })).join('') || '<tr><td colspan="7" class="muted">No required bindings in plan.</td></tr>'}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         ` : ''}
@@ -161,14 +179,37 @@ export function renderWorkflowStudio() {
 }
 
 export function bindWorkflowEvents(onUpdate) {
-  const syncInputs = () => {
+  const invalidateAll = (activeId) => {
+    const el = document.getElementById(activeId);
+    const pos = el && typeof el.selectionStart === 'number' ? el.selectionStart : null;
     state.studioGoal = document.getElementById('st-goal')?.value || '';
     state.studioMode = document.getElementById('st-mode')?.value || 'offline';
     state.studioKnown = document.getElementById('st-known')?.value || '';
     state.studioOrg = document.getElementById('st-org')?.value || '';
     state.studioAuth = !!document.getElementById('st-auth')?.checked;
     state.studioEquiv = !!document.getElementById('st-equiv')?.checked;
+    state.lastContract = null;
+    state.lastPlanRes = null;
+    state.requestSeq += 1;
+    onUpdate();
+    if (activeId) {
+      const next = document.getElementById(activeId);
+      if (next) {
+        next.focus();
+        if (pos !== null && typeof next.setSelectionRange === 'function') next.setSelectionRange(pos, pos);
+      }
+    }
   };
+
+  document.getElementById('st-goal')?.addEventListener('input', () => invalidateAll('st-goal'));
+  document.getElementById('st-known')?.addEventListener('input', () => invalidateAll('st-known'));
+  document.getElementById('st-org')?.addEventListener('input', () => invalidateAll('st-org'));
+  document.getElementById('st-mode')?.addEventListener('change', () => invalidateAll('st-mode'));
+  document.getElementById('st-auth')?.addEventListener('change', () => invalidateAll(null));
+  document.getElementById('st-equiv')?.addEventListener('change', () => invalidateAll(null));
+
+  document.getElementById('st-c-svcs')?.addEventListener('input', () => { state.lastPlanRes = null; });
+  document.getElementById('st-c-ms')?.addEventListener('input', () => { state.lastPlanRes = null; });
 
   document.querySelectorAll('[data-preset]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -178,37 +219,42 @@ export function bindWorkflowEvents(onUpdate) {
       state.studioOrg = p.org;
       state.lastContract = null;
       state.lastPlanRes = null;
+      state.requestSeq += 1;
       onUpdate();
     });
   });
 
   const buildMaps = () => {
     const known = {}, org = {};
-    state.studioKnown.split(',').map(s => s.trim()).filter(Boolean).forEach(k => known[k] = 'provided');
-    state.studioOrg.split(',').map(s => s.trim()).filter(Boolean).forEach(k => org[k] = 'configured');
+    (state.studioKnown || '').split(',').map(s => s.trim()).filter(Boolean).forEach(k => known[k] = 'provided');
+    (state.studioOrg || '').split(',').map(s => s.trim()).filter(Boolean).forEach(k => org[k] = 'configured');
     const auths = { refund_approval: state.studioAuth, customer_notification_approval: state.studioAuth, mutation_approval: state.studioAuth };
     return { known, org, auths };
   };
 
   document.getElementById('st-interpret')?.addEventListener('click', async () => {
-    syncInputs();
+    const seq = ++state.requestSeq;
     const { known, org, auths } = buildMaps();
     const resp = await fetch('/api/contract', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ goal: state.studioGoal, known_inputs: known, org_config: org, authorizations: auths }),
     });
     const data = await resp.json();
+    if (seq !== state.requestSeq) return;
     state.lastContract = data.contract;
+    state.lastPlanRes = null;
     onUpdate();
   });
 
   const executePlan = async (useConfirmed) => {
-    syncInputs();
+    const seq = ++state.requestSeq;
     const { known, org, auths } = buildMaps();
     let reqSvcs = null, expMs = null, expPre = null, prov = 'unconfirmed';
     if (useConfirmed) {
+      if (!state.lastContract) return;
       reqSvcs = (document.getElementById('st-c-svcs')?.value || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-      expMs = JSON.parse(document.getElementById('st-c-ms')?.value || '{}');
+      try { expMs = JSON.parse(document.getElementById('st-c-ms')?.value || '{}'); }
+      catch (err) { state.lastPlanRes = { error: `Invalid milestones JSON: ${err.message}` }; onUpdate(); return; }
       expPre = [];
       prov = 'user_confirmed_intent';
     }
@@ -220,7 +266,9 @@ export function bindWorkflowEvents(onUpdate) {
         required_services: reqSvcs, expected_milestones: expMs, expected_prereqs: expPre, contract_provenance: prov,
       }),
     });
-    state.lastPlanRes = await resp.json();
+    const data = await resp.json();
+    if (seq !== state.requestSeq) return;
+    state.lastPlanRes = data;
     onUpdate();
   };
 

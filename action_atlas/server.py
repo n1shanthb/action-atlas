@@ -278,9 +278,18 @@ class AtlasHandler(http.server.BaseHTTPRequestHandler):
             api_key = data.get('api_key')
             use_equiv = bool(data.get('use_equivalence', False))
             ranking_bonus = float(data.get('ranking_bonus', 1.5))
+            exclude_edges = data.get('exclude_edges') or []
+            active_graph = CURRENT_GRAPH
+            if exclude_edges:
+                excl = {(e.get('from', ''), e.get('to', '')) for e in exclude_edges if isinstance(e, dict)}
+                active_graph = ActionGraph(
+                    list(CURRENT_GRAPH.nodes_by_id.values()),
+                    [e for e in CURRENT_GRAPH.edges if (e['from'], e['to']) not in excl],
+                    metadata=CURRENT_GRAPH.metadata,
+                )
 
             contract = planner.build_objective_contract(
-                CURRENT_GRAPH, goal,
+                active_graph, goal,
                 required_services=req_svcs,
                 expected_milestones=exp_ms,
                 expected_prereqs=exp_pre,
@@ -302,7 +311,7 @@ class AtlasHandler(http.server.BaseHTTPRequestHandler):
                 try:
                     run_dir = ROOT / 'artifacts' / 'custom' / 'plan_runs'
                     seeds, res = planner.resolve_goal_with_savant(
-                        CURRENT_GRAPH, goal, run_dir, run_id='ui-savant-plan', api_key=api_key, contract=contract,
+                        active_graph, goal, run_dir, run_id='ui-savant-plan', api_key=api_key, contract=contract,
                     )
                     if res.get('status') != 'completed':
                         planning_meta['error'] = res.get('error') or f"Savant planning failed with status={res.get('status')}"
@@ -326,7 +335,7 @@ class AtlasHandler(http.server.BaseHTTPRequestHandler):
                     return
 
             plan = planner.plan_workflow(
-                CURRENT_GRAPH, goal,
+                active_graph, goal,
                 known_inputs=known,
                 seed_override=seed_override,
                 org_config=org_cfg,
@@ -338,7 +347,7 @@ class AtlasHandler(http.server.BaseHTTPRequestHandler):
                 ranking_bonus=ranking_bonus,
             )
             sim = sandbox.simulate_plan(
-                CURRENT_GRAPH,
+                active_graph,
                 plan['ordered_steps'],
                 initial_context=known,
                 expected_milestones=exp_ms,

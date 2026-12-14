@@ -37,61 +37,67 @@ export function renderBenchmarkLab() {
     <div class="card" style="margin-bottom:18px;">
       <h3>5-Arm Causal Ablation (S1, S2, S3)</h3>
       <p class="muted" style="font-size:12px;margin:4px 0 10px;">${esc(b.unreported_sixth_arm_note || '')}</p>
-      <table>
-        <thead><tr><th>Objective</th><th>Mechanism</th><th>Arm</th><th>Status</th><th>Milestones</th><th>Prereqs</th><th>Sim OK</th><th>Missing</th><th>Sem Edges</th></tr></thead>
-        <tbody>
-          ${ab.map(r => `
-            <tr>
-              <td><code>${esc(r.objective_id)}</code></td>
-              <td class="muted" style="font-size:11.5px;">${esc(r.mechanism_classification)}</td>
-              <td><code>${esc(r.arm)}</code></td>
-              <td><span class="badge ${r.overall_status === 'COMPLETED_OBJECTIVE' ? 'lime' : 'bad'}">${esc(r.overall_status)}</span></td>
-              <td>${esc(r.milestones)}</td><td>${esc(r.prereqs)}</td><td>${esc(r.simulated_ok)}</td>
-              <td>${r.missing_inputs}</td><td>${r.semantic_edges_used}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    </div>
-
-    ${sd ? `
-      <div class="card" style="margin-bottom:18px;">
-        <h3>18 Savant Edges Failing Strict Dual-Endpoint Match (${sd.strict_dual_endpoint_verified}/${sd.semantic_only_total} strict vs. ${sd.semantic_audit_token_verified}/${sd.semantic_only_total} audit)</h3>
-        <table style="margin-top:10px;">
-          <thead><tr><th>From &rarr; To</th><th>Field</th><th>Evidence</th><th>Src Output</th><th>Dst Input</th><th>Classification</th></tr></thead>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Objective</th><th>Mechanism</th><th>Arm</th><th>Status</th><th>Milestones</th><th>Prereqs</th><th>Sim OK</th><th>Missing</th><th>Sem Edges</th></tr></thead>
           <tbody>
-            ${(sd.failing_strict_edges || []).map(e => `
+            ${ab.map(r => `
               <tr>
-                <td><code>${esc(e.from)}</code> &rarr; <code>${esc(e.to)}</code></td>
-                <td><code>${esc(e.field)}</code></td><td><code>${esc(e.evidence)}</code></td>
-                <td>${e.src_out_verified ? 'Yes' : 'No (wrapper)'}</td><td>${e.dst_in_verified ? 'Yes' : 'No'}</td>
-                <td><span class="badge ${e.classification === 'valid_renamed_identifier' ? 'lime' : 'warn'}">${esc(e.classification)}</span></td>
+                <td><code>${esc(r.objective_id)}</code></td>
+                <td class="muted" style="font-size:11.5px;">${esc(r.mechanism_classification)}</td>
+                <td><code>${esc(r.arm)}</code></td>
+                <td><span class="badge ${r.overall_status === 'COMPLETED_OBJECTIVE' ? 'lime' : 'bad'}">${esc(r.overall_status)}</span></td>
+                <td>${esc(r.milestones)}</td><td>${esc(r.prereqs)}</td><td>${esc(r.simulated_ok)}</td>
+                <td>${r.missing_inputs}</td><td>${r.semantic_edges_used}</td>
               </tr>
             `).join('')}
           </tbody>
         </table>
       </div>
+    </div>
+
+    ${sd ? `
+      <div class="card" style="margin-bottom:18px;">
+        <h3>18 Savant Edges Failing Strict Dual-Endpoint Match (${sd.strict_dual_endpoint_verified}/${sd.semantic_only_total} strict vs. ${sd.semantic_audit_token_verified}/${sd.semantic_only_total} audit)</h3>
+        <div class="table-wrap" style="margin-top:10px;">
+          <table>
+            <thead><tr><th>From &rarr; To</th><th>Field</th><th>Evidence</th><th>Src Output</th><th>Dst Input</th><th>Classification</th></tr></thead>
+            <tbody>
+              ${(sd.failing_strict_edges || []).map(e => `
+                <tr>
+                  <td><code>${esc(e.from)}</code> &rarr; <code>${esc(e.to)}</code></td>
+                  <td><code>${esc(e.field)}</code></td><td><code>${esc(e.evidence)}</code></td>
+                  <td>${e.src_out_verified ? 'Yes' : 'No (wrapper)'}</td><td>${e.dst_in_verified ? 'Yes' : 'No'}</td>
+                  <td><span class="badge ${e.classification === 'valid_renamed_identifier' ? 'lime' : 'warn'}">${esc(e.classification)}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
     ` : ''}
 
     <div class="card">
       <h3>Normalized Benchmark Runs (${runs.length})</h3>
-      <table style="margin-top:10px;">
-        <thead><tr><th>Suite</th><th>Run ID</th><th>Type</th><th>Input Tok</th><th>Out (Reas)</th><th>Elapsed</th><th>Recall / Milestones</th><th>Workflow</th></tr></thead>
-        <tbody>
-          ${runs.map(r => `
-            <tr>
-              <td>${esc(r.suite)}</td>
-              <td><code>${esc(r.run_id)}</code> ${r.is_standalone_direct ? '<span class="badge warn">STANDALONE DIRECT</span>' : ''}</td>
-              <td>${esc(r.experiment_type)}</td>
-              <td>${(r.input_tokens || 0).toLocaleString()}</td>
-              <td>${(r.output_tokens || 0).toLocaleString()} (${(r.reasoning_tokens || 0).toLocaleString()})</td>
-              <td>${r.elapsed_s}s</td>
-              <td>${esc(r.recall_display)}</td>
-              <td>${esc(r.workflow_display)}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
+      <div class="table-wrap" style="margin-top:10px;">
+        <table>
+          <thead><tr><th>Suite</th><th>Run ID</th><th>Type</th><th>Input Tok</th><th>Out (Reas)</th><th>Elapsed</th><th>Recall / Milestones</th><th>Workflow</th></tr></thead>
+          <tbody>
+            ${runs.map(r => `
+              <tr>
+                <td>${esc(r.suite)}</td>
+                <td><code>${esc(r.run_id)}</code> ${r.is_standalone_direct ? '<span class="badge warn">STANDALONE DIRECT</span>' : ''}</td>
+                <td>${esc(r.experiment_type)}</td>
+                <td>${(r.input_tokens || 0).toLocaleString()}</td>
+                <td>${(r.output_tokens || 0).toLocaleString()} (${(r.reasoning_tokens || 0).toLocaleString()})</td>
+                <td>${r.elapsed_s}s</td>
+                <td>${esc(r.recall_display)}</td>
+                <td>${esc(r.workflow_display)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
     </div>
   `;
 }

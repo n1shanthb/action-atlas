@@ -123,7 +123,13 @@ export function renderAtlasExplorer() {
 }
 
 export function bindAtlasEvents(onUpdate) {
-  document.getElementById('atlas-search')?.addEventListener('input', e => { state.atlasSearch = e.target.value; onUpdate(); });
+  document.getElementById('atlas-search')?.addEventListener('input', e => {
+    const pos = e.target.selectionStart;
+    state.atlasSearch = e.target.value;
+    onUpdate();
+    const nextEl = document.getElementById('atlas-search');
+    if (nextEl) { nextEl.focus(); nextEl.setSelectionRange(pos, pos); }
+  });
   document.getElementById('atlas-type')?.addEventListener('change', e => { state.atlasEdgeType = e.target.value; onUpdate(); });
   document.getElementById('atlas-ep')?.addEventListener('change', e => { state.atlasEpistemic = e.target.value; onUpdate(); });
   document.getElementById('atlas-reset')?.addEventListener('click', () => {

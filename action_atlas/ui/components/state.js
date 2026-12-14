@@ -9,8 +9,16 @@ export const state = {
   selectedCluster: '',
   selectedNodeId: null,
   selectedToolId: null,
+  catSearch: '',
+  catTk: '',
+  catPage: 0,
+  atlasSearch: '',
+  atlasEdgeType: '',
+  atlasEpistemic: '',
   lastContract: null,
   lastPlanRes: null,
+  s2LiveResult: null,
+  requestSeq: 0,
   settingsOpen: false,
 };
 
@@ -45,8 +53,16 @@ export async function selectGraph(graphId) {
   state.selectedCluster = '';
   state.selectedNodeId = null;
   state.selectedToolId = null;
+  state.catSearch = '';
+  state.catTk = '';
+  state.catPage = 0;
+  state.atlasSearch = '';
+  state.atlasEdgeType = '';
+  state.atlasEpistemic = '';
   state.lastContract = null;
   state.lastPlanRes = null;
+  state.s2LiveResult = null;
+  state.requestSeq += 1;
   const graphsRes = await fetch('/api/graphs').then(r => r.json());
   state.graphs = graphsRes.graphs || [];
 }
