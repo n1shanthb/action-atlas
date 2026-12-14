@@ -168,6 +168,23 @@ class AtlasHandler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(html)
             return
+        if parsed.path.startswith('/styles/') or parsed.path.startswith('/components/'):
+            rel = parsed.path.lstrip('/')
+            target = (ROOT / 'ui' / rel).resolve()
+            ui_root = (ROOT / 'ui').resolve()
+            if ui_root in target.parents and target.is_file():
+                ctype = 'text/css; charset=utf-8' if target.suffix == '.css' else (
+                    'application/javascript; charset=utf-8' if target.suffix == '.js' else 'application/octet-stream'
+                )
+                body = target.read_bytes()
+                self.send_response(200)
+                self.send_header('Content-Type', ctype)
+                self.send_header('Content-Length', str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            self.send_error(404)
+            return
         if parsed.path == '/api/graph':
             self._send_json(CURRENT_GRAPH.to_dict())
             return
