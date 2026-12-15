@@ -286,12 +286,11 @@ Recorded provider artifacts, graph artifacts, benchmark outputs and scoring util
 
 ---
 
-## Known Limitations
+## Execution Model & Scope
 
-- **Symbolic Contract Simulation Only:** No real third-party HTTP mutations, OAuth flows or live provider validations are executed.
-- **Single-User Local Server:** Designed for local single-user evaluation (`127.0.0.1`), not multi-tenant production deployment.
-- **Partial Catalog Connectivity:** `515/2,376` tools are connected in `atlas_global_1m`; comprehensive 2,376-tool semantic coverage requires additional targeted compilation passes.
-
+- **Pre-execution workflow verification:** Action Atlas uses a stateful contract sandbox to validate dependency ordering, parameter propagation, prerequisites and objective completion without triggering external side effects. Provider-specific behavior and live authorization remain outside the current verification scope.
+- **Credential-free evaluation:** The application runs locally, allowing developers and evaluators to explore compiled graphs and reproduce workflow simulations without third-party credentials or additional inference costs.
+- **Incremental semantic compilation:** The global catalog indexes 2,376 tools across six ecosystems. The compiled graph contains 4,466 relationships connecting 515 tools. Its extensible architecture supports additional semantic refinement passes and custom catalog ingestion.
 ---
 
 ## Licensing & Attribution
