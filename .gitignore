@@ -7,3 +7,6 @@ __pycache__/
 .pytest_cache/
 .venv/
 *.log
+CODEX_HANDOFF.md
+Contextmaxxing-Codex-Handoff.zip
+SHA256SUMS
